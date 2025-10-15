@@ -1,8 +1,10 @@
-﻿namespace iPEBGMotionStudio.Extensions;
+﻿using iPEBGMotionStudio.ViewModels;
+
+namespace iPEBGMotionStudio.Extensions;
 
 public static class VisionToolsExtensions
 {
-    public static Rect GetBoundingBox(this IEnumerable<ToolViewModel> nodes, double padding = 0, int gridCellSize = 15)
+    public static Rect GetBoundingBox(this IEnumerable<JobBase> nodes, double padding = 0, int gridCellSize = 15)
     {
         double minX = double.MaxValue;
         double minY = double.MaxValue;
@@ -13,7 +15,7 @@ public static class VisionToolsExtensions
         const int width = 200; //node.Width
         const int height = 100; //node.Height
 
-        foreach (ToolViewModel node in nodes)
+        foreach (JobBase node in nodes)
         {
             if (node.Location.X < minX)
             {

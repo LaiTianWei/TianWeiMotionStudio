@@ -2,28 +2,39 @@
 using CsvHelper.Configuration;
 using OfficeOpenXml;
 using ProtoBuf;
-using System.ComponentModel;
+using System.Collections.Concurrent;
 using System.Data;
 using System.Globalization;
+using System.Reflection;
 using System.Text;
-using System.Xml;
-using System.Xml.Serialization;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Encodings.Web;
+using System.Xml;
+using System.Xml.Serialization;
 
 namespace TianWeiToolsPro.Common.Files;
 
 public static class FileHelper
 {
-    // 统一的 JSON 序列化配置：大小写不敏感、写入中文不转义、忽略 null
-    private static readonly JsonSerializerOptions s_jsonOptions = new()
+    // 统一 JSON 序列化配置，降低分配并确保一致行为
+    private static readonly JsonSerializerOptions jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
         WriteIndented = false,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
+
+    // ToDataTable 反射缓存，避免每次反射/表达式编译开销
+    private static readonly ConcurrentDictionary<Type, CachedMap> typeMapCache = new();
+
+    private sealed class CachedMap
+    {
+        public string[] Names = [];
+        public Type[] ColumnTypes = [];
+        public Func<object, object>[] Getters = [];
+    }
 
     static FileHelper()
     {
@@ -34,31 +45,67 @@ public static class FileHelper
 
     public static DataTable ToDataTable<T>(this IEnumerable<T> data)
     {
-        PropertyDescriptorCollection properties = TypeDescriptor.GetProperties(typeof(T));
-        DataTable dataTable = new();
-        for (int i = 0; i < properties.Count; i++)
+        if (data == null)
         {
-            PropertyDescriptor propertyDescriptor = properties[i];
-            dataTable.Columns.Add(propertyDescriptor.Name, propertyDescriptor.PropertyType);
+            return null;
         }
 
-        object[] array = new object[properties.Count];
-        foreach (T datum in data)
+        var map = typeMapCache.GetOrAdd(typeof(T), BuildMap);
+
+        DataTable dataTable = new();
+        // 建列（避免 Nullable<T> 直接作为列类型）
+        for (int i = 0; i < map.Names.Length; i++)
         {
-            for (int j = 0; j < array.Length; j++)
+            dataTable.Columns.Add(map.Names[i], map.ColumnTypes[i]);
+        }
+
+        object[] buffer = new object[map.Names.Length];
+        foreach (var item in data)
+        {
+            for (int j = 0; j < buffer.Length; j++)
             {
-                if (properties[j] != null)
-                {
-                    array[j] = properties[j].GetValue(datum);
-                }
+                buffer[j] = map.Getters[j](item);
             }
-            dataTable.Rows.Add(array);
+            dataTable.Rows.Add(buffer);
         }
 
         return dataTable;
+
+        static CachedMap BuildMap(Type t)
+        {
+            // 使用反射 + 表达式树编译 getter（一次性缓存）
+            PropertyInfo[] props = t.GetProperties(BindingFlags.Instance | BindingFlags.Public);
+            int len = props.Length;
+
+            var names = new string[len];
+            var colTypes = new Type[len];
+            var getters = new Func<object, object>[len];
+
+            var objParam = System.Linq.Expressions.Expression.Parameter(typeof(object), "obj");
+            var typedParam = System.Linq.Expressions.Expression.Convert(objParam, t);
+
+            for (int i = 0; i < len; i++)
+            {
+                var p = props[i];
+                names[i] = p.Name;
+
+                Type colType = p.PropertyType;
+                if (colType.IsGenericType && colType.GetGenericTypeDefinition() == typeof(Nullable<>))
+                {
+                    colType = Nullable.GetUnderlyingType(colType);
+                }
+                colTypes[i] = colType ?? typeof(object);
+
+                var propAccess = System.Linq.Expressions.Expression.Property(typedParam, p);
+                var box = System.Linq.Expressions.Expression.Convert(propAccess, typeof(object));
+                var lambda = System.Linq.Expressions.Expression.Lambda<Func<object, object>>(box, objParam);
+                getters[i] = lambda.Compile();
+            }
+
+            return new CachedMap { Names = names, ColumnTypes = colTypes, Getters = getters };
+        }
     }
 
-    // 使用 CsvHelper 正确解析 CSV（支持引号、转义、换行），并自动释放资源
     public static DataTable ReadFromCsv(string fileName)
     {
         if (!File.Exists(fileName))
@@ -74,7 +121,6 @@ public static class FileHelper
         return dt;
     }
 
-    // 使用 CsvHelper 写入（自动处理转义）；UTF8 BOM 便于 Excel 打开中文
     public static void WriteToCsv(this DataTable table, string filePath, string fileName)
     {
         if (!string.IsNullOrEmpty(filePath) && !Directory.Exists(filePath))
@@ -84,7 +130,7 @@ public static class FileHelper
 
         RemoveReadOnlyIfExists(fileName);
 
-        using var writer = new StreamWriter(fileName, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        using var writer = new StreamWriter(fileName, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), bufferSize: 1 << 16);
         using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
 
         // header
@@ -108,12 +154,11 @@ public static class FileHelper
         AddReadOnlyIfExists(fileName);
     }
 
-    // 使用 CsvHelper 写入（自动处理转义）；UTF8 BOM 便于 Excel 打开中文
     public static void WriteToCsv(this DataTable table, string fileName)
     {
         RemoveReadOnlyIfExists(fileName);
 
-        using var writer = new StreamWriter(fileName, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        using var writer = new StreamWriter(fileName, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), bufferSize: 1 << 16);
         using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
 
         foreach (DataColumn col in table.Columns)
@@ -140,7 +185,7 @@ public static class FileHelper
         RemoveReadOnlyIfExists(fileName);
 
         var config = new CsvConfiguration(CultureInfo.InvariantCulture) { HasHeaderRecord = false };
-        using var writer = new StreamWriter(fileName, append: true, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        using var writer = new StreamWriter(fileName, append: true, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), bufferSize: 1 << 16);
         if (AppendLine)
         {
             writer.WriteLine();
@@ -174,7 +219,7 @@ public static class FileHelper
 
     public static bool WriteToCsv<T>(this IEnumerable<T> records, string filePath, string fileName)
     {
-        if (records == null || records.Any() == false)
+        if (records == null || IsEmpty(records))
         {
             return false;
         }
@@ -188,14 +233,14 @@ public static class FileHelper
 
     public static bool WriteToCsv<T>(this IEnumerable<T> records, string fileName)
     {
-        if (records == null || records.Any() == false)
+        if (records == null || IsEmpty(records))
         {
             return false;
         }
 
         RemoveReadOnlyIfExists(fileName);
 
-        using var writer = new StreamWriter(fileName, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        using var writer = new StreamWriter(fileName, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), bufferSize: 1 << 16);
         using var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture);
         csvWriter.WriteRecords(records);
 
@@ -205,7 +250,7 @@ public static class FileHelper
 
     public static bool AppendToCsv<T>(this IEnumerable<T> records, string fileName)
     {
-        if (records == null || records.Any() == false)
+        if (records == null || IsEmpty(records))
         {
             return false;
         }
@@ -213,12 +258,23 @@ public static class FileHelper
         RemoveReadOnlyIfExists(fileName);
 
         var config = new CsvConfiguration(CultureInfo.InvariantCulture) { HasHeaderRecord = false };
-        using var writer = new StreamWriter(fileName, append: true, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        using var writer = new StreamWriter(fileName, append: true, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), bufferSize: 1 << 16);
         using var csvWriter = new CsvWriter(writer, config);
         csvWriter.WriteRecords(records);
 
         AddReadOnlyIfExists(fileName);
         return true;
+    }
+
+    private static bool IsEmpty<T>(IEnumerable<T> source)
+    {
+        if (source is ICollection<T> col)
+        {
+            return col.Count == 0;
+        }
+
+        using var e = source.GetEnumerator();
+        return !e.MoveNext();
     }
 
     #endregion
@@ -235,7 +291,7 @@ public static class FileHelper
         ExcelPackage excelPackage = (!string.IsNullOrEmpty(passWord)) ? new ExcelPackage(newFile, passWord) : new ExcelPackage(newFile);
         using (excelPackage)
         {
-            ExcelWorksheet excelWorksheet = string.IsNullOrEmpty(sheetName) ? excelPackage.Workbook.Worksheets[0] : excelPackage.Workbook.Worksheets[sheetName];
+            ExcelWorksheet excelWorksheet = string.IsNullOrEmpty(sheetName) ? excelPackage.Workbook.Worksheets[1] : excelPackage.Workbook.Worksheets[sheetName];
             return (excelWorksheet == null) ? null : WorksheetToTable(excelWorksheet, headerRow);
         }
     }
@@ -248,11 +304,9 @@ public static class FileHelper
         {
             return null;
         }
-
         DataTable dt = new(worksheet.Name);
         for (int j = 1; j <= cols; j++)
         {
-            // 使用 .Text 防止 Null 引发异常
             var header = worksheet.Cells[headerRow, j].Text;
             if (string.IsNullOrWhiteSpace(header))
             {
@@ -369,7 +423,6 @@ public static class FileHelper
         using ExcelPackage excelPackage = new(fileInfo);
         foreach (DataTable dt in ds.Tables)
         {
-            // 修正为 AND，避免空表/无列错误
             if (!string.IsNullOrEmpty(dt.TableName) && dt.Columns.Count != 0)
             {
                 ExcelWorksheet excelWorksheet = excelPackage.Workbook.Worksheets[dt.TableName];
@@ -384,7 +437,7 @@ public static class FileHelper
         }
         if (excelPackage.Workbook.Worksheets.Count != 0)
         {
-            excelPackage.Save(); // 追加使用 Save 即可
+            excelPackage.Save();
         }
         AddReadOnlyIfExists(fileName);
         return true;
@@ -449,10 +502,9 @@ public static class FileHelper
         return serializer == null ? default : (T)serializer.Deserialize(stream);
     }
 
-    // 已用 System.Text.Json 替代原二进制，名称保留以兼容调用方
     public static bool WriteToBin<T>(T obj, string fileName)
     {
-        var json = JsonSerializer.Serialize(obj, s_jsonOptions);
+        var json = JsonSerializer.Serialize(obj, jsonOptions);
         File.WriteAllText(fileName, json, Encoding.UTF8);
         return true;
     }
@@ -468,7 +520,7 @@ public static class FileHelper
         {
             return default;
         }
-        return JsonSerializer.Deserialize<T>(json, s_jsonOptions);
+        return JsonSerializer.Deserialize<T>(json, jsonOptions);
     }
 
     #endregion
@@ -503,25 +555,26 @@ public static class FileHelper
         {
             return [];
         }
-        return JsonSerializer.Deserialize<List<T>>(jsonStr, s_jsonOptions);
+
+        return JsonSerializer.Deserialize<List<T>>(jsonStr, jsonOptions);
     }
 
     public static void WriteToJson<T>(this List<T> records, string fileName)
     {
-        // 不再要求文件必须存在；自动创建目录并写入
+        // 自动创建目录，无需预先存在文件
         var dir = Path.GetDirectoryName(fileName);
         if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
         {
             Directory.CreateDirectory(dir);
         }
 
-        var jsonStr = JsonSerializer.Serialize(records, s_jsonOptions);
+        string jsonStr = JsonSerializer.Serialize(records, jsonOptions);
         File.WriteAllText(fileName, jsonStr, Encoding.UTF8);
     }
 
     #endregion
 
-    // 辅助：只修改只读位，避免覆盖其它文件属性
+    // 仅切换 ReadOnly 位，避免覆盖其它属性
     private static void RemoveReadOnlyIfExists(string fileName)
     {
         if (!File.Exists(fileName))

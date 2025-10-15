@@ -1,12 +1,30 @@
 ﻿using iPEBGMotionStudio.Models.ToolSetting;
 using PropertyChanged;
 using System.Collections;
+using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
 
+public interface ISingleJob
+{
+    public Task<OperateResult> Start();
+    public Task<OperateResult> Pause();
+    public Task<OperateResult> Stop();
+}
+
+public interface IJobGroup
+{
+    NodifyObservableCollection<JobBase> Children { get; set; }
+
+    public List<Task<OperateResult>> StartAll();
+    public List<Task<OperateResult>> PauseAll();
+    public List<Task<OperateResult>> StopAll();
+}
+
+
 [AddINotifyPropertyChangedInterface]
-public abstract class ToolViewModel
+public abstract class JobBase : ISingleJob
 {
 
     #region 字段
@@ -15,8 +33,6 @@ public abstract class ToolViewModel
     #endregion
 
     #region 属性
-
-    public JobManagerViewModel JobManager { get; set; }
 
     public IList Parent { get; set; }
 
@@ -33,21 +49,13 @@ public abstract class ToolViewModel
 
     public int Index { get; set; }
 
-    public bool IsWarnning { get; set; }
 
-    public bool IsError { get; set; }
-
-    //public ImageEditController ImageEditController { get; set; }
-
-    //public ImageDisplayController InputController { get; set; } = new ImageDisplayController();
-
-    //public ImageDisplayController OutputController { get; set; } = new ImageDisplayController();
+    public JobStatus JobStatus { get; set; } = JobStatus.Idle;
 
 
     public ConnectorViewModels Inputs { get; } = [];
 
     public ConnectorViewModels Outputs { get; } = [];
-
 
     public ToolSetting ToolSetting { get; set; }
 
@@ -70,7 +78,7 @@ public abstract class ToolViewModel
     #region 初始化
 
 
-    public ToolViewModel()
+    public JobBase()
     {
         InitFields();
         InitProperties();
@@ -78,7 +86,7 @@ public abstract class ToolViewModel
     }
 
 
-    public ToolViewModel(Guid id)
+    public JobBase(Guid id)
     {
         Id = id;
         InitFields();
@@ -98,7 +106,6 @@ public abstract class ToolViewModel
     }
 
 
-
     protected virtual void InitCommands()
     {
         ShowSettingViewCommand = new DelegateCommand(ShowSettingView);
@@ -106,41 +113,18 @@ public abstract class ToolViewModel
     }
 
 
-
-
     #endregion
 
     #region 方法
 
 
-    /// <summary> 运行工具</summary>
-    public virtual bool Run()
-    {
-        ClearError();
-        ClearWarnning();
-        return true;
-    }
 
-    protected virtual void SetError()
-    {
-        IsError = true;
-    }
+    public abstract Task<OperateResult> Start();
 
-    protected virtual void ClearError()
-    {
-        IsError = false;
-    }
+    public abstract Task<OperateResult> Pause();
 
+    public abstract Task<OperateResult> Stop();
 
-    protected virtual void SetWarnning()
-    {
-        IsWarnning = true;
-    }
-
-    protected virtual void ClearWarnning()
-    {
-        IsWarnning = false;
-    }
 
     public virtual void ShowSettingView()
     {
@@ -152,6 +136,7 @@ public abstract class ToolViewModel
     {
         Parent?.Remove(this);
     }
+
 
     public ToolInfoViewModel GetToolInfo()
     {
@@ -173,6 +158,7 @@ public abstract class ToolViewModel
 
         return toolInfo;
     }
+
 
     #endregion
 }

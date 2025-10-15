@@ -1,6 +1,6 @@
-﻿using iPEBGMotionStudio.Models;
+﻿using iPEBGMotionStudio.Extensions;
 using PropertyChanged;
-using System.Windows;
+using TianWeiToolsPro.Common.Extensions;
 
 namespace iPEBGMotionStudio.ViewModels;
 
@@ -60,28 +60,25 @@ public class ConnectorViewModel
                 Value = 0.0;
                 break;
             case ParaTypes.NumberList:
-                Value = new DoubleList();
+                Value = new List<double>();
                 break;
-            case ParaTypes.RC:
-                Value = new Point2D();
+            case ParaTypes.Point:
+                Value = new Point2d();
                 break;
-            case ParaTypes.RCList:
-                Value = new Point2DList();
+            case ParaTypes.PointList:
+                Value = new Point2dList();
                 break;
-            case ParaTypes.RCA:
-                Value = new Point3D();
+            case ParaTypes.Point3d:
+                Value = new Point3d();
                 break;
-            case ParaTypes.RCAList:
-                Value = new Point2DAList();
+            case ParaTypes.Point3dList:
+                Value = new Point3dList();
                 break;
             case ParaTypes.String:
                 Value = null;
                 break;
             case ParaTypes.StringList:
-                Value = new StringList();
-                break;
-            case ParaTypes.Image:
-                Value = new KeyMat();
+                Value = new List<string>();
                 break;
             default:
                 break;

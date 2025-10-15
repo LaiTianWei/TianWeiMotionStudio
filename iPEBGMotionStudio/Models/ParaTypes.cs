@@ -3,14 +3,13 @@
 
 public enum ParaTypes
 {
-    Image,
     Region,
     Number,
     NumberList,
     String,
     StringList,
-    RC,
-    RCA,
-    RCList,
-    RCAList
+    Point,
+    PointList,
+    Point3d,
+    Point3dList,
 }

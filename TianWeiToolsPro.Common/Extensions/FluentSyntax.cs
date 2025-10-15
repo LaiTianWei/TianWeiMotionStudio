@@ -1,4 +1,5 @@
-﻿namespace iPEBGMotionStudio.Extensions;
+﻿namespace TianWeiToolsPro.Common.Extensions;
+
 public static class FluentSyntax
 {
     public static void Then<T>(this T caller, Action<T> action)

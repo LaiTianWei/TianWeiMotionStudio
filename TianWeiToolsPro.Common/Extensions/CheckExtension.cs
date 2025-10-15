@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Data.HashFunction;
+﻿using System.Data.HashFunction;
 using System.Data.HashFunction.CRC;
+using System.Globalization;
 
 
 namespace TianWeiToolsPro.Common.Extensions;

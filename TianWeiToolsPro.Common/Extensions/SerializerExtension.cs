@@ -1,4 +1,4 @@
-﻿using System.Runtime.Serialization.Formatters.Binary;
+﻿using System.Text.Json;
 using System.Xml.Serialization;
 
 namespace TianWeiToolsPro.Common.Extensions;
@@ -7,51 +7,36 @@ public static class SerializerExtension
 {
     #region BinaryFormatter  二进制
 
-    /// <summary> 二进制模式深度复制对象 </summary>
+    /// <summary> 二进制模式深度复制对象（已改为System.Text.Json实现） </summary>
     public static T DeepCopyByBin<T>(this T source)
     {
         if (source == null)
         {
             return default;
         }
-        T target = default;
-        using (MemoryStream stream = new())
-        {
-            BinaryFormatter formatter = new();
-            //序列化成流
-            formatter.Serialize(stream, source);
-            stream.Seek(0, SeekOrigin.Begin);
-            //反序列化成对象
-            target = (T)formatter.Deserialize(stream);
-            stream.Close();
-        }
-        return target;
+        var json = JsonSerializer.Serialize(source);
+        return JsonSerializer.Deserialize<T>(json);
     }
 
-    /// <summary>二进制序列化 </summary>
+
+    /// <summary>二进制序列化（已改为System.Text.Json实现） </summary>
     public static byte[] SerializeByBin<T>(this T obj)
     {
-
-        using MemoryStream stream = new();
-        BinaryFormatter formatter = new();
-        formatter.Serialize(stream, obj);
-        byte[] byts = stream.GetBuffer();
-        if (byts.IsAll(0))
+        if (obj == null)
         {
             return null;
         }
-        return stream.GetBuffer();
-
+        return JsonSerializer.SerializeToUtf8Bytes(obj);
     }
 
-    /// <summary> 二进制反序列化</summary>
+    /// <summary> 二进制反序列化（已改为System.Text.Json实现）</summary>
     public static T DeserializeByBin<T>(this byte[] bytes)
     {
-        using MemoryStream stream = new(bytes.Length * 2);
-        stream.Write(bytes, 0, bytes.Length);
-        //将流的光标移至开头，防止反序列化对象不完整或者出错
-        stream.Seek(0, SeekOrigin.Begin);
-        return (T)new BinaryFormatter().Deserialize(stream);
+        if (bytes == null || bytes.Length == 0)
+        {
+            return default;
+        }
+        return JsonSerializer.Deserialize<T>(bytes);
     }
 
     #endregion

@@ -1,19 +1,44 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<!--<UseWindowsForms>true</UseWindowsForms>-->
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+		<Authors>LaiTianWei</Authors>
+		<Version>1.0.0.0</Version>
+		<LangVersion>latest</LangVersion>
+		<DebugType>embedded</DebugType>
+		<Platforms>x64</Platforms>
+		<OutputType>WinExe</OutputType>
+	</PropertyGroup>
+	
 
-  <ItemGroup>
-    <ProjectReference Include="..\TianWeiToolsPro.CommonTests\TianWeiToolsPro.CommonTests.csproj" />
-    <ProjectReference Include="..\TianWeiToolsPro.Common\TianWeiToolsPro.Common.csproj" />
-    <ProjectReference Include="..\TianWeiToolsPro.Controls\TianWeiToolsPro.Controls.csproj" />
-    <ProjectReference Include="..\TianWeiToolsPro.Motion\TianWeiToolsPro.Motion.csproj" />
-    <ProjectReference Include="..\TianWeiToolsPro\TianWeiToolsPro.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\TianWeiToolsPro.CommonTests\TianWeiToolsPro.CommonTests.csproj" />
+		<ProjectReference Include="..\TianWeiToolsPro.Common\TianWeiToolsPro.Common.csproj" />
+		<ProjectReference Include="..\TianWeiToolsPro.Controls\TianWeiToolsPro.Controls.csproj" />
+		<ProjectReference Include="..\TianWeiToolsPro.Motion\TianWeiToolsPro.Motion.csproj" />
+		<ProjectReference Include="..\TianWeiToolsPro\TianWeiToolsPro.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="EPPlus" Version="8.1.0" />
+		<PackageReference Include="PropertyChanged.Fody" PrivateAssets="all" Version="4.1.0" />
+		<PackageReference Include="Nanoid" Version="3.1.0" />
+		<PackageReference Include="Nodify" Version="7.1.0" />
+		<PackageReference Include="protobuf-net" Version="3.2.56" />
+		<PackageReference Include="Serilog" Version="4.3.0" />
+		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+		<PackageReference Include="System.IO.Ports" Version="9.0.8" />
+		<PackageReference Include="System.ValueTuple" Version="4.6.1" />
+		<PackageReference Include="WPF-UI" Version="4.0.3" />
+		<PackageReference Include="WPF-UI.Tray" Version="4.0.3" />
+		<PackageReference Include="MahApps.Metro" Version="2.4.10" />
+		<PackageReference Include="MahApps.Metro.IconPacks" Version="6.1.0" />
+		<PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+		<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+	</ItemGroup>
 
 </Project>

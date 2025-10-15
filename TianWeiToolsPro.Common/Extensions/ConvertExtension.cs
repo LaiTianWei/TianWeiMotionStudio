@@ -1,25 +1,27 @@
 ﻿using System.Collections;
+using System.Globalization;
 using System.Text;
 
 namespace TianWeiToolsPro.Common.Extensions;
 
 public static class ConvertExtension
 {
-    /// <summary>以blockSize个字节为单位进行操作，切换字节数据的大小端模式 </summary>
+    /// <summary>以blockSize个字节为单位进行操作，切换字节数据的大小端模式</summary>
     public static byte[] SwitchBytes(this byte[] data, int blockSize = 2)
     {
         if (data == null || blockSize < 2 || data.Length < blockSize || data.Length % blockSize != 0)
         {
             return data;
         }
-        var sourceSpan = data.AsSpan();
-        byte[] result = new byte[data.Length];
+
+        var result = new byte[data.Length];
         for (int i = 0; i < data.Length; i += blockSize)
         {
-            Span<byte> temp = sourceSpan.Slice(i, blockSize);
-            temp.Reverse();
-            var targetSpan = result.AsSpan(i, blockSize);
-            temp.CopyTo(targetSpan);
+            // 逐块逆序拷贝，避免 Span 依赖
+            for (int j = 0; j < blockSize; j++)
+            {
+                result[i + j] = data[i + (blockSize - 1 - j)];
+            }
         }
         return result;
     }
@@ -27,54 +29,71 @@ public static class ConvertExtension
 
     #region Hex to Bytes
 
-    /// <summary>16进制字符串转成字节数组</summary>
+    /// <summary>16进制字符串转成单字节（支持"0x"/"0X"、空白）</summary>
     public static byte HexToByte(this string str)
     {
-        str = str.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("0x", "");
-        if (string.IsNullOrEmpty(str))
+        if (string.IsNullOrWhiteSpace(str))
         {
             return 0;
         }
 
-        if (!byte.TryParse(str, out byte result))
+        // 归一化：去空白、去0x前缀
+        var s = str.Replace(" ", "")
+                   .Replace("\r", "")
+                   .Replace("\n", "")
+                   .Replace("0x", "")
+                   .Replace("0X", "");
+
+        if (s.Length == 0 || s.Length > 2)
         {
             return 0;
         }
 
-        return result;
+        return byte.TryParse(s, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var result)
+            ? result
+            : (byte)0;
     }
 
-    /// <summary>字节数组转成16进制字符串</summary>
+    /// <summary>字节转16进制字符串（大写）</summary>
     public static string ByteToHex(this byte data)
     {
-        return Convert.ToString(data, 16).PadLeft(2, '0').ToUpper();
+        return data.ToString("X2", CultureInfo.InvariantCulture);
     }
 
-
-
-    /// <summary> 16进制字符串转成字节数组 </summary>
+    // 替换 HexToBytes 方法中的 Substring 为基于 Span 的实现
     public static byte[] HexToBytes(this string str, bool isReverse = false)
     {
-        if (string.IsNullOrEmpty(str))
+        if (string.IsNullOrWhiteSpace(str))
         {
             return null;
         }
-        str = str.Replace(" ", "").Replace("\r", "").Replace("\n", "");
-        if (string.IsNullOrEmpty(str))
+
+        var s = str.Replace(" ", "")
+                   .Replace("\r", "")
+                   .Replace("\n", "")
+                   .Replace("0x", "")
+                   .Replace("0X", "");
+
+        if (s.Length == 0 || (s.Length % 2 != 0))
         {
             return null;
         }
+
         try
         {
-            byte[] bytes = new byte[str.Length / 2];
+            var bytes = new byte[s.Length / 2];
+            var span = s.AsSpan();
+            string temp;
             for (int i = 0; i < bytes.Length; i++)
             {
-                bytes[i] = Convert.ToByte(str.Substring(2 * i, 2), 16);
+                // 修复：将 span.Slice(i * 2, 2) 转为 string
+                temp = span.Slice(i * 2, 2).ToString();
+                bytes[i] = byte.Parse(temp, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
             }
 
             if (isReverse)
             {
-                bytes.AsSpan().Reverse();
+                Array.Reverse(bytes);
             }
             return bytes;
         }
@@ -85,21 +104,24 @@ public static class ConvertExtension
         }
     }
 
-    /// <summary> 16进制字符串转成字节数组 </summary>
+    /// <summary>普通字符串转字节数组（默认UTF8）</summary>
     public static byte[] StrToBytes(this string str, Encoding encoding = null)
     {
         if (string.IsNullOrEmpty(str))
         {
             return null;
         }
-        str = str.Replace(" ", "").Replace("\r", "").Replace("\n", "");
-        if (string.IsNullOrEmpty(str))
+
+        // 若业务场景确实需要去空白/换行，可保留；否则建议直接 GetBytes
+        var s = str.Replace(" ", "").Replace("\r", "").Replace("\n", "");
+        if (s.Length == 0)
         {
             return null;
         }
+
         try
         {
-            return encoding == null ? Encoding.UTF8.GetBytes(str) : encoding.GetBytes(str);
+            return (encoding ?? Encoding.UTF8).GetBytes(s);
         }
         catch (Exception ex)
         {
@@ -108,36 +130,35 @@ public static class ConvertExtension
         }
     }
 
-    /// <summary> 字节数组转成16进制字符串</summary>
+    /// <summary>字节数组转16进制字符串</summary>
     public static string ToHex(this byte[] data, bool isWithSpace = false, string pre = null, bool isReverse = false)
     {
         if (data == null || data.Length < 1)
         {
             return null;
         }
+
         try
         {
+            var sb = new StringBuilder(isWithSpace ? data.Length * 3 : data.Length * 2);
             if (isReverse)
             {
-                data.AsSpan().Reverse();
-            }
-            StringBuilder sb = new(data.Length * 2);
-            if (isWithSpace)
-            {
-                foreach (byte b in data)
+                for (int i = data.Length - 1; i >= 0; i--)
                 {
-                    sb.Append(Convert.ToString(b, 16).PadLeft(2, '0').PadLeft(3, ' '));
+                    if (isWithSpace && sb.Length > 0) sb.Append(' ');
+                    sb.Append(data[i].ToString("X2", CultureInfo.InvariantCulture));
                 }
             }
             else
             {
-                foreach (byte b in data)
+                for (int i = 0; i < data.Length; i++)
                 {
-                    sb.Append(Convert.ToString(b, 16).PadLeft(2, '0'));
+                    if (isWithSpace && i > 0) sb.Append(' ');
+                    sb.Append(data[i].ToString("X2", CultureInfo.InvariantCulture));
                 }
             }
 
-            return $"{pre}{sb.ToString().ToUpper().Trim()}";
+            return (pre ?? string.Empty) + sb.ToString();
         }
         catch (Exception ex)
         {
@@ -146,7 +167,7 @@ public static class ConvertExtension
         }
     }
 
-    /// <summary> 字节数组转成16进制字符串</summary>
+    /// <summary>字节数组转字符串（默认UTF8）</summary>
     public static string ToStr(this byte[] data, Encoding encoding = null)
     {
         if (data == null || data.Length < 1)
@@ -155,7 +176,7 @@ public static class ConvertExtension
         }
         try
         {
-            return encoding == null ? Encoding.UTF8.GetString(data) : encoding.GetString(data);
+            return (encoding ?? Encoding.UTF8).GetString(data);
         }
         catch (Exception ex)
         {
@@ -168,24 +189,23 @@ public static class ConvertExtension
 
     #region Int to Bytes
 
-    /// <summary>将int32转为 [-低位在前,高位在后-] 的byte 4字节数组</summary>
+    /// <summary>将int32转为 [低位在前, 高位在后] 的byte 4字节数组</summary>
     public static byte[] IntToBytes(this object value)
     {
-        if (value == null || !int.TryParse(value.ToString(), out int temp))
+        if (value == null || !int.TryParse(value.ToString(), out var temp))
         {
             return null;
         }
         return BitConverter.GetBytes(temp);
     }
 
-    /// <summary>将int32转为 [-低位在前,高位在后-] 的byte 4字节数组</summary>
+    /// <summary>将int32转为 [低位在前, 高位在后] 的byte 4字节数组</summary>
     public static byte[] IntToBytes(this int value)
     {
         return BitConverter.GetBytes(value);
     }
 
-
-    /// <summary>将 [低位在前,高位在后] 的byte数组转化成int32整数 </summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成int32整数</summary>
     public static int ToInt(this byte[] bytes)
     {
         if (bytes == null || bytes.Length < 4)
@@ -195,33 +215,28 @@ public static class ConvertExtension
         return BitConverter.ToInt32(bytes, 0);
     }
 
-    /// <summary> 将 [-低位在前,高位在后-] 的byte数组转化成int32整数</summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成int32整数</summary>
     public static int ToInt(this byte[] bytes, int index)
     {
-        if (bytes == null || bytes.Length < 4 || index < 0 || index + 4 > bytes.Length)
+        if (bytes == null || index < 0 || index + 4 > bytes.Length)
         {
             return 0;
         }
-        byte[] result = new byte[4];
-        Array.Copy(bytes, index, result, 0, 4);
-        return BitConverter.ToInt32(result, 0);
+        return BitConverter.ToInt32(bytes, index);
     }
 
     #endregion
 
     #region Uint to Bytes
 
-    /// <summary>/ 将Uint32转为 [-低位在前,高位在后-] 的byte 4字节数组</summary>
+    /// <summary>将Uint32转为 [低位在前, 高位在后] 的byte 4字节数组</summary>
     public static byte[] UintToBytes(this object value)
     {
-        if (value == null)
-        {
-            return null;
-        }
+        if (value == null) return null;
 
         try
         {
-            uint temp = Convert.ToUInt32(value);
+            var temp = Convert.ToUInt32(value, CultureInfo.InvariantCulture);
             return BitConverter.GetBytes(temp);
         }
         catch
@@ -230,33 +245,30 @@ public static class ConvertExtension
         }
     }
 
-    /// <summary>/ 将Uint32转为 [-低位在前,高位在后-] 的byte 4字节数组</summary>
+    /// <summary>将Uint32转为 [低位在前, 高位在后] 的byte 4字节数组</summary>
     public static byte[] UintToBytes(this uint value)
     {
         return BitConverter.GetBytes(value);
     }
 
-    /// <summary> 将 [-低位在前,高位在后-] 的byte数组转化成Uint32整数 </summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成Uint32整数</summary>
     public static uint ToUint(this byte[] bytes)
     {
         if (bytes == null || bytes.Length < 4)
         {
             return 0;
         }
-
         return BitConverter.ToUInt32(bytes, 0);
     }
 
-    /// <summary> 将 [-低位在前,高位在后-] 的byte数组转化成Uint32整数</summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成Uint32整数</summary>
     public static uint ToUint(this byte[] bytes, int index)
     {
         if (bytes == null || index < 0 || index + 4 > bytes.Length)
         {
             return 0;
         }
-        byte[] result = new byte[4];
-        Array.Copy(bytes, index, result, 0, 4);
-        return BitConverter.ToUInt32(result, 0);
+        return BitConverter.ToUInt32(bytes, index);
     }
 
     #endregion
@@ -265,13 +277,10 @@ public static class ConvertExtension
 
     public static byte[] ShortToBytes(this object value)
     {
-        if (value == null)
-        {
-            return null;
-        }
+        if (value == null) return null;
         try
         {
-            short temp = Convert.ToInt16(value);
+            var temp = Convert.ToInt16(value, CultureInfo.InvariantCulture);
             return BitConverter.GetBytes(temp);
         }
         catch
@@ -280,33 +289,30 @@ public static class ConvertExtension
         }
     }
 
-    /// <summary> 将int32转为 [-低位在前,高位在后-] 的byte数组 </summary>
+    /// <summary>将short转为 [低位在前, 高位在后] 的byte数组</summary>
     public static byte[] ShortToBytes(this short value)
     {
         return BitConverter.GetBytes(value);
     }
 
-    /// <summary> 将 [-低位在前,高位在后-] 的byte数组转化成Short整数</summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成short整数</summary>
     public static short ToShort(this byte[] bytes)
     {
         if (bytes == null || bytes.Length < 2)
         {
             return 0;
         }
-
         return BitConverter.ToInt16(bytes, 0);
     }
 
-    /// <summary> 将 [-低位在前,高位在后-] 的byte数组转化成Short整数</summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成short整数</summary>
     public static short ToShort(this byte[] bytes, int index)
     {
-        if (bytes == null || bytes.Length < 2 || index < 0 || index + 2 > bytes.Length)
+        if (bytes == null || index < 0 || index + 2 > bytes.Length)
         {
             return 0;
         }
-        byte[] result = new byte[2];
-        Array.Copy(bytes, index, result, 0, 2);
-        return BitConverter.ToInt16(result, 0);
+        return BitConverter.ToInt16(bytes, index);
     }
 
     #endregion
@@ -315,13 +321,10 @@ public static class ConvertExtension
 
     public static byte[] UshortToBytes(this object value)
     {
-        if (value == null)
-        {
-            return null;
-        }
+        if (value == null) return null;
         try
         {
-            ushort temp = Convert.ToUInt16(value);
+            var temp = Convert.ToUInt16(value, CultureInfo.InvariantCulture);
             return BitConverter.GetBytes(temp);
         }
         catch
@@ -330,11 +333,10 @@ public static class ConvertExtension
         }
     }
 
-
-    /// <summary>将ushort转为 [-低位在前,高位在后-] 的byte数组</summary>
+    /// <summary>将ushort转为 [低位在前, 高位在后] 的byte数组</summary>
     public static byte[] UshortToBytes(this ushort value, bool isReverse = false)
     {
-        byte[] result = BitConverter.GetBytes(value);
+        var result = BitConverter.GetBytes(value);
         if (isReverse)
         {
             Array.Reverse(result);
@@ -342,7 +344,7 @@ public static class ConvertExtension
         return result;
     }
 
-    /// <summary>将 [-低位在前,高位在后-] 的byte数组转化成ushort整数 </summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成ushort整数</summary>
     public static ushort ToUshort(this byte[] bytes)
     {
         if (bytes == null || bytes.Length < 2)
@@ -352,32 +354,26 @@ public static class ConvertExtension
         return BitConverter.ToUInt16(bytes, 0);
     }
 
-    /// <summary> 将 [-低位在前,高位在后-] 的byte数组转化成ushort整数</summary>
+    /// <summary>将 [低位在前, 高位在后] 的byte数组转化成ushort整数</summary>
     public static ushort ToUshort(this byte[] bytes, int index)
     {
-        if (bytes == null || bytes.Length < 2 || index < 0 || index + 2 > bytes.Length)
+        if (bytes == null || index < 0 || index + 2 > bytes.Length)
         {
             return 0;
         }
-        byte[] result = new byte[2];
-        Array.Copy(bytes, index, result, 0, 2);
-        return BitConverter.ToUInt16(result, 0);
+        return BitConverter.ToUInt16(bytes, index);
     }
 
     #endregion
 
     #region Float to Bytes
 
-
     public static byte[] FloatToBytes(this object value)
     {
-        if (value == null)
-        {
-            return null;
-        }
+        if (value == null) return null;
         try
         {
-            float temp = Convert.ToSingle(value);
+            var temp = Convert.ToSingle(value, CultureInfo.InvariantCulture);
             return BitConverter.GetBytes(temp);
         }
         catch
@@ -385,7 +381,6 @@ public static class ConvertExtension
             return null;
         }
     }
-
 
     public static byte[] FloatToBytes(this float value)
     {
@@ -394,38 +389,42 @@ public static class ConvertExtension
 
     public static float ToFloat(this byte[] bytes, bool isReverse = false)
     {
-        if (isReverse && bytes != null)
+        if (bytes == null || bytes.Length < 4)
         {
-            Array.Reverse(bytes);
+            return 0;
         }
-        return bytes == null ? 0 : BitConverter.ToSingle(bytes, 0);
+
+        if (!isReverse)
+        {
+            return BitConverter.ToSingle(bytes, 0);
+        }
+
+        // 避免修改输入数组
+        var tmp = new byte[4];
+        Array.Copy(bytes, 0, tmp, 0, 4);
+        Array.Reverse(tmp);
+        return BitConverter.ToSingle(tmp, 0);
     }
 
     public static float ToFloat(this byte[] bytes, int index)
     {
-        if (bytes == null || bytes.Length < 4 || index < 0 || index + 4 > bytes.Length)
+        if (bytes == null || index < 0 || index + 4 > bytes.Length)
         {
             return 0;
         }
-        byte[] result = new byte[4];
-        Array.Copy(bytes, index, result, 0, 4);
-        return BitConverter.ToSingle(result, 0);
+        return BitConverter.ToSingle(bytes, index);
     }
 
     #endregion
 
     #region Double to Bytes
 
-
     public static byte[] DoubleToBytes(this object value)
     {
-        if (value == null)
-        {
-            return null;
-        }
+        if (value == null) return null;
         try
         {
-            double temp = Convert.ToDouble(value);
+            var temp = Convert.ToDouble(value, CultureInfo.InvariantCulture);
             return BitConverter.GetBytes(temp);
         }
         catch
@@ -433,7 +432,6 @@ public static class ConvertExtension
             return null;
         }
     }
-
 
     public static byte[] DoubleToBytes(this double value)
     {
@@ -442,18 +440,20 @@ public static class ConvertExtension
 
     public static double ToDouble(this byte[] bytes)
     {
+        if (bytes == null || bytes.Length < 8)
+        {
+            return 0;
+        }
         return BitConverter.ToDouble(bytes, 0);
     }
 
     public static double ToDouble(this byte[] bytes, int index)
     {
-        if (bytes == null || bytes.Length < 8 || index < 0 || index + 8 > bytes.Length)
+        if (bytes == null || index < 0 || index + 8 > bytes.Length)
         {
             return 0;
         }
-        byte[] result = new byte[8];
-        Array.Copy(bytes, index, result, 0, 8);
-        return BitConverter.ToDouble(result, 0);
+        return BitConverter.ToDouble(bytes, index);
     }
 
     #endregion
@@ -462,13 +462,10 @@ public static class ConvertExtension
 
     public static byte[] LongToBytes(this object value)
     {
-        if (value == null)
-        {
-            return null;
-        }
+        if (value == null) return null;
         try
         {
-            long temp = Convert.ToInt64(value);
+            var temp = Convert.ToInt64(value, CultureInfo.InvariantCulture);
             return BitConverter.GetBytes(temp);
         }
         catch
@@ -477,7 +474,6 @@ public static class ConvertExtension
         }
     }
 
-
     public static byte[] LongToBytes(this long value)
     {
         return BitConverter.GetBytes(value);
@@ -485,7 +481,11 @@ public static class ConvertExtension
 
     public static long ToLong(this byte[] bytes)
     {
-        return bytes == null ? 0 : BitConverter.ToInt64(bytes, 0);
+        if (bytes == null || bytes.Length < 8)
+        {
+            return 0;
+        }
+        return BitConverter.ToInt64(bytes, 0);
     }
 
     #endregion
@@ -498,13 +498,11 @@ public static class ConvertExtension
         {
             return null;
         }
-        int conutBase = value.Length / 8;
-        int mod = value.Length % 8 == 0 ? 0 : 1;
-        byte[] result = new byte[conutBase + mod];
+        int count = (value.Length + 7) / 8;
+        var result = new byte[count];
         value.CopyTo(result, 0);
         return result;
     }
-
 
     public static BitArray ToBitArray(this byte[] bytes)
     {
@@ -512,11 +510,8 @@ public static class ConvertExtension
         {
             return null;
         }
-        BitArray bitArray = new(bytes);
-        return bitArray;
+        return new BitArray(bytes);
     }
-
-
 
     #endregion
 
@@ -528,19 +523,16 @@ public static class ConvertExtension
         {
             return 0;
         }
-        int conutBase = value.Length / 8;
-        int mod = value.Length % 8 == 0 ? 0 : 1;
-        byte[] result = new byte[conutBase + mod];
+        int count = (value.Length + 7) / 8;
+        var result = new byte[count];
         value.CopyTo(result, 0);
         return result[0];
     }
 
     public static BitArray ToBitArray(this byte data)
     {
-        BitArray bitArray = new(new byte[] { data });
-        return bitArray;
+        return new BitArray([data]);
     }
-
 
     #endregion
 
@@ -548,20 +540,28 @@ public static class ConvertExtension
 
     public static byte[] GetBits(this byte[] oriData, byte index, byte bitCount)
     {
-        if (oriData == null || bitCount > (oriData.Length * 8))
+        if (oriData == null || bitCount == 0)
         {
             return null;
         }
-        var sourceArray = oriData.ToBitArray();
-        BitArray targetArray = new(bitCount);
-        for (byte i = 0; i < bitCount; i++)
-        {
-            targetArray[i] = sourceArray[index + i];
-        }
-        byte[] result = targetArray.ToBytes();
-        return result;
-    }
 
+        int totalBits = oriData.Length * 8;
+        int start = index;
+        int end = start + bitCount;
+
+        if (start < 0 || end > totalBits)
+        {
+            return null;
+        }
+
+        var sourceArray = oriData.ToBitArray();
+        var targetArray = new BitArray(bitCount);
+        for (int i = 0; i < bitCount; i++)
+        {
+            targetArray[i] = sourceArray[start + i];
+        }
+        return targetArray.ToBytes();
+    }
 
     public static byte[] SetBits(this byte[] oriData, byte index, byte bitCount, byte[] data)
     {
@@ -569,20 +569,28 @@ public static class ConvertExtension
         {
             return null;
         }
-        if (data == null || index + bitCount > (oriData.Length * 8) || bitCount > data.Length * 8)
+        if (bitCount == 0 || data == null)
         {
             return oriData;
         }
+
+        int totalBits = oriData.Length * 8;
+        int start = index;
+        int end = start + bitCount;
+
+        if (start < 0 || end > totalBits || bitCount > data.Length * 8)
+        {
+            return oriData;
+        }
+
         var sourceArray = data.ToBitArray();
         var targetArray = oriData.ToBitArray();
-        for (byte i = 0; i < bitCount; i++)
+        for (int i = 0; i < bitCount; i++)
         {
-            targetArray[index + i] = sourceArray[i];
+            targetArray[start + i] = sourceArray[i];
         }
         return targetArray.ToBytes();
     }
-
-
 
     #endregion
 
@@ -595,15 +603,13 @@ public static class ConvertExtension
             return 0;
         }
         var sourceArray = oriData.ToBitArray();
-        BitArray targetArray = new(bitCount);
-        for (byte i = 0; i < bitCount; i++)
+        var targetArray = new BitArray(bitCount);
+        for (int i = 0; i < bitCount; i++)
         {
             targetArray[i] = sourceArray[index + i];
         }
-        byte result = targetArray.ToByte();
-        return result;
+        return targetArray.ToByte();
     }
-
 
     public static byte SetBits(this byte oriData, byte index, byte bitCount, byte data)
     {
@@ -613,17 +619,14 @@ public static class ConvertExtension
         }
         var sourceArray = data.ToBitArray();
         var targetArray = oriData.ToBitArray();
-        for (byte i = 0; i < bitCount; i++)
+        for (int i = 0; i < bitCount; i++)
         {
             targetArray[index + i] = sourceArray[i];
         }
         return targetArray.ToByte();
     }
 
-
-
     #endregion
-
 
     /// <summary>设置Bit高或低</summary>
     public static void SetBitHigh(this byte[] source, byte byteIndex, byte bitIndex, bool isHigh = true)
@@ -632,7 +635,7 @@ public static class ConvertExtension
         {
             return;
         }
-        byte data = source[byteIndex];
+        var data = source[byteIndex];
         if (isHigh)
         {
             data |= (byte)(1 << bitIndex);
@@ -644,13 +647,7 @@ public static class ConvertExtension
         source[byteIndex] = data;
     }
 
-    /// <summary>
-    /// 判断字节数组某个字节的某个位是否为高电平
-    /// </summary>
-    /// <param name="source">源数组</param>
-    /// <param name="byteIndex">字节索引</param>
-    /// <param name="bitIndex">位索引</param>
-    /// <returns></returns>
+    /// <summary>判断字节数组某个字节的某个位是否为高电平</summary>
     public static bool BitHigh(this byte[] source, byte byteIndex, byte bitIndex)
     {
         if (source == null || source.Length <= byteIndex || bitIndex > 7)
@@ -660,7 +657,6 @@ public static class ConvertExtension
         return (source[byteIndex] & (1 << bitIndex)) != 0;
     }
 
-
     /// <summary>设置Bit高或低</summary>
     public static byte SetBitHigh(this byte data, byte i, bool isHigh = true)
     {
@@ -668,48 +664,33 @@ public static class ConvertExtension
         {
             return data;
         }
-        if (isHigh)
-        {
-            return data |= (byte)(1 << i);
-        }
-        return data &= (byte)~(1 << i);
+        return isHigh ? (byte)(data | (1 << i)) : (byte)(data & ~(1 << i));
     }
 
-    /// <summary> 读取Bit某位状态</summary>
+    /// <summary>读取Bit某位状态</summary>
     public static bool BitHigh(this byte data, byte i)
     {
         return i <= 7 && (data & (1 << i)) != 0;
     }
 
-    /// <summary>将数据标准化</summary>
+    /// <summary>将数据标准化（支持科学计数法，使用不变文化）</summary>
     public static double DataStandardize(this string str, int roundNum = 3)
     {
-        if (string.IsNullOrEmpty(str))
+        if (string.IsNullOrWhiteSpace(str))
         {
             return 0;
         }
+
         try
         {
-            str = str.Replace("\r", "").Replace("\n", "").Replace(" ", "");
-            if (string.IsNullOrEmpty(str))
+            var s = str.Replace("\r", "").Replace("\n", "").Trim();
+            if (s.Length == 0) return 0;
+
+            if (double.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var val))
             {
-                return 0;
+                return Math.Round(val, roundNum);
             }
-            double val;
-            if (str.Contains('E'))
-            {
-                string[] strArr = str.Split('E');
-                string baseStr = strArr[0];
-                double baseVal = Convert.ToDouble(baseStr);
-                string powerStr = strArr[1];
-                double powerVal = Convert.ToInt32(powerStr);
-                val = Math.Pow(10, powerVal) * baseVal;
-            }
-            else
-            {
-                val = Convert.ToDouble(str);
-            }
-            return Math.Round(val, roundNum);
+            return 0;
         }
         catch (Exception)
         {

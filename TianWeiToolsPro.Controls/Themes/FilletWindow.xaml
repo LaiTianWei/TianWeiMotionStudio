@@ -1,0 +1,186 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ctrls="clr-namespace:TianWeiToolsPro.Controls"
+                    xmlns:cvts="clr-namespace:TianWeiToolsPro.Controls.Converters"
+                    xmlns:local="clr-namespace:TianWeiToolsPro.Controls"
+                    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                    xmlns:o="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+    <ResourceDictionary.MergedDictionaries>
+        <!--<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Cyan.xaml" />-->
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Brushes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletButton.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Geometry x:Key="WindowMinGeometry" o:Freeze="True">
+        M0,4 L10,4 L10,5 L0,5 z
+    </Geometry>
+    <Geometry x:Key="WindowRestoreGeometry" o:Freeze="True">
+        M0,0 0,8 8,8 8,0z M2,0 2,-2 10,-2 10,6 8,6
+    </Geometry>
+    <Geometry x:Key="WindowMaxGeometry" o:Freeze="True">
+        M0,0 0,9 9,9 9,0z
+    </Geometry>
+
+    <Style x:Key="TianWeiToolsPro.Controls.FilletWindowBase" TargetType="local:FilletWindow">
+        <Setter Property="AllowsTransparency" Value="True" />
+        <Setter Property="WindowStyle" Value="None" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="ResizeMode" Value="CanResizeWithGrip" />
+        <Setter Property="TitleBarHeight" Value="32" />
+        <!--<Setter Property="TitleBarBorderBrush" Value="{DynamicResource MahApps.Brushes.Accent4}" />
+        <Setter Property="TitleBarBorderThickness" Value="0 0 0 1" />-->
+        <Setter Property="Background" Value="{DynamicResource ThemeBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeForeground}" />
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome ResizeBorderThickness="5">
+                    <WindowChrome.CaptionHeight>
+                        <Binding Path="TitleBarHeight" RelativeSource="{RelativeSource AncestorType={x:Type local:FilletWindow}}" />
+                    </WindowChrome.CaptionHeight>
+                </WindowChrome>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:FilletWindow">
+
+                    <mah:ClipBorder x:Name="PART_LayoutRoot"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition />
+                                <RowDefinition Height="auto" />
+                            </Grid.RowDefinitions>
+
+                            <Border x:Name="PART_TitleBar"
+                                    Grid.Row="0"
+                                    Height="{TemplateBinding TitleBarHeight}"
+                                    Background="{TemplateBinding TitleBarBackground}"
+                                    BorderBrush="{TemplateBinding TitleBarBorderBrush}"
+                                    BorderThickness="{TemplateBinding TitleBarBorderThickness}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel x:Name="PART_IconTitle"
+                                                Margin="5"
+                                                Orientation="Horizontal">
+                                        <ContentPresenter Margin="5,0"
+                                                          VerticalAlignment="Center"
+                                                          Content="{TemplateBinding Icon}" />
+                                        <ContentPresenter Margin="5,0"
+                                                          VerticalAlignment="Center"
+                                                          Content="{TemplateBinding Title}" />
+                                    </StackPanel>
+
+
+                                    <StackPanel x:Name="PART_WindowButtons"
+                                                Grid.Column="2"
+                                                VerticalAlignment="Top"
+                                                Orientation="Horizontal">
+                                        <StackPanel.Resources>
+                                            <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.FilletButtonBase}" TargetType="ctrls:FilletButton">
+                                                <Setter Property="Margin" Value="0" />
+                                                <Setter Property="Padding" Value="10" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                                <Setter Property="CornerRadius" Value="0" />
+                                                <Setter Property="Height" Value="32" />
+                                                <Setter Property="Width" Value="40" />
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Style>
+                                        </StackPanel.Resources>
+                                        <ctrls:FilletButton x:Name="PART_MinimizeButton" ToolTip="最小化">
+                                            <Path HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Stroke="{Binding ElementName=PART_MinimizeButton, Path=Foreground}"
+                                                  StrokeThickness="1">
+                                                <Path.Data>
+                                                    <LineGeometry StartPoint="0,0" EndPoint="10,0" />
+                                                </Path.Data>
+                                            </Path>
+                                        </ctrls:FilletButton>
+                                        <ctrls:FilletButton x:Name="PART_MaximizeButton">
+                                            <Path x:Name="PART_MaximizePath"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Data="{StaticResource WindowMaxGeometry}"
+                                                  Fill="{x:Null}"
+                                                  Stroke="{Binding ElementName=PART_MaximizeButton, Path=Foreground}"
+                                                  StrokeThickness="1" />
+                                        </ctrls:FilletButton>
+
+                                        <ctrls:FilletButton x:Name="PART_CloseButton" ToolTip="关闭">
+                                            <Path HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Stroke="{Binding ElementName=PART_CloseButton, Path=Foreground}"
+                                                  StrokeThickness="1">
+                                                <Path.Data>
+                                                    <GeometryGroup>
+                                                        <LineGeometry StartPoint="0,0" EndPoint="10,10" />
+                                                        <LineGeometry StartPoint="0,10" EndPoint="10,0" />
+                                                    </GeometryGroup>
+                                                </Path.Data>
+                                            </Path>
+                                        </ctrls:FilletButton>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="PART_MenuPannel"
+                                    Grid.Row="1"
+                                    Background="{TemplateBinding MenuBarBackground}"
+                                    BorderBrush="{TemplateBinding MenuBarBackground}"
+                                    BorderThickness="{TemplateBinding MenuBarBorderThickness}">
+                                <ContentPresenter Content="{TemplateBinding MenuBar}" />
+                            </Border>
+
+                            <Grid x:Name="PART_Content" Grid.Row="2">
+                                <ContentPresenter Content="{TemplateBinding Content}" />
+                            </Grid>
+
+                            <Border x:Name="PART_StatusBar"
+                                    Grid.Row="3"
+                                    Background="{TemplateBinding StatusBarBackground}"
+                                    BorderBrush="{TemplateBinding StatusBarBorderBrush}"
+                                    BorderThickness="{TemplateBinding StatusBarBorderThickness}">
+                                <ContentPresenter Content="{TemplateBinding StatusBar}" />
+                            </Border>
+                        </Grid>
+                    </mah:ClipBorder>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter Property="MaxHeight" Value="{Binding Converter={x:Static cvts:WindowSizeConverter.Default}, ConverterParameter=Height}" />
+                            <Setter Property="MaxWidth" Value="{Binding Converter={x:Static cvts:WindowSizeConverter.Default}, ConverterParameter=Width}" />
+                            <Setter TargetName="PART_LayoutRoot" Property="Margin" Value="7" />
+                            <Setter TargetName="PART_LayoutRoot" Property="CornerRadius" Value="0" />
+                            <Setter TargetName="PART_MaximizeButton" Property="ToolTip" Value="还原" />
+                            <Setter TargetName="PART_MaximizePath" Property="Path.Data" Value="{StaticResource WindowRestoreGeometry}" />
+                        </Trigger>
+                        <Trigger Property="WindowState" Value="Normal">
+                            <Setter TargetName="PART_MaximizeButton" Property="ToolTip" Value="最大化" />
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="PART_MaximizeButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="PART_MinimizeButton" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_MaximizeButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.FilletWindowBase}" TargetType="local:FilletWindow" />
+
+</ResourceDictionary>

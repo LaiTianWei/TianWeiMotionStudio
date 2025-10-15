@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36401.2 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "iPEBGMotionStudio", "iPEBGMotionStudio\iPEBGMotionStudio.csproj", "{466E6951-ED09-4F3E-B349-7D5E3B5ADC87}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TianWeiToolsPro.Controls", "TianWeiToolsPro.Controls\TianWeiToolsPro.Controls.csproj", "{1B17E964-48A0-5D76-8CE1-688030E8534D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TianWeiToolsPro.CommonTests", "TianWeiToolsPro.CommonTests\TianWeiToolsPro.CommonTests.csproj", "{291B1FF8-03EE-343F-89F5-2E037B68BB4A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TianWeiToolsPro.Common", "TianWeiToolsPro.Common\TianWeiToolsPro.Common.csproj", "{FFD4D027-93AC-ECFA-0472-34477BBED9A2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TianWeiToolsPro", "TianWeiToolsPro\TianWeiToolsPro.csproj", "{19661AA0-847C-DC87-E496-5315055559EE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TianWeiToolsPro.Motion", "TianWeiToolsPro.Motion\TianWeiToolsPro.Motion.csproj", "{575B4DD2-9E7B-412A-88EF-2B29A1FD7718}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{466E6951-ED09-4F3E-B349-7D5E3B5ADC87}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{466E6951-ED09-4F3E-B349-7D5E3B5ADC87}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{466E6951-ED09-4F3E-B349-7D5E3B5ADC87}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{466E6951-ED09-4F3E-B349-7D5E3B5ADC87}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1B17E964-48A0-5D76-8CE1-688030E8534D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1B17E964-48A0-5D76-8CE1-688030E8534D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1B17E964-48A0-5D76-8CE1-688030E8534D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1B17E964-48A0-5D76-8CE1-688030E8534D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{291B1FF8-03EE-343F-89F5-2E037B68BB4A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{291B1FF8-03EE-343F-89F5-2E037B68BB4A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{291B1FF8-03EE-343F-89F5-2E037B68BB4A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{291B1FF8-03EE-343F-89F5-2E037B68BB4A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FFD4D027-93AC-ECFA-0472-34477BBED9A2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FFD4D027-93AC-ECFA-0472-34477BBED9A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FFD4D027-93AC-ECFA-0472-34477BBED9A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FFD4D027-93AC-ECFA-0472-34477BBED9A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{19661AA0-847C-DC87-E496-5315055559EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{19661AA0-847C-DC87-E496-5315055559EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{19661AA0-847C-DC87-E496-5315055559EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{19661AA0-847C-DC87-E496-5315055559EE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{575B4DD2-9E7B-412A-88EF-2B29A1FD7718}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{575B4DD2-9E7B-412A-88EF-2B29A1FD7718}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{575B4DD2-9E7B-412A-88EF-2B29A1FD7718}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{575B4DD2-9E7B-412A-88EF-2B29A1FD7718}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F9AB7087-5134-4D98-9928-F8893863EE72}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,84 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cvts="clr-namespace:TianWeiToolsPro.Controls.Converters"
+                    xmlns:local="clr-namespace:TianWeiToolsPro.Controls">
+
+    <Style x:Key="TianWeiToolsPro.Controls.CustomExpanderBase" TargetType="local:CustomExpander" >
+        <Setter Property="IsChecked" Value="True"/>
+        <Setter Property="IconBrush" Value="{StaticResource MahApps.Brushes.Accent}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Padding" Value="10,3"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:CustomExpander">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Border x:Name="PART_HeaderContainer" 
+                                Background="{TemplateBinding HeaderBackground}"
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                Height="{TemplateBinding HeaderHeight}" >
+                            <Grid Margin="{TemplateBinding Padding}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <ContentControl x:Name="PART_HeaderIcon" 
+                                                Content="{TemplateBinding Icon}" 
+                                                Foreground="{TemplateBinding IconBrush}" 
+                                                VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <TextBlock Grid.Column="1" x:Name="PART_Header" 
+                                           Text="{TemplateBinding Header}" 
+                                           Foreground="{TemplateBinding Foreground}" 
+                                           VerticalAlignment="Center"  Margin="10 0 0 0"/>
+                            </Grid>
+                        </Border>
+                        <Grid x:Name="PART_ContentContainer" Grid.Row="1" >
+                            <Grid.Height>
+                                <MultiBinding Converter="{x:Static cvts:MultiConverter.Instance}">
+                                    <Binding Path="DesiredSize.Height" ElementName="PART_Content" />
+                                    <Binding Path="AnimationFactor" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                </MultiBinding>
+                            </Grid.Height>
+                            <ContentPresenter  x:Name="PART_Content" Content="{TemplateBinding Content}" Margin="30,0,0,0"/>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard >
+                                        <DoubleAnimation Storyboard.TargetProperty="AnimationFactor" From="0" To="1" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard >
+                                        <DoubleAnimation  Storyboard.TargetProperty="AnimationFactor" From="1" To="0" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                <Setter Property="HeaderBackground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                <Setter Property="HeaderBackground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style  TargetType="local:CustomExpander" BasedOn="{StaticResource TianWeiToolsPro.Controls.CustomExpanderBase}" />
+</ResourceDictionary>

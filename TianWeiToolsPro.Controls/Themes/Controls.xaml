@@ -1,0 +1,26 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/AnimationPage.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/CustomExpander.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/CylindricalProgressBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/DockMenu.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletHeaderControl.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletHeaderTextbox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletHeaderTextblock.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletLabel.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletTextbox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/GroupPanel.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/IconButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/FilletWindow.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/RoundHeaderControl.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/RoundHeaderLabel.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/RoundHeaderTextBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/ToggleIconButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/TreeViewItemEx.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+
+</ResourceDictionary>

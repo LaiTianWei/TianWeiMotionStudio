@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:TianWeiToolsPro.Controls"
+                    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                    xmlns:twcts="clr-namespace:TianWeiToolsPro.Controls.Converters">
+
+
+    <Style x:Key="TianWeiToolsPro.Controls.AnimationPageBase" TargetType="local:AnimationPage">
+        <Setter Property="AnimationFactor" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource ThemeBackground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:AnimationPage">
+                    <Grid x:Name="PART_ContentRoot">
+                        <Grid.Height>
+                            <MultiBinding Converter="{x:Static twcts:MultiConverter.Instance}">
+                                <Binding Path="ActualHeight" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                                <Binding Path="AnimationFactor" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                            </MultiBinding>
+                        </Grid.Height>
+                        <Grid.Width>
+                            <MultiBinding Converter="{x:Static twcts:MultiConverter.Instance}">
+                                <Binding Path="ActualWidth" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                                <Binding Path="AnimationFactor" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                            </MultiBinding>
+                        </Grid.Width>
+                        <ContentPresenter x:Name="PART_ContentContainer" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <EventTrigger RoutedEvent="Loaded">
+                            <EventTrigger.Actions>
+                                <BeginStoryboard>
+                                    <Storyboard Storyboard.TargetProperty="AnimationFactor">
+                                        <DoubleAnimation From="0"
+                                                         To="1"
+                                                         Duration="0:0:0.3">
+                                            <DoubleAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger.Actions>
+                        </EventTrigger>
+                        <Trigger Property="IsAnimationed" Value="True">
+                            <Setter TargetName="PART_ContentRoot" Property="Height">
+                                <Setter.Value>
+                                    <MultiBinding Converter="{x:Static twcts:MultiConverter.Instance}">
+                                        <Binding Path="ActualHeight" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                                        <Binding Path="AnimationFactor" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                                    </MultiBinding>
+                                </Setter.Value>
+                            </Setter>
+
+                            <Setter TargetName="PART_ContentRoot" Property="Width">
+                                <Setter.Value>
+                                    <MultiBinding Converter="{x:Static twcts:MultiConverter.Instance}">
+                                        <Binding Path="ActualWidth" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                                        <Binding Path="AnimationFactor" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                                    </MultiBinding>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.AnimationPageBase}" TargetType="{x:Type local:AnimationPage}" />
+
+</ResourceDictionary>

@@ -1,0 +1,62 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:TianWeiToolsPro.Controls">
+
+
+    <Style x:Key="TianWeiToolsPro.Controls.RoundHeaderControlBase" TargetType="local:RoundHeaderControl">
+        <Setter Property="HeaderBackground" Value="{DynamicResource MahApps.Brushes.Accent2}" />
+        <Setter Property="HeaderForeground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="Margin" Value="4,3" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="HeaderHorizontalAlignment" Value="Right" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HeaderMargin" Value="5,0" />
+        <Setter Property="HeaderWidth" Value="60" />
+        <Setter Property="ContentBackground" Value="{DynamicResource White10}" />
+        <Setter Property="ContentForeground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="ContentBorderBrush" Value="{DynamicResource MahApps.Brushes.Accent2}" />
+        <Setter Property="ContentFontSize" Value="12" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ContentMargin" Value="5,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:RoundHeaderControl">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="{TemplateBinding HeaderWidth}"
+                                Padding="{TemplateBinding HeaderMargin}"
+                                Background="{TemplateBinding HeaderBackground}"
+                                CornerRadius="2 0 0 2">
+                            <ContentControl HorizontalAlignment="{TemplateBinding HeaderHorizontalAlignment}"
+                                            VerticalAlignment="Center"
+                                            Content="{TemplateBinding Header}"
+                                            Foreground="{TemplateBinding HeaderForeground}" />
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                Background="{TemplateBinding ContentBackground}"
+                                BorderBrush="{TemplateBinding ContentBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0 2 2 0">
+                            <ContentControl Padding="{TemplateBinding ContentMargin}"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"
+                                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                            Content="{TemplateBinding Content}"
+                                            FontSize="{TemplateBinding ContentFontSize}"
+                                            FontWeight="{TemplateBinding ContentFontWeight}"
+                                            Foreground="{TemplateBinding ContentForeground}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.RoundHeaderControlBase}" TargetType="local:RoundHeaderControl" />
+
+</ResourceDictionary>

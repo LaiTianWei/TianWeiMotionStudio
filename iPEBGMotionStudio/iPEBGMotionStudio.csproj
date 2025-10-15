@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TianWeiToolsPro.CommonTests\TianWeiToolsPro.CommonTests.csproj" />
+    <ProjectReference Include="..\TianWeiToolsPro.Common\TianWeiToolsPro.Common.csproj" />
+    <ProjectReference Include="..\TianWeiToolsPro.Controls\TianWeiToolsPro.Controls.csproj" />
+    <ProjectReference Include="..\TianWeiToolsPro.Motion\TianWeiToolsPro.Motion.csproj" />
+    <ProjectReference Include="..\TianWeiToolsPro\TianWeiToolsPro.csproj" />
+  </ItemGroup>
+
+</Project>

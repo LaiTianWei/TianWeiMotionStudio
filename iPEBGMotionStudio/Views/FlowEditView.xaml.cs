@@ -6,7 +6,6 @@ using System.Windows.Input;
 using System.Windows.Media.Imaging;
 
 
-
 namespace iPEBGMotionStudio.Views;
 
 /// <summary>
@@ -64,7 +63,7 @@ public partial class FlowEditView
 
     private void OnDropNode(object sender, DragEventArgs e)
     {
-        if (e.Source is NodifyEditor editor && editor.DataContext is JobManagerViewModel jobManager
+        if (e.Source is NodifyEditor editor && editor.DataContext is WorkFlowEditingEngine editingEngine
             && e.Data.GetData(typeof(WorkInfos)) is WorkInfos toolInfo)
         {
             WorkBase tool = WorkFactory.CreateWork(toolInfo);
@@ -73,7 +72,7 @@ public partial class FlowEditView
                 return;
             }
             tool.Location = editor.GetLocationInsideEditor(e);
-            jobManager.AddTool(tool);
+            editingEngine.AddTool(tool);
             e.Handled = true;
         }
     }

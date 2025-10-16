@@ -8,19 +8,19 @@ using TianWeiToolsPro.Service;
 namespace iPEBGMotionStudio.ViewModels;
 
 [AddINotifyPropertyChangedInterface]
-public class JobManagerViewModel : BindableBase
+public class WorkFlowEditingEngine : BindableBase
 {
 
     #region 属性
 
     public NodifyObservableCollection<WorkInfos> AvailableTools { get; } = [];
 
-    public NodifyObservableCollection<WorkBase> Jobs { get; set; } = [];
+    public WorkFlow WorkFlow { get; set; } = new WorkFlow();
 
 
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
 
-    public NodifyObservableCollection<ConnectionViewModel> Connections { get; } = [];
+    public NodifyObservableCollection<Connection> Connections { get; } = [];
 
     public PendingToolConnectionViewModel PendingConnection { get; set; } = new PendingToolConnectionViewModel();
 
@@ -32,9 +32,9 @@ public class JobManagerViewModel : BindableBase
 
     #region 命令申明
 
-    public DelegateCommand<ConnectorViewModel> StartConnectionCommand { get; private set; }
+    public DelegateCommand<Connector> StartConnectionCommand { get; private set; }
     public DelegateCommand CreateConnectionCommand { get; private set; }
-    public DelegateCommand<ConnectorViewModel> DisconnectConnectorCommand { get; private set; }
+    public DelegateCommand<Connector> DisconnectConnectorCommand { get; private set; }
 
     public DelegateCommand DeleteSelectionCommand { get; private set; }
     public DelegateCommand GroupSelectionCommand { get; private set; }
@@ -53,7 +53,7 @@ public class JobManagerViewModel : BindableBase
     #region 构造初始化
 
 
-    public JobManagerViewModel()
+    public WorkFlowEditingEngine()
     {
         InitFields();
         InitProperties();
@@ -80,10 +80,10 @@ public class JobManagerViewModel : BindableBase
 
     private void InitCommands()
     {
-        StartConnectionCommand = new DelegateCommand<ConnectorViewModel>(StartConnection, CanStartConnection);
+        StartConnectionCommand = new DelegateCommand<Connector>(StartConnection, CanStartConnection);
         CreateConnectionCommand = new DelegateCommand(CreateConnection, CanCreateConnection);
 
-        DisconnectConnectorCommand = new DelegateCommand<ConnectorViewModel>(DisconnectConnector);
+        DisconnectConnectorCommand = new DelegateCommand<Connector>(DisconnectConnector);
 
         DeleteSelectionCommand = new DelegateCommand(DeleteSelection, CanDeleteSelection);
         GroupSelectionCommand = new DelegateCommand(GroupSelectedTools, CanDeleteSelection);
@@ -98,6 +98,7 @@ public class JobManagerViewModel : BindableBase
 
     private void InitEvents()
     {
+
         SelectedTools.WhenAdded((e) => RaisePropertyChanged(nameof(SelectedTools)));
         SelectedTools.WhenRemoved((e) => RaisePropertyChanged(nameof(SelectedTools)));
         SelectedTools.WhenCleared((e) => RaisePropertyChanged(nameof(SelectedTools)));
@@ -122,24 +123,24 @@ public class JobManagerViewModel : BindableBase
             c.Output.Observers.Remove(c.Input);
         });
 
-        Jobs.WhenAdded(x =>
+        WorkFlow.Jobs.WhenAdded(x =>
         {
             x.Inputs.WhenRemoved(RemoveConnection);
 
-            void RemoveConnection(ConnectorViewModel i)
+            void RemoveConnection(Connector i)
             {
                 var c = Connections.Where(con => con.Input == i || con.Output == i).ToList();
                 c.ForEach(con => Connections.Remove(con));
             }
         });
 
-        Jobs.WhenRemoved(x =>
+        WorkFlow.Jobs.WhenRemoved(x =>
         {
-            foreach (ConnectorViewModel input in x.Inputs)
+            foreach (Connector input in x.Inputs)
             {
                 DisconnectConnector(input);
             }
-            foreach (ConnectorViewModel output in x.Outputs)
+            foreach (Connector output in x.Outputs)
             {
                 DisconnectConnector(output);
             }
@@ -161,17 +162,17 @@ public class JobManagerViewModel : BindableBase
         return CanCreateConnection(PendingConnection.Source, PendingConnection.Target);
     }
 
-    private void StartConnection(ConnectorViewModel model)
+    private void StartConnection(Connector model)
     {
         PendingConnection.IsVisible = true;
     }
 
-    private bool CanStartConnection(ConnectorViewModel model)
+    private bool CanStartConnection(Connector model)
     {
         return model != null && !(model.IsConnected && model.IsInput);
     }
 
-    private void DisconnectConnector(ConnectorViewModel connector)
+    private void DisconnectConnector(Connector connector)
     {
         var connections = Connections.Where(c => c.Input == connector || c.Output == connector).ToList();
         connections.ForEach(c => Connections.Remove(c));
@@ -181,7 +182,7 @@ public class JobManagerViewModel : BindableBase
     private void DeleteSelection()
     {
         var selected = SelectedTools.ToList();
-        selected.ForEach(o => Jobs.Remove(o));
+        selected.ForEach(o => WorkFlow.Jobs.Remove(o));
     }
 
     private bool CanDeleteSelection()
@@ -203,26 +204,16 @@ public class JobManagerViewModel : BindableBase
 
     private async void RunJob()
     {
-        if (!Jobs.Any())
+        if (!WorkFlow.Jobs.Any())
         {
             NoticeBoxService.ShowInfos("没有可运行的工具");
             return;
         }
 
-        foreach (WorkBase job in Jobs)
+        var result = await WorkFlow.StartRunAsync();
+        if (!result.IsSuccess)
         {
-            var results = await job.StartAsync();
-            if (results.IsSuccess)
-            {
-                continue;
-            }
-            if (job.ToolType == WorkTypes.WorkGroup)
-            {
-                NoticeBoxService.ShowError($"工作组:{job.JobName}运行失败，原因：{results.Message}");
-                continue;
-            }
 
-            NoticeBoxService.ShowError($"子工作:{job.JobName}运行失败，原因：{results.Message}");
         }
     }
 
@@ -279,7 +270,7 @@ public class JobManagerViewModel : BindableBase
                 WorkBase group = SelectedTools.FirstOrDefault(x => x is WorkGroup);
                 if (group != null)
                 {
-                    Jobs.Remove(group);
+                    WorkFlow.Jobs.Remove(group);
                 }
                 break;
             default:
@@ -292,7 +283,7 @@ public class JobManagerViewModel : BindableBase
         return SelectedTools != null && SelectedTools.Count > 1;
     }
 
-    internal bool CanCreateConnection(ConnectorViewModel source, ConnectorViewModel target)
+    internal bool CanCreateConnection(Connector source, Connector target)
     {
         if (target == null)
         {
@@ -317,7 +308,7 @@ public class JobManagerViewModel : BindableBase
         return true;
     }
 
-    internal void CreateConnection(ConnectorViewModel source, ConnectorViewModel target)
+    internal void CreateConnection(Connector source, Connector target)
     {
         if (target == null)
         {
@@ -327,20 +318,20 @@ public class JobManagerViewModel : BindableBase
             return;
         }
 
-        ConnectorViewModel input = source.IsInput ? source : target;
-        ConnectorViewModel output = target.IsInput ? source : target;
+        Connector input = source.IsInput ? source : target;
+        Connector output = target.IsInput ? source : target;
 
         PendingConnection.IsVisible = false;
 
         DisconnectConnector(input);
 
-        Connections.Add(new ConnectionViewModel(input, output));
+        Connections.Add(new Connection(input, output));
     }
 
     internal void AddTool(WorkBase tool)
     {
-        Jobs.Add(tool);
-        tool.Parent = Jobs;
+        WorkFlow.Jobs.Add(tool);
+        //tool.Parent = Jobs;
     }
 
     #endregion

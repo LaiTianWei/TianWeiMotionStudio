@@ -41,9 +41,9 @@ public class ViewModelBase
 [AddINotifyPropertyChangedInterface]
 public class PendingToolConnectionViewModel
 {
-    public ConnectorViewModel Source { get; set; }
+    public Connector Source { get; set; }
 
-    public ConnectorViewModel Target { get; set; }
+    public Connector Target { get; set; }
 
     public bool IsVisible { get; set; }
 

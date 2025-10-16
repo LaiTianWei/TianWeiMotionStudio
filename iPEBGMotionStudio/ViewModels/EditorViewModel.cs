@@ -6,12 +6,12 @@ namespace iPEBGMotionStudio.ViewModels;
 [AddINotifyPropertyChangedInterface]
 public class EditorViewModel
 {
-    public event Action<EditorViewModel, JobManagerViewModel> OnOpenInnerCalculator;
+    public event Action<EditorViewModel, WorkFlowEditingEngine> OnOpenInnerCalculator;
 
     public Guid Id { get; } = Guid.NewGuid();
 
 
-    public JobManagerViewModel JobManager { get; set; }
+    public WorkFlowEditingEngine EditingEngine { get; set; }
 
 
     public string Name { get; set; }
@@ -23,8 +23,8 @@ public class EditorViewModel
 
     public EditorViewModel()
     {
-        JobManager = new JobManagerViewModel();
-        OpenCalculatorCommand = new DelegateCommand<JobManagerViewModel>(calculator => OnOpenInnerCalculator?.Invoke(this, calculator));
+        EditingEngine = new WorkFlowEditingEngine();
+        OpenCalculatorCommand = new DelegateCommand<WorkFlowEditingEngine>(calculator => OnOpenInnerCalculator?.Invoke(this, calculator));
     }
 
 

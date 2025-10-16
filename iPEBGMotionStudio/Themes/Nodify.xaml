@@ -63,15 +63,15 @@
                         Duration="0:0:2" />
     </Storyboard>
 
-    <DataTemplate x:Key="DefaultConnectionTemplate" DataType="{x:Type vms:ConnectionViewModel}">
+    <DataTemplate x:Key="DefaultConnectionTemplate" DataType="{x:Type vms:Connection}">
         <nodify:Connection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
     </DataTemplate>
 
-    <DataTemplate x:Key="CircuitConnectionTemplate" DataType="{x:Type vms:ConnectionViewModel}">
+    <DataTemplate x:Key="CircuitConnectionTemplate" DataType="{x:Type vms:Connection}">
         <nodify:CircuitConnection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
     </DataTemplate>
 
-    <DataTemplate x:Key="LineConnectionTemplate" DataType="{x:Type vms:ConnectionViewModel}">
+    <DataTemplate x:Key="LineConnectionTemplate" DataType="{x:Type vms:Connection}">
         <nodify:LineConnection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
     </DataTemplate>
 
@@ -106,7 +106,7 @@
         <Setter Property="TargetOffset" Value="{StaticResource ArrowOffset}" />
     </Style>
 
-    <DataTemplate x:Key="LineConnection2Template" DataType="{x:Type vms:ConnectionViewModel}">
+    <DataTemplate x:Key="LineConnection2Template" DataType="{x:Type vms:Connection}">
         <ctrl:LineConnection Direction="Backward"
                              Source="{Binding Output.Anchor}"
                              Target="{Binding Input.Anchor}" />
@@ -130,7 +130,7 @@
         <Setter Property="ToolTip" Value="{Binding Value}" />
         <Setter Property="HeaderTemplate">
             <Setter.Value>
-                <DataTemplate DataType="{x:Type vms:ConnectorViewModel}">
+                <DataTemplate DataType="{x:Type vms:Connector}">
                     <StackPanel Orientation="Horizontal">
                         <TextBox Margin="3,0"
                                  Padding="{StaticResource TextBoxPadding}"
@@ -155,7 +155,7 @@
         <Setter Property="ToolTip" Value="{Binding Value}" />
         <Setter Property="HeaderTemplate">
             <Setter.Value>
-                <DataTemplate DataType="{x:Type vms:ConnectorViewModel}">
+                <DataTemplate DataType="{x:Type vms:Connector}">
                     <StackPanel Orientation="Horizontal">
                         <TextBox Margin="3,0"
                                  Padding="{StaticResource TextBoxPadding}"

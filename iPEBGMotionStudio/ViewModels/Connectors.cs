@@ -2,7 +2,7 @@
 
 namespace iPEBGMotionStudio.ViewModels;
 
-public class ConnectorViewModels : NodifyObservableCollection<ConnectorViewModel>
+public class Connectors : NodifyObservableCollection<Connector>
 {
     [SuppressPropertyChangedWarnings]
     public object this[string name]
@@ -10,7 +10,7 @@ public class ConnectorViewModels : NodifyObservableCollection<ConnectorViewModel
         get => this.FirstOrDefault(item => item.Name == name)?.Value;
         set
         {
-            ConnectorViewModel para = this.FirstOrDefault(item => item.Name == name);
+            Connector para = this.FirstOrDefault(item => item.Name == name);
             if (para != null)
             {
                 para.Value = value;

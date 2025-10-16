@@ -38,9 +38,9 @@ public abstract class WorkBase : IJob
     public JobStatus JobStatus { get; set; } = JobStatus.Idle;
 
 
-    public ConnectorViewModels Inputs { get; } = [];
+    public Connectors Inputs { get; } = [];
 
-    public ConnectorViewModels Outputs { get; } = [];
+    public Connectors Outputs { get; } = [];
 
     public ToolSetting ToolSetting { get; set; }
 
@@ -131,12 +131,12 @@ public abstract class WorkBase : IJob
             Type = ToolType,
         };
 
-        foreach (ConnectorViewModel input in Inputs)
+        foreach (Connector input in Inputs)
         {
             toolInfo.Input.Add(input.Name);
         }
 
-        foreach (ConnectorViewModel output in Outputs)
+        foreach (Connector output in Outputs)
         {
             toolInfo.Output.Add(output.Name);
         }

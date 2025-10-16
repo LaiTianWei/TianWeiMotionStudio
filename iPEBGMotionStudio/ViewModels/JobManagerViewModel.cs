@@ -1,10 +1,9 @@
 ﻿using iPEBGMotionStudio.Extensions;
 using PropertyChanged;
-using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
-using TianWeiToolsPro.Common.Models;
 using TianWeiToolsPro.Common.Mvvm;
+using TianWeiToolsPro.Service;
 
 namespace iPEBGMotionStudio.ViewModels;
 
@@ -14,12 +13,12 @@ public class JobManagerViewModel : BindableBase
 
     #region 属性
 
-    public NodifyObservableCollection<ToolInfoViewModel> AvailableTools { get; } = [];
+    public NodifyObservableCollection<WorkInfos> AvailableTools { get; } = [];
 
-    public NodifyObservableCollection<JobBase> Jobs { get; set; } = [];
+    public NodifyObservableCollection<WorkBase> Jobs { get; set; } = [];
 
 
-    public NodifyObservableCollection<JobBase> SelectedTools { get; set; } = [];
+    public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
 
     public NodifyObservableCollection<ConnectionViewModel> Connections { get; } = [];
 
@@ -72,11 +71,11 @@ public class JobManagerViewModel : BindableBase
 
     private void InitProperties()
     {
-        List<ToolInfoViewModel> infos = ToolServices.GetToolInfos();
-        foreach (ToolInfoViewModel info in infos)
-        {
-            AvailableTools.Add(info);
-        }
+        //List<ToolInfoViewModel> infos = ToolServices.GetToolInfos();
+        //foreach (ToolInfoViewModel info in infos)
+        //{
+        //    AvailableTools.Add(info);
+        //}
     }
 
     private void InitCommands()
@@ -194,7 +193,7 @@ public class JobManagerViewModel : BindableBase
     {
         var selected = SelectedTools.ToList();
         Rect bounding = selected.GetBoundingBox(50);
-        var toolGroup = new JobGroup
+        var toolGroup = new WorkGroup
         {
             Location = bounding.Location,
             GroupSize = new Size(bounding.Width, bounding.Height)
@@ -202,26 +201,32 @@ public class JobManagerViewModel : BindableBase
         AddTool(toolGroup);
     }
 
-    private async Task<OperateResult> RunJob()
+    private async void RunJob()
     {
-        OperateResult result = new();
         if (!Jobs.Any())
         {
-            result.Message = "没有可运行的工具";
-            result.IsSuccess = true;
-            return result;
+            NoticeBoxService.ShowInfos("没有可运行的工具");
+            return;
         }
 
-        foreach (JobBase job in Jobs)
+        foreach (WorkBase job in Jobs)
         {
-            var tempResult = await job.Run();
-            if (!tempResult.IsSuccess)
+            var results = await job.StartAsync();
+            if (results.IsSuccess)
             {
-                result.IsSuccess = false;
-                result.Message += $"{job.Name}运行失败:{tempResult.Message}\n";
+                continue;
             }
+            if (job.ToolType == WorkTypes.WorkGroup)
+            {
+                NoticeBoxService.ShowError($"工作组:{job.JobName}运行失败，原因：{results.Message}");
+                continue;
+            }
+
+            NoticeBoxService.ShowError($"子工作:{job.JobName}运行失败，原因：{results.Message}");
         }
     }
+
+
 
     private void ToolsAlign(string obj)
     {
@@ -234,28 +239,28 @@ public class JobManagerViewModel : BindableBase
         {
             case "左对齐":
                 double leftMin = SelectedTools.Min(x => x.Location.X);
-                foreach (JobBase tool in SelectedTools)
+                foreach (WorkBase tool in SelectedTools)
                 {
                     tool.Location = new Point(leftMin, tool.Location.Y);
                 }
                 break;
             case "右对齐":
                 double leftMax = SelectedTools.Max(x => x.Location.X);
-                foreach (JobBase tool in SelectedTools)
+                foreach (WorkBase tool in SelectedTools)
                 {
                     tool.Location = new Point(leftMax, tool.Location.Y);
                 }
                 break;
             case "上对齐":
                 double topMin = SelectedTools.Min(x => x.Location.Y);
-                foreach (JobBase tool in SelectedTools)
+                foreach (WorkBase tool in SelectedTools)
                 {
                     tool.Location = new Point(tool.Location.X, topMin);
                 }
                 break;
             case "下对齐":
                 double topMax = SelectedTools.Max(x => x.Location.Y);
-                foreach (JobBase tool in SelectedTools)
+                foreach (WorkBase tool in SelectedTools)
                 {
                     tool.Location = new Point(tool.Location.X, topMax);
                 }
@@ -263,7 +268,7 @@ public class JobManagerViewModel : BindableBase
             case "组合":
                 var selected = SelectedTools.ToList();
                 Rect bounding = selected.GetBoundingBox(50);
-                var toolGroup = new JobGroup
+                var toolGroup = new WorkGroup
                 {
                     Location = bounding.Location,
                     GroupSize = new Size(bounding.Width, bounding.Height)
@@ -271,7 +276,7 @@ public class JobManagerViewModel : BindableBase
                 AddTool(toolGroup);
                 break;
             case "取消组合":
-                JobBase group = SelectedTools.FirstOrDefault(x => x is JobGroup);
+                WorkBase group = SelectedTools.FirstOrDefault(x => x is WorkGroup);
                 if (group != null)
                 {
                     Jobs.Remove(group);
@@ -332,11 +337,10 @@ public class JobManagerViewModel : BindableBase
         Connections.Add(new ConnectionViewModel(input, output));
     }
 
-    internal void AddTool(JobBase tool)
+    internal void AddTool(WorkBase tool)
     {
         Jobs.Add(tool);
         tool.Parent = Jobs;
-        tool.JobManager = this;
     }
 
     #endregion

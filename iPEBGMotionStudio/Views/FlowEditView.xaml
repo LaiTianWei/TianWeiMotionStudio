@@ -1,0 +1,386 @@
+﻿<ctrls:UserControlBase x:Class="iPEBGMotionStudio.Views.FlowEditView"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                       xmlns:ctrls="clr-namespace:iPEBGMotionStudio.Controls"
+                       xmlns:views="clr-namespace:iPEBGMotionStudio.Views"
+                       xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:nodify="https://miroiu.github.io/nodify"
+                       xmlns:o="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                       xmlns:sys="clr-namespace:System;assembly=netstandard"
+                       xmlns:twc="clr-namespace:TianWeiToolsPro.Controls;assembly=TianWeiToolsPro.Controls"
+                       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                       xmlns:vms="clr-namespace:iPEBGMotionStudio.ViewModels"
+                       d:DataContext="{d:DesignInstance Type=views:FlowEditView}"
+                       d:DesignHeight="900"
+                       d:DesignWidth="1600"
+                       mc:Ignorable="d">
+    <FrameworkElement.Resources>
+        <ResourceDictionary>
+
+            <Style BasedOn="{StaticResource {x:Type twc:FilletButton}}" TargetType="twc:FilletButton">
+                <Setter Property="Command" Value="{Binding ViewActionExcuteCommand}" />
+                <Setter Property="CommandParameter" Value="{Binding Content, RelativeSource={RelativeSource Mode=Self}}" />
+            </Style>
+
+            <sys:Double x:Key="IconSize">20</sys:Double>
+
+            <SolidColorBrush x:Key="GridLinesBrush"
+                             o:Freeze="True"
+                             Color="#7F808080" />
+
+            <GeometryDrawing x:Key="SmallGridGeometry"
+                             Brush="{DynamicResource GridLinesBrush}"
+                             Geometry="M0,0 L0,1 0.03,1 0.03,0.03 1,0.03 1,0 Z" />
+
+            <GeometryDrawing x:Key="LargeGridGeometry"
+                             Brush="{DynamicResource GridLinesBrush}"
+                             Geometry="M0,0 L0,1 0.015,1 0.015,0.015 1,0.015 1,0 Z" />
+
+            <DrawingBrush x:Key="SmallGridLinesDrawingBrush"
+                          Drawing="{StaticResource SmallGridGeometry}"
+                          TileMode="Tile"
+                          Transform="{Binding ViewportTransform, ElementName=Editor}"
+                          Viewport="0 0 10 10"
+                          ViewportUnits="Absolute" />
+
+            <DrawingBrush x:Key="LargeGridLinesDrawingBrush"
+                          Drawing="{StaticResource LargeGridGeometry}"
+                          Opacity="0.5"
+                          TileMode="Tile"
+                          Transform="{Binding ViewportTransform, ElementName=Editor}"
+                          Viewport="0 0 100 100"
+                          ViewportUnits="Absolute" />
+        </ResourceDictionary>
+    </FrameworkElement.Resources>
+    <FrameworkElement.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard Name="AnimateBorder" Storyboard="{StaticResource AnimateBorder}" />
+        </EventTrigger>
+    </FrameworkElement.Triggers>
+
+    <Grid Margin="1,0,1,1">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="auto" />
+            <ColumnDefinition />
+            <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <twc:ToggleIconButton x:Name="TgBtnShowMenu"
+                                  Grid.Row="0"
+                                  Width="64"
+                                  Height="50"
+                                  HorizontalAlignment="Left"
+                                  Content="{iconPacks:Unicons Height={StaticResource IconSize},
+                                                              Kind=BarsSolid,
+                                                              Width={StaticResource IconSize}}"
+                                  IsChecked="True" />
+
+            <!--  {Binding IsChecked, ElementName=TgBtnShowMenu}  -->
+            <twc:DockMenu Grid.Row="1"
+                          MinWidth="64"
+                          BorderBrush="{StaticResource Accent100}"
+                          IsChecked="{Binding IsChecked, ElementName=TgBtnShowMenu}"
+                          Style="{StaticResource TianWeiToolsPro.Controls.HorizontalDockMenuBase}">
+                <TreeView Width="auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <TreeView.Resources>
+                        <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase}" TargetType="twc:TreeViewItemEx">
+                            <Setter Property="Margin" Value="5,1,5,0" />
+                            <Setter Property="Background" Value="{DynamicResource Background90}" />
+                            <Setter Property="CornerRadius" Value="5" />
+                            <!--<Setter Property="IconMargin" Value="10 8 15 8"/>-->
+                            <!--<Setter Property="FontSize" Value="15" />-->
+                            <Setter Property="Command" Value="{Binding NavigateCommand}" />
+                            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Mode=Self}}" />
+                            <Setter Property="CommandParameter" Value="{Binding Header, RelativeSource={RelativeSource Mode=Self}}" />
+                        </Style>
+
+                        <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.IconButtonBase}" TargetType="twc:IconButton">
+                            <Setter Property="Margin" Value="5,3" />
+                            <Setter Property="CornerRadius" Value="4" />
+                            <Setter Property="Command" Value="{Binding ToolsAlignCommand}" />
+                            <Setter Property="CommandParameter" Value="{Binding ToolTip, RelativeSource={RelativeSource self}}" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Setter Property="Width" Value="40" />
+                            <Setter Property="Height" Value="36" />
+                            <Setter Property="ContentMargin" Value="0" />
+                            <Setter Property="IconMargin" Value="0" />
+                        </Style>
+
+                        <DataTemplate x:Key="ToolInfoViewModelDT" DataType="vms:ToolInfoViewModel">
+                            <Border Width="50"
+                                    Height="45"
+                                    Margin="5,5,10,10"
+                                    Background="#CCE65100"
+                                    CornerRadius="5"
+                                    MouseMove="OnNodeDrag"
+                                    ToolTip="{Binding Title}">
+
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Content="{Binding Icon}" />
+
+                            </Border>
+                        </DataTemplate>
+
+                        <ItemsPanelTemplate x:Key="ToolInfoViewModelIPT">
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+
+                        <Style TargetType="ItemsControl">
+                            <Setter Property="Width" Value="220" />
+                            <Setter Property="Margin" Value="20,0,0,0" />
+                            <Setter Property="ItemTemplate" Value="{StaticResource ToolInfoViewModelDT}" />
+                            <Setter Property="ItemsPanel" Value="{StaticResource ToolInfoViewModelIPT}" />
+                        </Style>
+
+                    </TreeView.Resources>
+
+                    <twc:TreeViewItemEx Header="流程" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
+                        <ItemsControl>
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+                    <twc:TreeViewItemEx Header="运动" Icon="{iconPacks:Material Height={StaticResource IconSize}, Kind=DrawingBox, Width={StaticResource IconSize}}">
+                        <ItemsControl>
+
+                            <!--<vms:WorkInfos Title="图像采集工具"
+                                                   Icon="{iconPacks:Material Kind=Image}"
+                                                   Type="ImageAcqTool" />-->
+
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
+
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+                    <twc:TreeViewItemEx Header="通讯" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
+                        <ItemsControl>
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+                    <twc:TreeViewItemEx Header="逻辑运算" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
+                        <ItemsControl>
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+
+                </TreeView>
+
+            </twc:DockMenu>
+
+        </Grid>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <WrapPanel Margin="0,5,5,0">
+                <WrapPanel.Resources>
+                    <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.IconButtonBase}" TargetType="twc:IconButton">
+                        <Setter Property="Margin" Value="5,3" />
+                        <Setter Property="CornerRadius" Value="4" />
+                        <Setter Property="Command" Value="{Binding FlowEditor.JobManager.ToolsAlignCommand}" />
+                        <Setter Property="CommandParameter" Value="{Binding ToolTip, RelativeSource={RelativeSource self}}" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Width" Value="40" />
+                        <Setter Property="Height" Value="36" />
+                        <Setter Property="ContentMargin" Value="0" />
+                        <Setter Property="IconMargin" Value="0" />
+                    </Style>
+
+                </WrapPanel.Resources>
+
+                <twc:IconButton Command="{Binding FlowEditor.JobManager.RunJobCommand}"
+                                Icon="{iconPacks:MaterialDesign Kind=PlayCircleFilled,
+                                                                Height=20,
+                                                                Width=20}"
+                                IconForeground="Green"
+                                ToolTip="运行(不调试)" />
+
+                <twc:IconButton Command="{Binding RunJobCommand}"
+                                Icon="{iconPacks:PhosphorIcons Kind=PlayCircleLight,
+                                                               Height=20,
+                                                               Width=20}"
+                                IconForeground="Green"
+                                ToolTip="运行(调试)" />
+
+
+                <twc:IconButton Command="{Binding RunJobCommand}"
+                                Icon="{iconPacks:PhosphorIcons Kind=PauseCircleLight,
+                                                               Height=20,
+                                                               Width=20}"
+                                IconForeground="Orange"
+                                ToolTip="暂停" />
+
+                <twc:IconButton Command="{Binding RunJobCommand}"
+                                Icon="{iconPacks:PhosphorIcons Kind=StopCircleLight,
+                                                               Height=20,
+                                                               Width=20}"
+                                IconForeground="Red"
+                                ToolTip="暂停" />
+
+
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalLeft}" ToolTip="左对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalRight}" ToolTip="右对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalTop}" ToolTip="上对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalBottom}" ToolTip="下对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=Group}" ToolTip="组合" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=Ungroup}" ToolTip="取消组合" />
+            </WrapPanel>
+
+
+            <mah:ClipBorder Grid.Row="1"
+                            Margin="5"
+                            Background="{DynamicResource Accent10}"
+                            BorderBrush="{DynamicResource GridLinesBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5">
+                <Grid Background="{StaticResource LargeGridLinesDrawingBrush}">
+                    <nodify:NodifyEditor x:Name="Editor"
+                                         AllowDrop="True"
+                                         Background="{StaticResource SmallGridLinesDrawingBrush}"
+                                         ConnectionTemplate="{StaticResource LineConnection2Template}"
+                                         Connections="{Binding Connections}"
+                                         DataContext="{Binding FlowEditor.JobManager}"
+                                         DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                                         DisplayConnectionsOnTop="True"
+                                         Drop="OnDropNode"
+                                         GridCellSize="10"
+                                         ItemContainerStyle="{StaticResource ItemContainerStyle}"
+                                         ItemsSource="{Binding Tools}"
+                                         PendingConnection="{Binding PendingConnection}"
+                                         PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                                         SelectedItems="{Binding SelectedTools}">
+                        <nodify:NodifyEditor.Resources>
+                            <DataTemplate DataType="{x:Type vms:WorkBase}">
+                                <nodify:Node Content="{Binding Title}"
+                                             Header="{Binding Title}"
+                                             HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
+                                             Input="{Binding Inputs}"
+                                             Output="{Binding Outputs}"
+                                             Style="{StaticResource NodifyNodeStyle}" />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="{x:Type vms:WorkGroup}">
+                                <nodify:GroupingNode ActualSize="{Binding GroupSize, Mode=TwoWay}" Header="{Binding Title}" />
+                            </DataTemplate>
+                        </nodify:NodifyEditor.Resources>
+
+                        <nodify:NodifyEditor.InputBindings>
+                            <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
+                            <KeyBinding Key="C" Command="{Binding GroupSelectionCommand}" />
+                        </nodify:NodifyEditor.InputBindings>
+
+                    </nodify:NodifyEditor>
+
+                    <Expander HorizontalAlignment="Right"
+                              VerticalAlignment="Bottom"
+                              Header="单击 隐藏/显示 提示"
+                              Style="{StaticResource ExpanderStyle}">
+                        <ScrollViewer MaxWidth="360"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="10" IsHitTestVisible="False">
+                                <StackPanel.Resources>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Margin" Value="0,5" />
+                                    </Style>
+                                </StackPanel.Resources>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="Ctrl + A" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 全选/取消选择（所有工具）" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="Ctrl + 鼠标左键点击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 选择/取消选择该工具" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="Alt + 鼠标左键点击已经连接的点" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 断开连接" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="鼠标滚轮滚动" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 缩放画布" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="鼠标右键在画布上按住不放" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 移动画布" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="鼠标右键单击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 显示该工具菜单" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="Delete键" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 删除已选择的工具" /></TextBlock>
+                                <!--<TextBlock TextWrapping="Wrap">
+                               <Run Foreground="LimeGreen" FontWeight="Bold" Text="C键"/>
+                               <Run Text=" "/>
+                               <Run Text=": 组合已选择的工具"/>
+                       </TextBlock>-->
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="连接" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 从一个输出点（绿色圈）拖起一个连接，然后在一个输入点（蓝色圈）放下，将形成一条连接;" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold"
+                                         Foreground="LimeGreen"
+                                         Text="数据显示" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 鼠标悬停在某个输入/输出点上，可以看到该点的数据值;" /></TextBlock>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Expander>
+                </Grid>
+            </mah:ClipBorder>
+
+        </Grid>
+
+        <Grid Grid.Column="2" Width="320">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+
+            <DockPanel Grid.Row="1" Margin="5">
+                <TextBlock HorizontalAlignment="Left"
+                           DockPanel.Dock="Top"
+                           Foreground="{DynamicResource ThemeForeground}"
+                           Text="参数设置" />
+                <Frame Content="{Binding FlowEditor.JobManager.ShowingToolSettingView}" />
+            </DockPanel>
+        </Grid>
+
+    </Grid>
+</ctrls:UserControlBase>

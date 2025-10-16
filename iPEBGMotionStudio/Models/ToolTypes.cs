@@ -1,6 +1,7 @@
 ﻿namespace iPEBGMotionStudio.Models;
 
-public enum ToolTypes
+public enum WorkTypes
 {
-    GroupTool,
+    SubWork,
+    WorkGroup,
 }

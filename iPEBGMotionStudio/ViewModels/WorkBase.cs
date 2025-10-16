@@ -1,4 +1,5 @@
-﻿using iPEBGMotionStudio.Models.ToolSetting;
+﻿using iPEBGMotionStudio.Interfaces;
+using iPEBGMotionStudio.Models.ToolSetting;
 using PropertyChanged;
 using System.Collections;
 using TianWeiToolsPro.Common.Models;
@@ -6,25 +7,9 @@ using TianWeiToolsPro.Common.Models;
 namespace iPEBGMotionStudio.ViewModels;
 
 
-public interface ISingleJob
-{
-    public Task<OperateResult> Start();
-    public Task<OperateResult> Pause();
-    public Task<OperateResult> Stop();
-}
-
-public interface IJobGroup
-{
-    NodifyObservableCollection<JobBase> Children { get; set; }
-
-    public List<Task<OperateResult>> StartAll();
-    public List<Task<OperateResult>> PauseAll();
-    public List<Task<OperateResult>> StopAll();
-}
-
 
 [AddINotifyPropertyChangedInterface]
-public abstract class JobBase : ISingleJob
+public abstract class WorkBase : IJob
 {
 
     #region 字段
@@ -38,9 +23,9 @@ public abstract class JobBase : ISingleJob
 
     public Guid Id { get; } = Guid.NewGuid();
 
-    public abstract string Title { get; }
+    public abstract string JobName { get; }
 
-    public abstract ToolTypes ToolType { get; }
+    public abstract WorkTypes ToolType { get; }
 
 
     public Point Location { get; set; }
@@ -78,7 +63,7 @@ public abstract class JobBase : ISingleJob
     #region 初始化
 
 
-    public JobBase()
+    public WorkBase()
     {
         InitFields();
         InitProperties();
@@ -86,7 +71,7 @@ public abstract class JobBase : ISingleJob
     }
 
 
-    public JobBase(Guid id)
+    public WorkBase(Guid id)
     {
         Id = id;
         InitFields();
@@ -119,11 +104,11 @@ public abstract class JobBase : ISingleJob
 
 
 
-    public abstract Task<OperateResult> Start();
+    public abstract Task<OperateResult> StartAsync();
 
-    public abstract Task<OperateResult> Pause();
+    public abstract Task<OperateResult> PauseAsync();
 
-    public abstract Task<OperateResult> Stop();
+    public abstract Task<OperateResult> StopAsync();
 
 
     public virtual void ShowSettingView()
@@ -138,11 +123,11 @@ public abstract class JobBase : ISingleJob
     }
 
 
-    public ToolInfoViewModel GetToolInfo()
+    public WorkInfos GetInfos()
     {
-        var toolInfo = new ToolInfoViewModel()
+        var toolInfo = new WorkInfos()
         {
-            Title = Title,
+            Title = JobName,
             Type = ToolType,
         };
 

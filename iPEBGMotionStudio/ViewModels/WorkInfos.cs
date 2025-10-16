@@ -1,25 +1,24 @@
-﻿using iPEBGMotionStudio.Models;
-using PropertyChanged;
+﻿using PropertyChanged;
 
 namespace iPEBGMotionStudio.ViewModels;
 
 [AddINotifyPropertyChangedInterface]
-public class ToolInfoViewModel
+public class WorkInfos
 {
     public object Icon { get; set; }
 
     public string Title { get; set; }
-    public ToolTypes Type { get; set; }
+    public WorkTypes Type { get; set; }
 
     public List<string> Input { get; } = [];
 
     public List<string> Output { get; } = [];
 
-    public ToolInfoViewModel()
+    public WorkInfos()
     {
     }
 
-    public ToolInfoViewModel(string title, ToolTypes type)
+    public WorkInfos(string title, WorkTypes type)
     {
         Title = title;
         Type = type;

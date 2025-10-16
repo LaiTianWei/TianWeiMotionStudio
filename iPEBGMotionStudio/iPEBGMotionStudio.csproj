@@ -12,7 +12,6 @@
 		<DebugType>embedded</DebugType>
 		<Platforms>x64</Platforms>
 		<OutputType>WinExe</OutputType>
-		<StartupObject>App</StartupObject>
 	</PropertyGroup>
 
 

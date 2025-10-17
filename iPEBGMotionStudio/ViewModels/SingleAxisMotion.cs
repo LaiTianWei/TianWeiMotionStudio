@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using DewellMasterControl.Services;
+using System.Diagnostics;
 using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
@@ -29,6 +30,11 @@ public class SingleAxisMotion : WorkBase
                 if (cts.IsCancellationRequested)
                 {
                     break;
+                }
+                if (stopwatch.Elapsed.TotalSeconds >= 1)
+                {
+                    stopwatch.Restart();
+                    LogServices.LogDebug("单轴运动进行中...");
                 }
                 pauseEvent.WaitOne();
                 Thread.Sleep(1);

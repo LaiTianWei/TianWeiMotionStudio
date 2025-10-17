@@ -20,6 +20,7 @@
         <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/RoundHeaderTextBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/ToggleIconButton.xaml" />
         <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/TreeViewItemEx.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/TabItemEx.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
 

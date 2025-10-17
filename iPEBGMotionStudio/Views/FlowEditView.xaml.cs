@@ -1,6 +1,4 @@
 ﻿using iPEBGMotionStudio.Controls;
-using iPEBGMotionStudio.Service;
-using iPEBGMotionStudio.ViewModels;
 using Nodify;
 using System.Windows.Input;
 
@@ -31,6 +29,7 @@ public partial class FlowEditView
 
     #region 属性
 
+
     public WorkFlowEngine EditingEngine { get; set; } = new WorkFlowEngine();
 
 
@@ -50,6 +49,15 @@ public partial class FlowEditView
         InitEvents();
     }
 
+    protected override void InitFields()
+    {
+
+    }
+
+    protected override void InitProperties()
+    {
+        
+    }
 
 
     #endregion

@@ -1,0 +1,77 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:TianWeiToolsPro.Controls"
+                    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                    xmlns:twcs="clr-namespace:TianWeiToolsPro.Controls.Converters;assembly=TianWeiToolsPro.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <!--<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Cyan.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Brushes.xaml" />-->
+    </ResourceDictionary.MergedDictionaries>
+
+
+    <Style x:Key="TianWeiToolsPro.Controls.TabItemExBase" TargetType="{x:Type local:TabItemEx}">
+        <Setter Property="local:TabItemEx.CornerRadius" Value="3" />
+        <Setter Property="MinWidth" Value="80" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="local:TabItemEx.HeaderHorizontalAlignment" Value="Center" />
+        <Setter Property="local:TabItemEx.HeaderVerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="local:TabItemEx.HeaderMargin" Value="10,6" />
+        <Setter Property="local:TabItemEx.SelectedBrush" Value="LimeGreen" />
+        <Setter Property="Background" Value="{DynamicResource Gray40}" />
+        <Setter Property="local:TabItemEx.MouseOverBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:TabItemEx}">
+                    <Border Name="MainBorder"
+                            Padding="{TemplateBinding HeaderMargin}"
+                            HorizontalAlignment="Stretch"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <TextBlock Name="PART_Header"
+                                   HorizontalAlignment="{TemplateBinding HeaderHorizontalAlignment}"
+                                   VerticalAlignment="{TemplateBinding HeaderVerticalAlignment}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Text="{TemplateBinding Header}" />
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="UIElement.Opacity" Value="0.2" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="UIElement.IsMouseOver" Value="True" />
+                                <Condition Property="TabItem.IsSelected" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="MainBorder" Property="Background" Value="{Binding MouseOverBrush, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="Gray" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="UIElement.IsMouseOver" Value="True" />
+                                <Condition Property="TabItem.IsSelected" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="Gray" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="TabItem.IsSelected" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="MainBorder" Property="Background" Value="{Binding SelectedBrush, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="{x:Type local:TabItemEx}"
+           BasedOn="{StaticResource TianWeiToolsPro.Controls.TabItemExBase}"
+           TargetType="{x:Type local:TabItemEx}" />
+</ResourceDictionary>

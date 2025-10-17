@@ -76,7 +76,7 @@ public class Connector
                 Value = new Point3dList();
                 break;
             case ParaTypes.String:
-                Value = null;
+                Value = string.Empty;
                 break;
             case ParaTypes.StringList:
                 Value = new List<string>();

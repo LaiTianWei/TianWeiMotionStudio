@@ -211,7 +211,7 @@
                     <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.IconButtonBase}" TargetType="twc:IconButton">
                         <Setter Property="Margin" Value="5,3" />
                         <Setter Property="CornerRadius" Value="4" />
-                        <Setter Property="Command" Value="{Binding FlowEditor.JobManager.ToolsAlignCommand}" />
+                        <Setter Property="Command" Value="{Binding EditingEngine.ToolsAlignCommand}" />
                         <Setter Property="CommandParameter" Value="{Binding ToolTip, RelativeSource={RelativeSource self}}" />
                         <Setter Property="Background" Value="Transparent" />
                         <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
@@ -264,14 +264,12 @@
                 <twc:IconButton Icon="{iconPacks:Material Kind=Ungroup}" ToolTip="取消组合" />
             </WrapPanel>
 
-
             <mah:ClipBorder Grid.Row="1"
                             Margin="5"
-                            Background="{DynamicResource Accent10}"
-                            BorderBrush="{DynamicResource GridLinesBrush}"
                             BorderThickness="1"
+                            BorderBrush="{DynamicResource Gray50}"
                             CornerRadius="5">
-                <Grid Background="{StaticResource LargeGridLinesDrawingBrush}">
+                <Grid>
                     <nodify:NodifyEditor x:Name="Editor"
                                          AllowDrop="True"
                                          DataContext="{Binding EditingEngine}"
@@ -490,7 +488,10 @@
                            DockPanel.Dock="Top"
                            Foreground="{DynamicResource ThemeForeground}"
                            Text="工作流程" />
-                <TreeView ItemsSource="{Binding EditingEngine.Works}" />
+                <TreeView mah:ControlsHelper.CornerRadius="0,5,5,5"
+                          ItemsSource="{Binding EditingEngine.Works}"
+                          BorderThickness="1"
+                          BorderBrush="{DynamicResource Gray50}" />
             </DockPanel>
         </Grid>
 

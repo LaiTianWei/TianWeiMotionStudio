@@ -25,16 +25,25 @@ public class SingleAxisMotion : WorkBase
             //模拟运动
             OperateResult result = new();
             Stopwatch stopwatch = Stopwatch.StartNew();
+            double targetPosition = 300.0;
+            double currentPosition = 0; //假设运动距离为100单位
+            double speed = 10.0; //假设速度为10单位/秒
             while (true)
             {
                 if (cts.IsCancellationRequested)
                 {
-                    break;
+                    result.Message = "单轴运动已经取消";
+                    return result;
                 }
                 if (stopwatch.Elapsed.TotalSeconds >= 1)
                 {
                     stopwatch.Restart();
-                    LogServices.LogDebug("单轴运动进行中...");
+                    currentPosition += speed;
+                    LogServices.LogNormal($"单轴运动进行中,目标位置{targetPosition},当前位置：{currentPosition}");
+                }
+                if (currentPosition >= targetPosition)
+                {
+                    break;
                 }
                 pauseEvent.WaitOne();
                 Thread.Sleep(1);

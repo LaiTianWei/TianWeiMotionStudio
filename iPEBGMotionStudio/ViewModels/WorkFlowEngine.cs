@@ -445,7 +445,7 @@ public class WorkFlowEngine : BindableBase
             NoticeBoxService.ShowError(result.Message);
         }
 
-        LogServices.LogDebug($"工作流运行完成,{result.Message}");
+        LogServices.LogNormal($"工作流运行完成,{result.Message}");
         IsWorkRunning = false;
 
     }
@@ -453,11 +453,10 @@ public class WorkFlowEngine : BindableBase
 
     public async Task<OperateResult> StartRunAsync()
     {
-        OperateResult result = new();
+        OperateResult result = OperateResult.Success();
         if (!Works.Any())
         {
             result.Message = "没有可运行的工作";
-            result.IsSuccess = true;
             return result;
         }
 
@@ -466,6 +465,7 @@ public class WorkFlowEngine : BindableBase
             var tempResult = await job.StartAsync();
             if (!tempResult.IsSuccess)
             {
+                result.IsSuccess = false;
                 result.Message = job.ToolType switch
                 {
                     WorkTypes.SubWork => $"子工作:{job.WorkName}运行失败，原因：{tempResult.Message}",
@@ -491,13 +491,13 @@ public class WorkFlowEngine : BindableBase
         {
             NoticeBoxService.ShowError(result.Message);
         }
-        LogServices.LogDebug($"工作流运行已经暂停,{result.Message}");
+        LogServices.LogNormal($"工作流运行已经暂停,{result.Message}");
         IsWorkPaused = true;
     }
 
     public async Task<OperateResult> PauseRunAsync()
     {
-        OperateResult result = new();
+        OperateResult result = OperateResult.Success();
         if (!Works.Any())
         {
             result.Message = "没有可运行的工作，不需要暂停";
@@ -534,17 +534,16 @@ public class WorkFlowEngine : BindableBase
         {
             NoticeBoxService.ShowError(result.Message);
         }
-        LogServices.LogDebug($"工作流已恢复运行,{result.Message}");
+        LogServices.LogNormal($"工作流已恢复运行,{result.Message}");
         IsWorkPaused = false;
     }
 
     public async Task<OperateResult> ResumeRunAsync()
     {
-        OperateResult result = new();
+        OperateResult result = OperateResult.Success();
         if (!Works.Any())
         {
             result.Message = "没有可运行的工作，不需要恢复运行";
-            result.IsSuccess = true;
             return result;
         }
 
@@ -553,6 +552,7 @@ public class WorkFlowEngine : BindableBase
             var tempResult = await job.ResumeAsync();
             if (!tempResult.IsSuccess)
             {
+                result.IsSuccess = false;
                 result.Message = job.ToolType switch
                 {
                     WorkTypes.SubWork => $"子工作:{job.WorkName}暂停失败，原因：{tempResult.Message}",
@@ -578,7 +578,7 @@ public class WorkFlowEngine : BindableBase
         {
             NoticeBoxService.ShowError(result.Message);
         }
-        LogServices.LogDebug($"工作流运行已经暂停,{result.Message}");
+        LogServices.LogNormal($"工作流运行已经暂停,{result.Message}");
         IsWorkRunning = false;
         if (IsWorkPaused)
         {
@@ -588,11 +588,10 @@ public class WorkFlowEngine : BindableBase
 
     public async Task<OperateResult> StopRunAsync()
     {
-        OperateResult result = new();
+        OperateResult result = OperateResult.Success();
         if (!Works.Any())
         {
             result.Message = "没有可运行的工作，不需要停止运行";
-            result.IsSuccess = true;
             return result;
         }
 
@@ -601,6 +600,7 @@ public class WorkFlowEngine : BindableBase
             var tempResult = await job.StopAsync();
             if (!tempResult.IsSuccess)
             {
+                result.IsSuccess = false;
                 result.Message = job.ToolType switch
                 {
                     WorkTypes.SubWork => $"子工作:{job.WorkName}停止运行失败，原因：{tempResult.Message}",
@@ -610,6 +610,7 @@ public class WorkFlowEngine : BindableBase
                 return result;
             }
         }
+
         return result;
     }
 

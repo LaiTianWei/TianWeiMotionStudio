@@ -6,7 +6,7 @@ public struct OperateResult
     public string Message { get; set; }
 
 
-    public static OperateResult Success(string message = "操作成功")
+    public static OperateResult Success(string message = null)
     {
         return new OperateResult
         {

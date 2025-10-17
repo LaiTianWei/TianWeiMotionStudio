@@ -2,27 +2,28 @@
 using PropertyChanged;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using TianWeiToolsPro.Common.Models;
 using TianWeiToolsPro.Common.Mvvm;
 using TianWeiToolsPro.Service;
 
 namespace iPEBGMotionStudio.ViewModels;
 
 [AddINotifyPropertyChangedInterface]
-public class WorkFlowEditingEngine : BindableBase
+public class WorkFlowEngine : BindableBase
 {
 
     #region 属性
 
     public NodifyObservableCollection<WorkInfos> AvailableTools { get; } = [];
 
-    public WorkFlow WorkFlow { get; set; } = new WorkFlow();
+    public NodifyObservableCollection<WorkBase> Works { get; set; } = [];
 
 
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
 
     public NodifyObservableCollection<Connection> Connections { get; } = [];
 
-    public PendingToolConnectionViewModel PendingConnection { get; set; } = new PendingToolConnectionViewModel();
+    public PendingConnection PendingConnection { get; set; } = new PendingConnection();
 
     public Page ShowingToolSettingView { get; set; }
 
@@ -42,7 +43,7 @@ public class WorkFlowEditingEngine : BindableBase
     public DelegateCommand UnGroupSelectionCommand { get; private set; }
 
 
-    public DelegateCommand RunJobCommand { get; private set; }
+    public DelegateCommand RunWorkCommand { get; private set; }
 
     public DelegateCommand<string> ToolsAlignCommand { get; private set; }
 
@@ -53,7 +54,7 @@ public class WorkFlowEditingEngine : BindableBase
     #region 构造初始化
 
 
-    public WorkFlowEditingEngine()
+    public WorkFlowEngine()
     {
         InitFields();
         InitProperties();
@@ -88,7 +89,7 @@ public class WorkFlowEditingEngine : BindableBase
         DeleteSelectionCommand = new DelegateCommand(DeleteSelection, CanDeleteSelection);
         GroupSelectionCommand = new DelegateCommand(GroupSelectedTools, CanDeleteSelection);
 
-        RunJobCommand = new DelegateCommand(RunJob);
+        RunWorkCommand = new DelegateCommand(RunWork);
 
         ToolsAlignCommand = new DelegateCommand<string>(ToolsAlign, CanOperateTools)
             .ObservesProperty(() => SelectedTools);
@@ -123,7 +124,7 @@ public class WorkFlowEditingEngine : BindableBase
             c.Output.Observers.Remove(c.Input);
         });
 
-        WorkFlow.Jobs.WhenAdded(x =>
+        Works.WhenAdded(x =>
         {
             x.Inputs.WhenRemoved(RemoveConnection);
 
@@ -134,7 +135,7 @@ public class WorkFlowEditingEngine : BindableBase
             }
         });
 
-        WorkFlow.Jobs.WhenRemoved(x =>
+        Works.WhenRemoved(x =>
         {
             foreach (Connector input in x.Inputs)
             {
@@ -148,7 +149,6 @@ public class WorkFlowEditingEngine : BindableBase
     }
 
     #endregion
-
 
     #region 方法实现
 
@@ -182,7 +182,7 @@ public class WorkFlowEditingEngine : BindableBase
     private void DeleteSelection()
     {
         var selected = SelectedTools.ToList();
-        selected.ForEach(o => WorkFlow.Jobs.Remove(o));
+        selected.ForEach(o => Works.Remove(o));
     }
 
     private bool CanDeleteSelection()
@@ -199,24 +199,44 @@ public class WorkFlowEditingEngine : BindableBase
             Location = bounding.Location,
             GroupSize = new Size(bounding.Width, bounding.Height)
         };
-        AddTool(toolGroup);
+        AddWork(toolGroup);
     }
 
-    private async void RunJob()
+    private async void RunWork()
     {
-        if (!WorkFlow.Jobs.Any())
-        {
-            NoticeBoxService.ShowInfos("没有可运行的工具");
-            return;
-        }
-
-        var result = await WorkFlow.StartRunAsync();
+        var result = await StartRunAsync();
         if (!result.IsSuccess)
         {
-
+            NoticeBoxService.ShowError(result.Message);
         }
     }
 
+
+    public async Task<OperateResult> StartRunAsync()
+    {
+        OperateResult result = new();
+        if (!Works.Any())
+        {
+            result.Message = "没有可运行的工作";
+            return result;
+        }
+
+        foreach (WorkBase job in Works)
+        {
+            var tempResult = await job.StartAsync();
+            if (!tempResult.IsSuccess)
+            {
+                result.Message = job.ToolType switch
+                {
+                    WorkTypes.SubWork => $"子工作:{job.WorkName}运行失败，原因：{tempResult.Message}",
+                    WorkTypes.WorkGroup => $"工作组:{job.WorkName}运行失败，原因：{tempResult.Message}",
+                    _ => $"子工作:{job.WorkName}运行失败，原因：{tempResult.Message}",
+                };
+                return result;
+            }
+        }
+        return result;
+    }
 
 
     private void ToolsAlign(string obj)
@@ -264,13 +284,13 @@ public class WorkFlowEditingEngine : BindableBase
                     Location = bounding.Location,
                     GroupSize = new Size(bounding.Width, bounding.Height)
                 };
-                AddTool(toolGroup);
+                AddWork(toolGroup);
                 break;
             case "取消组合":
                 WorkBase group = SelectedTools.FirstOrDefault(x => x is WorkGroup);
                 if (group != null)
                 {
-                    WorkFlow.Jobs.Remove(group);
+                    Works.Remove(group);
                 }
                 break;
             default:
@@ -328,11 +348,24 @@ public class WorkFlowEditingEngine : BindableBase
         Connections.Add(new Connection(input, output));
     }
 
-    internal void AddTool(WorkBase tool)
+
+    internal void ClearWorks()
     {
-        WorkFlow.Jobs.Add(tool);
-        //tool.Parent = Jobs;
+        Works.Clear();
     }
+
+    internal void AddWork(WorkBase job)
+    {
+        Works.Add(job);
+    }
+
+
+    internal void RemoveWork(WorkBase job)
+    {
+        Works.Remove(job);
+    }
+
+
 
     #endregion
 }

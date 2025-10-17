@@ -26,11 +26,20 @@ public static class WorkFactory
     public static WorkBase CreateWork(WorkInfos info)
     {
         WorkBase work = null;
-        switch (info.Type)
+        switch (info.WorkType)
         {
+            case WorkTypes.SingleAxisMotion:
+                work = new SingleAxisMotion();
+                break;
+            case WorkTypes.MultiAxisMotion:
+                work = new MultiAxisMotion();
+                break;
+
+
             default:
                 break;
         }
         return work;
     }
 }
+

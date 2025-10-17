@@ -148,21 +148,21 @@
 
                     <twc:TreeViewItemEx Header="流程" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
                         <ItemsControl>
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="工作组"
+                                           WorkType="WorkGroup"
+                                           Icon="{iconPacks:Material Kind=Group}" />
                         </ItemsControl>
                     </twc:TreeViewItemEx>
 
                     <twc:TreeViewItemEx Header="运动" Icon="{iconPacks:Material Height={StaticResource IconSize}, Kind=DrawingBox, Width={StaticResource IconSize}}">
                         <ItemsControl>
 
-                            <!--<vms:WorkInfos Title="图像采集工具"
-                                                   Icon="{iconPacks:Material Kind=Image}"
-                                                   Type="ImageAcqTool" />-->
+                            <vms:WorkInfos Title="单轴运动"
+                                           WorkType="SingleAxisMotion"
+                                           Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="多轴轴运动"
+                                           WorkType="MultiAxisMotion"
+                                           Icon="{iconPacks:Material Kind=Babel}" />
 
                             <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
                             <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
@@ -223,14 +223,14 @@
 
                 </WrapPanel.Resources>
 
-                <twc:IconButton Command="{Binding FlowEditor.JobManager.RunJobCommand}"
+                <twc:IconButton Command="{Binding EditingEngine.RunWorkCommand}"
                                 Icon="{iconPacks:MaterialDesign Kind=PlayCircleFilled,
                                                                 Height=20,
                                                                 Width=20}"
                                 IconForeground="Green"
                                 ToolTip="运行(不调试)" />
 
-                <twc:IconButton Command="{Binding RunJobCommand}"
+                <twc:IconButton Command="{Binding EditingEngine.RunWorkCommand}"
                                 Icon="{iconPacks:PhosphorIcons Kind=PlayCircleLight,
                                                                Height=20,
                                                                Width=20}"
@@ -238,14 +238,14 @@
                                 ToolTip="运行(调试)" />
 
 
-                <twc:IconButton Command="{Binding RunJobCommand}"
+                <twc:IconButton Command="{Binding EditingEngine.RunWorkCommand}"
                                 Icon="{iconPacks:PhosphorIcons Kind=PauseCircleLight,
                                                                Height=20,
                                                                Width=20}"
                                 IconForeground="Orange"
                                 ToolTip="暂停" />
 
-                <twc:IconButton Command="{Binding RunJobCommand}"
+                <twc:IconButton Command="{Binding EditingEngine.RunWorkCommand}"
                                 Icon="{iconPacks:PhosphorIcons Kind=StopCircleLight,
                                                                Height=20,
                                                                Width=20}"
@@ -271,23 +271,23 @@
                 <Grid Background="{StaticResource LargeGridLinesDrawingBrush}">
                     <nodify:NodifyEditor x:Name="Editor"
                                          AllowDrop="True"
+                                         DataContext="{Binding EditingEngine}"
                                          Background="{StaticResource SmallGridLinesDrawingBrush}"
                                          ConnectionTemplate="{StaticResource LineConnection2Template}"
                                          Connections="{Binding Connections}"
-                                         DataContext="{Binding FlowEditor.JobManager}"
                                          DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
                                          DisplayConnectionsOnTop="True"
                                          Drop="OnDropNode"
                                          GridCellSize="10"
                                          ItemContainerStyle="{StaticResource ItemContainerStyle}"
-                                         ItemsSource="{Binding Tools}"
+                                         ItemsSource="{Binding Works}"
                                          PendingConnection="{Binding PendingConnection}"
                                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
                                          SelectedItems="{Binding SelectedTools}">
                         <nodify:NodifyEditor.Resources>
                             <DataTemplate DataType="{x:Type vms:WorkBase}">
-                                <nodify:Node Content="{Binding Title}"
-                                             Header="{Binding Title}"
+                                <nodify:Node Content="{Binding WorkName}"
+                                             Header="{Binding WorkName}"
                                              HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
                                              Input="{Binding Inputs}"
                                              Output="{Binding Outputs}"
@@ -295,7 +295,7 @@
                             </DataTemplate>
 
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <nodify:GroupingNode ActualSize="{Binding GroupSize, Mode=TwoWay}" Header="{Binding Title}" />
+                                <nodify:GroupingNode ActualSize="{Binding GroupSize, Mode=TwoWay}" Header="{Binding WorkName}" />
                             </DataTemplate>
                         </nodify:NodifyEditor.Resources>
 
@@ -377,8 +377,8 @@
                 <TextBlock HorizontalAlignment="Left"
                            DockPanel.Dock="Top"
                            Foreground="{DynamicResource ThemeForeground}"
-                           Text="参数设置" />
-                <Frame Content="{Binding FlowEditor.JobManager.ShowingToolSettingView}" />
+                           Text="工作流程" />
+                <TreeView ItemsSource="{Binding EditingEngine.Works}" />
             </DockPanel>
         </Grid>
 

@@ -7,7 +7,6 @@ using TianWeiToolsPro.Common.Models;
 namespace iPEBGMotionStudio.ViewModels;
 
 
-
 [AddINotifyPropertyChangedInterface]
 public abstract class WorkBase : IJob
 {
@@ -22,8 +21,15 @@ public abstract class WorkBase : IJob
     public IList Parent { get; set; }
 
     public Guid Id { get; } = Guid.NewGuid();
+    
+    /// <summary>名称 </summary>
+    public abstract string WorkName { get; }
 
-    public abstract string JobName { get; }
+    /// <summary>别名 </summary>
+    public abstract string Alias { get; set; }
+
+    /// <summary>描述 </summary>
+    public abstract string Description { get; set; }
 
     public abstract WorkTypes ToolType { get; }
 
@@ -35,7 +41,11 @@ public abstract class WorkBase : IJob
     public int Index { get; set; }
 
 
-    public JobStatus JobStatus { get; set; } = JobStatus.Idle;
+    public WorkStatusTypes WorkStatus { get; set; } = WorkStatusTypes.Idle;
+
+    public Connector Source { get; set; }
+
+    public Connector Destination { get; set; }
 
 
     public Connectors Inputs { get; } = [];
@@ -108,6 +118,8 @@ public abstract class WorkBase : IJob
 
     public abstract Task<OperateResult> PauseAsync();
 
+    public abstract Task<OperateResult> ResumeAsync();
+
     public abstract Task<OperateResult> StopAsync();
 
 
@@ -127,8 +139,8 @@ public abstract class WorkBase : IJob
     {
         var toolInfo = new WorkInfos()
         {
-            Title = JobName,
-            Type = ToolType,
+            Title = WorkName,
+            WorkType = ToolType,
         };
 
         foreach (Connector input in Inputs)

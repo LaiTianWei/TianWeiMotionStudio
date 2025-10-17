@@ -1,0 +1,67 @@
+﻿using System.Diagnostics;
+using TianWeiToolsPro.Common.Models;
+
+namespace iPEBGMotionStudio.ViewModels;
+
+public class MultiAxisMotion : WorkBase
+{
+    public override string WorkName => "多轴运动";
+
+    public override WorkTypes ToolType => WorkTypes.MultiAxisMotion;
+
+    public override string Alias { get; set; }
+    public override string Description { get; set; }
+
+    private readonly CancellationTokenSource cts = new();
+
+    private readonly ManualResetEvent pauseEvent = new(true);
+
+    public override async Task<OperateResult> StartAsync()
+    {
+        var result = await Task.Run(() =>
+        {
+            WorkStatus = WorkStatusTypes.Running;
+            //模拟运动
+            OperateResult result = new();
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            while (true)
+            {
+                if (cts.IsCancellationRequested)
+                {
+                    break;
+                }
+                pauseEvent.WaitOne();
+                Thread.Sleep(1);
+            }
+            result.IsSuccess = true;
+            result.Message = "多轴运动完成";
+            return result;
+        });
+        return result;
+    }
+
+    public override async Task<OperateResult> PauseAsync()
+    {
+        await Task.Delay(50);
+        pauseEvent.Reset();
+        WorkStatus=WorkStatusTypes.Paused;
+        return OperateResult.Success("多轴运动已暂停");
+    }
+
+    public override async Task<OperateResult> ResumeAsync()
+    {
+        await Task.Delay(50);
+        pauseEvent.Set();
+        WorkStatus = WorkStatusTypes.Running;
+        return OperateResult.Success("多轴运动已恢复");
+    }
+
+
+    public override async Task<OperateResult> StopAsync()
+    {
+        await Task.Delay(50);
+        cts.Cancel();
+        WorkStatus = WorkStatusTypes.Stopped;
+        return OperateResult.Success("单轴运动已停止");
+    }
+}

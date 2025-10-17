@@ -112,7 +112,7 @@
                              Target="{Binding Input.Anchor}" />
     </DataTemplate>
 
-    <DataTemplate x:Key="PendingConnectionTemplate" DataType="{x:Type vms:PendingToolConnectionViewModel}">
+    <DataTemplate x:Key="PendingConnectionTemplate" DataType="{x:Type vms:PendingConnection}">
         <nodify:PendingConnection CompletedCommand="{Binding DataContext.CreateConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
                                   IsVisible="{Binding IsVisible}"
                                   Source="{Binding Source, Mode=OneWayToSource}"

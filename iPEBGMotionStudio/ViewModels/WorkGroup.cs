@@ -10,12 +10,14 @@ public class WorkGroup : WorkBase
 
     public Size GroupSize { get; set; }
 
-    public override string JobName => "工作组";
+    public override string WorkName => "工作组";
+
+    public override string Alias { get; set; }
+    public override string Description { get; set; }
 
     public override WorkTypes ToolType => WorkTypes.WorkGroup;
 
     public NodifyObservableCollection<WorkBase> Children { get; set; } = [];
-
 
     public override async Task<OperateResult> StartAsync()
     {
@@ -31,7 +33,7 @@ public class WorkGroup : WorkBase
         var results = await Task.WhenAll(tasks);
         if (results.Any(r => r.IsSuccess == false))
         {
-            JobStatus = JobStatus.Error;
+            WorkStatus = WorkStatusTypes.Error;
             var failures = results.Where(r => !r.IsSuccess);
             StringBuilder stringBuilder = new();
             foreach (var item in failures)
@@ -41,7 +43,7 @@ public class WorkGroup : WorkBase
             result.Message = stringBuilder.ToString();
             return result;
         }
-        JobStatus = JobStatus.Running;
+        WorkStatus = WorkStatusTypes.Running;
         result.IsSuccess = true;
         return result;
     }
@@ -57,7 +59,7 @@ public class WorkGroup : WorkBase
                 return tempResult;
             }
         }
-        JobStatus = JobStatus.Running;
+        WorkStatus = WorkStatusTypes.Running;
         result.IsSuccess = true;
         return result;
     }
@@ -70,7 +72,7 @@ public class WorkGroup : WorkBase
         var results = await Task.WhenAll(tasks);
         if (results.Any(r => r.IsSuccess == false))
         {
-            JobStatus = JobStatus.Error;
+            WorkStatus = WorkStatusTypes.Error;
             var failures = results.Where(r => !r.IsSuccess);
             StringBuilder stringBuilder = new();
             foreach (var item in failures)
@@ -80,11 +82,27 @@ public class WorkGroup : WorkBase
             result.Message = stringBuilder.ToString();
             return result;
         }
-        JobStatus = JobStatus.Paused;
+        WorkStatus = WorkStatusTypes.Paused;
         result.IsSuccess = true;
         return result;
     }
 
+
+    public override async Task<OperateResult> ResumeAsync()
+    {
+        OperateResult result = new();
+        foreach (var work in Children)
+        {
+            var tempResult = await work.ResumeAsync();
+            if (!tempResult.IsSuccess)
+            {
+                return tempResult;
+            }
+        }
+        WorkStatus = WorkStatusTypes.Running;
+        result.IsSuccess = true;
+        return result;
+    }
 
     public override async Task<OperateResult> StopAsync()
     {
@@ -93,7 +111,7 @@ public class WorkGroup : WorkBase
         var results = await Task.WhenAll(tasks);
         if (results.Any(r => r.IsSuccess == false))
         {
-            JobStatus = JobStatus.Error;
+            WorkStatus = WorkStatusTypes.Error;
             var failures = results.Where(r => !r.IsSuccess);
             StringBuilder stringBuilder = new();
             foreach (var item in failures)
@@ -103,9 +121,10 @@ public class WorkGroup : WorkBase
             result.Message = stringBuilder.ToString();
             return result;
         }
-        JobStatus = JobStatus.Paused;
+        WorkStatus = WorkStatusTypes.Paused;
         result.IsSuccess = true;
         return result;
     }
+
 
 }

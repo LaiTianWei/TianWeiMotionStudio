@@ -1,4 +1,4 @@
-﻿namespace iPEBGMotionStudio.ViewModels;
+﻿namespace iPEBGMotionStudio.Collections;
 
 public interface INodifyObservableCollection<T>
 {

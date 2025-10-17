@@ -8,7 +8,7 @@ public class WorkInfos
     public object Icon { get; set; }
 
     public string Title { get; set; }
-    public WorkTypes Type { get; set; }
+    public WorkTypes WorkType { get; set; }
 
     public List<string> Input { get; } = [];
 
@@ -21,6 +21,6 @@ public class WorkInfos
     public WorkInfos(string title, WorkTypes type)
     {
         Title = title;
-        Type = type;
+        WorkType = type;
     }
 }

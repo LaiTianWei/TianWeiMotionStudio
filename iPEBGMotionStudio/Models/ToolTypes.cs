@@ -4,4 +4,6 @@ public enum WorkTypes
 {
     SubWork,
     WorkGroup,
+    SingleAxisMotion,
+    MultiAxisMotion,
 }

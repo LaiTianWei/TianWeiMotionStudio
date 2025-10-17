@@ -1,4 +1,5 @@
-﻿using iPEBGMotionStudio.Extensions;
+﻿using iPEBGMotionStudio.Collections;
+using iPEBGMotionStudio.Extensions;
 using PropertyChanged;
 using TianWeiToolsPro.Common.Extensions;
 

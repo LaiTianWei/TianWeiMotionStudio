@@ -3,7 +3,6 @@ using iPEBGMotionStudio.Service;
 using iPEBGMotionStudio.ViewModels;
 using Nodify;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
 
 
 namespace iPEBGMotionStudio.Views;
@@ -32,10 +31,7 @@ public partial class FlowEditView
 
     #region 属性
 
-    public EditorViewModel FlowEditor { get; set; } = new EditorViewModel();
-
-
-    public WriteableBitmap ProcessedImage { get; set; }
+    public WorkFlowEngine EditingEngine { get; set; } = new WorkFlowEngine();
 
 
     #endregion
@@ -63,31 +59,51 @@ public partial class FlowEditView
 
     private void OnDropNode(object sender, DragEventArgs e)
     {
-        if (e.Source is NodifyEditor editor && editor.DataContext is WorkFlowEditingEngine editingEngine
-            && e.Data.GetData(typeof(WorkInfos)) is WorkInfos toolInfo)
+        if (e.Source is not NodifyEditor editor)
         {
-            WorkBase tool = WorkFactory.CreateWork(toolInfo);
-            if (tool == null)
-            {
-                return;
-            }
-            tool.Location = editor.GetLocationInsideEditor(e);
-            editingEngine.AddTool(tool);
-            e.Handled = true;
+            return;
         }
+
+        if (editor.DataContext is not WorkFlowEngine editingEngine)
+        {
+            return;
+        }
+
+        if (e.Data.GetData(typeof(WorkInfos)) is not WorkInfos toolInfo)
+        {
+            return;
+        }
+
+        WorkBase work = WorkFactory.CreateWork(toolInfo);
+        if (work == null)
+        {
+            return;
+        }
+        work.Location = editor.GetLocationInsideEditor(e);
+        editingEngine.AddWork(work);
+        e.Handled = true;
     }
 
 
     private void OnNodeDrag(object sender, MouseEventArgs e)
     {
-        if (e.LeftButton == MouseButtonState.Pressed)
+        if (e.LeftButton != MouseButtonState.Pressed)
         {
-            if (((FrameworkElement)sender).DataContext is WorkInfos toolInfo)
-            {
-                var data = new DataObject(typeof(WorkInfos), toolInfo);
-                DragDrop.DoDragDrop(this, data, DragDropEffects.Copy);
-            }
+            return;
         }
+
+        if (sender is not FrameworkElement frameworkElement)
+        {
+            return;
+        }
+
+        if (frameworkElement.DataContext is not WorkInfos toolInfo)
+        {
+            return;
+        }
+
+        var data = new DataObject(typeof(WorkInfos), toolInfo);
+        DragDrop.DoDragDrop(this, data, DragDropEffects.Copy);
     }
 
     #endregion

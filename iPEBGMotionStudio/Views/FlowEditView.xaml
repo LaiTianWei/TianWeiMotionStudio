@@ -287,7 +287,7 @@
                                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
                                          SelectedItems="{Binding SelectedTools}">
                         <nodify:NodifyEditor.Resources>
-                            <DataTemplate DataType="{x:Type vms:WorkBase}">
+                            <DataTemplate DataType="{x:Type vms:SingleAxisMotion}">
                                 <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
                                              Input="{Binding Inputs}"
                                              Output="{Binding Outputs}"
@@ -608,7 +608,7 @@
                           BorderThickness="1"
                           BorderBrush="{DynamicResource Gray50}">
                     <TreeView.ItemTemplate>
-                        <HierarchicalDataTemplate DataType="vms:WorkBase" ItemsSource="{Binding Children}">
+                        <HierarchicalDataTemplate DataType="vms:WorkGroup" ItemsSource="{Binding InnerEngine.Children}">
                             <DockPanel Margin="5">
                                 <TextBlock Text="{Binding IndexInParentString}" />
                                 <TextBlock Text="{Binding WorkName}" />

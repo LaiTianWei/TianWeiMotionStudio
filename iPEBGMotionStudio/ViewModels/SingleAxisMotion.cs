@@ -1,4 +1,4 @@
-﻿using DewellMasterControl.Services;
+﻿using iPEBGMotionStudio.Services;
 using System.Diagnostics;
 using TianWeiToolsPro.Common.Models;
 
@@ -7,76 +7,75 @@ namespace iPEBGMotionStudio.ViewModels;
 
 public class SingleAxisMotion : WorkBase
 {
-    public override string WorkName => "单轴运动";
+    public override string WorkName { get; set; } = "单轴运动";
 
     public override WorkTypes ToolType => WorkTypes.SingleAxisMotion;
 
-    public override string Alias { get; set; }
-    public override string Description { get; set; }
-
-    private readonly CancellationTokenSource cts = new();
-    private readonly ManualResetEvent pauseEvent = new(true);
-
-    public override async Task<OperateResult> StartAsync()
+    private readonly static Random random = new();
+    public override async Task<OperateResult> StartRunAsync()
     {
+
         var result = await Task.Run(() =>
         {
-            WorkStatus = WorkStatusTypes.Running;
+            WorkState = WorkStates.Running;
             //模拟运动
             OperateResult result = new();
             Stopwatch stopwatch = Stopwatch.StartNew();
             double targetPosition = 300.0;
             double currentPosition = 0; //假设运动距离为100单位
-            double speed = 10.0; //假设速度为10单位/秒
+            double speed = random.Next(100, 300) / 10.0; //假设速度为10单位/秒
             while (true)
             {
-                if (cts.IsCancellationRequested)
+                if (Cts.IsCancellationRequested)
                 {
                     result.Message = "单轴运动已经取消";
+                    result.IsSuccess = true;
                     return result;
                 }
                 if (stopwatch.Elapsed.TotalSeconds >= 1)
                 {
                     stopwatch.Restart();
                     currentPosition += speed;
-                    LogServices.LogNormal($"单轴运动进行中,目标位置{targetPosition},当前位置：{currentPosition}");
+                    LogServices.LogNormal($"{WorkName}进行中,速度={speed:f2}，目标位置{targetPosition:f2},当前位置：{currentPosition:f2}");
                 }
                 if (currentPosition >= targetPosition)
                 {
                     break;
                 }
-                pauseEvent.WaitOne();
+                PauseEvent.WaitOne();
                 Thread.Sleep(1);
             }
+            string msg = $"{WorkName}运动完成!目标位置{targetPosition:f2},当前位置：{currentPosition:f2}";
+            LogServices.LogNormal(msg);
             result.IsSuccess = true;
-            result.Message = "单轴运动完成";
+            result.Message = msg;
             return result;
         });
         return result;
     }
 
-    public override async Task<OperateResult> PauseAsync()
+    public override async Task<OperateResult> PauseRunAsync()
     {
         await Task.Delay(50);
-        pauseEvent.Reset();
-        WorkStatus = WorkStatusTypes.Paused;
+        PauseEvent.Reset();
+        WorkState = WorkStates.Paused;
         return OperateResult.Success("单轴运动已暂停");
     }
 
-    public override async Task<OperateResult> ResumeAsync()
+    public override async Task<OperateResult> ResumeRunAsync()
     {
         await Task.Delay(50);
-        pauseEvent.Set();
-        WorkStatus = WorkStatusTypes.Running;
+        PauseEvent.Set();
+        WorkState = WorkStates.Running;
         return OperateResult.Success("单轴运动已恢复");
     }
 
 
-    public override async Task<OperateResult> StopAsync()
+    public override async Task<OperateResult> StopRunAsync()
     {
         await Task.Delay(50);
-        cts.Cancel();
-        WorkStatus = WorkStatusTypes.Stopped;
+        Cts.Cancel();
+        WorkState = WorkStates.Stopped;
         return OperateResult.Success("单轴运动已停止");
     }
 }

@@ -1,19 +1,17 @@
-﻿using DewellMasterControl.Services;
-using iPEBGMotionStudio.Extensions;
-using PropertyChanged;
+﻿using iPEBGMotionStudio.Services;
 using System.Collections.ObjectModel;
-using System.Net.Sockets;
+using System.Text;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media.Imaging;
 using TianWeiToolsPro.Common.Models;
-using TianWeiToolsPro.Common.Mvvm;
 using TianWeiToolsPro.Service;
 
 namespace iPEBGMotionStudio.ViewModels;
 
-[AddINotifyPropertyChangedInterface]
-public class WorkFlowEngine : BindableBase
+
+
+public class WorkFlowEngine : WorkBase
 {
 
     private readonly object normalLogslocker = new();
@@ -26,7 +24,6 @@ public class WorkFlowEngine : BindableBase
 
     private readonly object exceptionLogslocker = new();
 
-    private readonly Dictionary<object, ObservableCollection<LogModel>> lockLogMap = [];
 
 
     #region 属性
@@ -43,8 +40,6 @@ public class WorkFlowEngine : BindableBase
 
 
     public NodifyObservableCollection<WorkInfos> AvailableTools { get; } = [];
-
-    public NodifyObservableCollection<WorkBase> Works { get; set; } = [];
 
 
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
@@ -93,7 +88,11 @@ public class WorkFlowEngine : BindableBase
 
     public DelegateCommand ShowToolSettingViewCommand { get; private set; }
 
-    public int TabSelectedIndex { get;  set; }
+    public int TabSelectedIndex { get; set; }
+
+    public override string WorkName { get; set; } = "工作流引擎";
+
+    public override WorkTypes ToolType => throw new NotImplementedException();
 
     #endregion
 
@@ -110,32 +109,22 @@ public class WorkFlowEngine : BindableBase
 
 
 
-    private void InitFields()
+    protected override void InitFields()
     {
 
     }
 
 
-    private void InitProperties()
+    protected override void InitProperties()
     {
-        lockLogMap.Add(normalLogslocker, NormalLogs);
-        lockLogMap.Add(debugLogslocker, DebugLogs);
-        lockLogMap.Add(warnningLogslocker, WarnningLogs);
-        lockLogMap.Add(errorLogslocker, ErrorLogs);
-        lockLogMap.Add(exceptionLogslocker, ExceptionLogs);
-        foreach (var pair in lockLogMap)
-        {
-            BindingOperations.EnableCollectionSynchronization(pair.Value, pair.Key);
-        }
-
-        //List<ToolInfoViewModel> infos = ToolServices.GetToolInfos();
-        //foreach (ToolInfoViewModel info in infos)
-        //{
-        //    AvailableTools.Add(info);
-        //}
+        BindingOperations.EnableCollectionSynchronization(NormalLogs, normalLogslocker);
+        BindingOperations.EnableCollectionSynchronization(DebugLogs, debugLogslocker);
+        BindingOperations.EnableCollectionSynchronization(WarnningLogs, warnningLogslocker);
+        BindingOperations.EnableCollectionSynchronization(ErrorLogs, errorLogslocker);
+        BindingOperations.EnableCollectionSynchronization(ExceptionLogs, exceptionLogslocker);
     }
 
-    private void InitCommands()
+    protected override void InitCommands()
     {
         StartConnectionCommand = new DelegateCommand<Connector>(StartConnection, CanStartConnection);
         CreateConnectionCommand = new DelegateCommand(CreateConnection, CanCreateConnection);
@@ -194,7 +183,7 @@ public class WorkFlowEngine : BindableBase
             c.Output.Observers.Remove(c.Input);
         });
 
-        Works.WhenAdded(x =>
+        Children.WhenAdded(x =>
         {
             x.Inputs.WhenRemoved(RemoveConnection);
 
@@ -205,7 +194,7 @@ public class WorkFlowEngine : BindableBase
             }
         });
 
-        Works.WhenRemoved(x =>
+        Children.WhenRemoved(x =>
         {
             foreach (Connector input in x.Inputs)
             {
@@ -282,7 +271,7 @@ public class WorkFlowEngine : BindableBase
 
     private bool CanStartConnection(Connector model)
     {
-        return model != null && !(model.IsConnected && model.IsInput);
+        return (!IsWorkRunning && !IsWorkPaused) && model != null && !(model.IsConnected && model.IsInput);
     }
 
     private void DisconnectConnector(Connector connector)
@@ -295,12 +284,12 @@ public class WorkFlowEngine : BindableBase
     private void DeleteSelection()
     {
         var selected = SelectedTools.ToList();
-        selected.ForEach(o => Works.Remove(o));
+        selected.ForEach(o => Children.Remove(o));
     }
 
     private bool CanDeleteSelection()
     {
-        return SelectedTools != null && SelectedTools.Count > 0;
+        return (!IsWorkRunning && !IsWorkPaused) && SelectedTools != null && SelectedTools.Count > 0;
     }
 
     private void GroupSelectedTools()
@@ -310,7 +299,7 @@ public class WorkFlowEngine : BindableBase
         var toolGroup = new WorkGroup
         {
             Location = bounding.Location,
-            GroupSize = new Size(bounding.Width, bounding.Height)
+            DesiredSize = new Size(bounding.Width, bounding.Height)
         };
         AddWork(toolGroup);
     }
@@ -359,7 +348,7 @@ public class WorkFlowEngine : BindableBase
                 var toolGroup = new WorkGroup
                 {
                     Location = bounding.Location,
-                    GroupSize = new Size(bounding.Width, bounding.Height)
+                    DesiredSize = new Size(bounding.Width, bounding.Height)
                 };
                 AddWork(toolGroup);
                 break;
@@ -367,7 +356,7 @@ public class WorkFlowEngine : BindableBase
                 WorkBase group = SelectedTools.FirstOrDefault(x => x is WorkGroup);
                 if (group != null)
                 {
-                    Works.Remove(group);
+                    Children.Remove(group);
                 }
                 break;
             default:
@@ -451,30 +440,43 @@ public class WorkFlowEngine : BindableBase
     }
 
 
-    public async Task<OperateResult> StartRunAsync()
-    {
-        OperateResult result = OperateResult.Success();
-        if (!Works.Any())
-        {
-            result.Message = "没有可运行的工作";
-            return result;
-        }
 
-        foreach (WorkBase job in Works)
+    public override async Task<OperateResult> StartRunAsync()
+    {
+        OperateResult result = new();
+        foreach (var work in Children)
         {
-            var tempResult = await job.StartAsync();
+            var tempResult = await work.StartRunAsync();
             if (!tempResult.IsSuccess)
             {
-                result.IsSuccess = false;
-                result.Message = job.ToolType switch
-                {
-                    WorkTypes.SubWork => $"子工作:{job.WorkName}运行失败，原因：{tempResult.Message}",
-                    WorkTypes.WorkGroup => $"工作组:{job.WorkName}运行失败，原因：{tempResult.Message}",
-                    _ => $"子工作:{job.WorkName}运行失败，原因：{tempResult.Message}",
-                };
-                return result;
+                return tempResult;
             }
         }
+        WorkState = WorkStates.Running;
+        result.IsSuccess = true;
+        return result;
+    }
+
+
+    public async Task<OperateResult> ParallelStartAsync()
+    {
+        OperateResult result = new();
+        var tasks = Children.Select(x => x.StartRunAsync());
+        var results = await Task.WhenAll(tasks);
+        if (results.Any(r => r.IsSuccess == false))
+        {
+            WorkState = WorkStates.Error;
+            var failures = results.Where(r => !r.IsSuccess);
+            StringBuilder stringBuilder = new();
+            foreach (var item in failures)
+            {
+                stringBuilder.AppendLine(item.Message);
+            }
+            result.Message = stringBuilder.ToString();
+            return result;
+        }
+        WorkState = WorkStates.Running;
+        result.IsSuccess = true;
         return result;
     }
 
@@ -495,29 +497,25 @@ public class WorkFlowEngine : BindableBase
         IsWorkPaused = true;
     }
 
-    public async Task<OperateResult> PauseRunAsync()
+    public override async Task<OperateResult> PauseRunAsync()
     {
-        OperateResult result = OperateResult.Success();
-        if (!Works.Any())
+        OperateResult result = new();
+        var tasks = Children.Select(x => x.PauseRunAsync());
+        var results = await Task.WhenAll(tasks);
+        if (results.Any(r => r.IsSuccess == false))
         {
-            result.Message = "没有可运行的工作，不需要暂停";
+            WorkState = WorkStates.Error;
+            var failures = results.Where(r => !r.IsSuccess);
+            StringBuilder stringBuilder = new();
+            foreach (var item in failures)
+            {
+                stringBuilder.AppendLine(item.Message);
+            }
+            result.Message = stringBuilder.ToString();
             return result;
         }
-
-        foreach (WorkBase job in Works)
-        {
-            var tempResult = await job.PauseAsync();
-            if (!tempResult.IsSuccess)
-            {
-                result.Message = job.ToolType switch
-                {
-                    WorkTypes.SubWork => $"子工作:{job.WorkName}暂停失败，原因：{tempResult.Message}",
-                    WorkTypes.WorkGroup => $"工作组:{job.WorkName}暂停失败，原因：{tempResult.Message}",
-                    _ => $"子工作:{job.WorkName}暂停失败，原因：{tempResult.Message}",
-                };
-                return result;
-            }
-        }
+        WorkState = WorkStates.Paused;
+        result.IsSuccess = true;
         return result;
     }
 
@@ -538,30 +536,19 @@ public class WorkFlowEngine : BindableBase
         IsWorkPaused = false;
     }
 
-    public async Task<OperateResult> ResumeRunAsync()
+    public override async Task<OperateResult> ResumeRunAsync()
     {
-        OperateResult result = OperateResult.Success();
-        if (!Works.Any())
+        OperateResult result = new();
+        foreach (var work in Children)
         {
-            result.Message = "没有可运行的工作，不需要恢复运行";
-            return result;
-        }
-
-        foreach (WorkBase job in Works)
-        {
-            var tempResult = await job.ResumeAsync();
+            var tempResult = await work.ResumeRunAsync();
             if (!tempResult.IsSuccess)
             {
-                result.IsSuccess = false;
-                result.Message = job.ToolType switch
-                {
-                    WorkTypes.SubWork => $"子工作:{job.WorkName}暂停失败，原因：{tempResult.Message}",
-                    WorkTypes.WorkGroup => $"工作组:{job.WorkName}暂停失败，原因：{tempResult.Message}",
-                    _ => $"子工作:{job.WorkName}暂停失败，原因：{tempResult.Message}",
-                };
-                return result;
+                return tempResult;
             }
         }
+        WorkState = WorkStates.Running;
+        result.IsSuccess = true;
         return result;
     }
 
@@ -586,31 +573,25 @@ public class WorkFlowEngine : BindableBase
         }
     }
 
-    public async Task<OperateResult> StopRunAsync()
+    public override async Task<OperateResult> StopRunAsync()
     {
-        OperateResult result = OperateResult.Success();
-        if (!Works.Any())
+        OperateResult result = new();
+        var tasks = Children.Select(x => x.StopRunAsync());
+        var results = await Task.WhenAll(tasks);
+        if (results.Any(r => r.IsSuccess == false))
         {
-            result.Message = "没有可运行的工作，不需要停止运行";
+            WorkState = WorkStates.Error;
+            var failures = results.Where(r => !r.IsSuccess);
+            StringBuilder stringBuilder = new();
+            foreach (var item in failures)
+            {
+                stringBuilder.AppendLine(item.Message);
+            }
+            result.Message = stringBuilder.ToString();
             return result;
         }
-
-        foreach (WorkBase job in Works)
-        {
-            var tempResult = await job.StopAsync();
-            if (!tempResult.IsSuccess)
-            {
-                result.IsSuccess = false;
-                result.Message = job.ToolType switch
-                {
-                    WorkTypes.SubWork => $"子工作:{job.WorkName}停止运行失败，原因：{tempResult.Message}",
-                    WorkTypes.WorkGroup => $"工作组:{job.WorkName}停止运行失败，原因：{tempResult.Message}",
-                    _ => $"子工作:{job.WorkName}停止运行失败，原因：{tempResult.Message}",
-                };
-                return result;
-            }
-        }
-
+        WorkState = WorkStates.Stopped;
+        result.IsSuccess = true;
         return result;
     }
 
@@ -618,19 +599,20 @@ public class WorkFlowEngine : BindableBase
     #endregion
 
 
-    internal void ClearWorks()
+    internal void ClearChildren()
     {
-        Works.Clear();
+        Children.Clear();
     }
 
     internal void AddWork(WorkBase job)
     {
-        Works.Add(job);
+        Children.Add(job);
+        job.IndexInParent = Children.IndexOf(job) + 1;
     }
 
     internal void RemoveWork(WorkBase job)
     {
-        Works.Remove(job);
+        Children.Remove(job);
     }
 
     private void ClearLogs()
@@ -683,6 +665,8 @@ public class WorkFlowEngine : BindableBase
                 break;
         }
     }
+
+
 
 
     #endregion

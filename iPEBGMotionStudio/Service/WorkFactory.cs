@@ -35,6 +35,9 @@ public static class WorkFactory
                 work = new MultiAxisMotion();
                 break;
 
+            case WorkTypes.WorkGroup:
+                work = new WorkGroup();
+                break;
 
             default:
                 break;

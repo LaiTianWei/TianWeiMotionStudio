@@ -1,6 +1,6 @@
 ﻿namespace iPEBGMotionStudio.Models;
 
-public enum WorkStatusTypes
+public enum WorkStates
 {
     /// <summary> 闲置 </summary>
     Idle,

@@ -3,33 +3,41 @@ using iPEBGMotionStudio.Models.ToolSetting;
 using PropertyChanged;
 using System.Collections;
 using TianWeiToolsPro.Common.Models;
+using TianWeiToolsPro.Common.Mvvm;
 
 namespace iPEBGMotionStudio.ViewModels;
 
 
 [AddINotifyPropertyChangedInterface]
-public abstract class WorkBase : IJob
+public abstract class WorkBase : BindableBase, IJob
 {
 
     #region 字段
 
+    protected readonly CancellationTokenSource Cts = new();
+
+    protected readonly ManualResetEvent PauseEvent = new(true);
 
     #endregion
 
     #region 属性
 
+
+    public int IndexInParent { get; set; }
+
+    public string IndexInParentString => $"{IndexInParent}.";
+
+    public NodifyObservableCollection<WorkBase> Children { get; set; } = [];
+
     public IList Parent { get; set; }
 
     public Guid Id { get; } = Guid.NewGuid();
-    
-    /// <summary>名称 </summary>
-    public abstract string WorkName { get; }
 
-    /// <summary>别名 </summary>
-    public abstract string Alias { get; set; }
+    /// <summary>名称 </summary>
+    public abstract string WorkName { get; set; }
 
     /// <summary>描述 </summary>
-    public abstract string Description { get; set; }
+    public string Description { get; set; }
 
     public abstract WorkTypes ToolType { get; }
 
@@ -41,7 +49,7 @@ public abstract class WorkBase : IJob
     public int Index { get; set; }
 
 
-    public WorkStatusTypes WorkStatus { get; set; } = WorkStatusTypes.Idle;
+    public WorkStates WorkState { get; set; } = WorkStates.Idle;
 
     public Connector Source { get; set; }
 
@@ -114,13 +122,13 @@ public abstract class WorkBase : IJob
 
 
 
-    public abstract Task<OperateResult> StartAsync();
+    public abstract Task<OperateResult> StartRunAsync();
 
-    public abstract Task<OperateResult> PauseAsync();
+    public abstract Task<OperateResult> PauseRunAsync();
 
-    public abstract Task<OperateResult> ResumeAsync();
+    public abstract Task<OperateResult> ResumeRunAsync();
 
-    public abstract Task<OperateResult> StopAsync();
+    public abstract Task<OperateResult> StopRunAsync();
 
 
     public virtual void ShowSettingView()

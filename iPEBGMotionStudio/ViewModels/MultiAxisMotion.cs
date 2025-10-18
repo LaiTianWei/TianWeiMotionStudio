@@ -5,22 +5,20 @@ namespace iPEBGMotionStudio.ViewModels;
 
 public class MultiAxisMotion : WorkBase
 {
-    public override string WorkName => "多轴运动";
+    public override string WorkName { get; set; } = "多轴运动";
 
     public override WorkTypes ToolType => WorkTypes.MultiAxisMotion;
 
-    public override string Alias { get; set; }
-    public override string Description { get; set; }
 
     private readonly CancellationTokenSource cts = new();
 
     private readonly ManualResetEvent pauseEvent = new(true);
 
-    public override async Task<OperateResult> StartAsync()
+    public override async Task<OperateResult> StartRunAsync()
     {
         var result = await Task.Run(() =>
         {
-            WorkStatus = WorkStatusTypes.Running;
+            WorkState = WorkStates.Running;
             //模拟运动
             OperateResult result = new();
             Stopwatch stopwatch = Stopwatch.StartNew();
@@ -40,28 +38,28 @@ public class MultiAxisMotion : WorkBase
         return result;
     }
 
-    public override async Task<OperateResult> PauseAsync()
+    public override async Task<OperateResult> PauseRunAsync()
     {
         await Task.Delay(50);
         pauseEvent.Reset();
-        WorkStatus=WorkStatusTypes.Paused;
+        WorkState=WorkStates.Paused;
         return OperateResult.Success("多轴运动已暂停");
     }
 
-    public override async Task<OperateResult> ResumeAsync()
+    public override async Task<OperateResult> ResumeRunAsync()
     {
         await Task.Delay(50);
         pauseEvent.Set();
-        WorkStatus = WorkStatusTypes.Running;
+        WorkState = WorkStates.Running;
         return OperateResult.Success("多轴运动已恢复");
     }
 
 
-    public override async Task<OperateResult> StopAsync()
+    public override async Task<OperateResult> StopRunAsync()
     {
         await Task.Delay(50);
         cts.Cancel();
-        WorkStatus = WorkStatusTypes.Stopped;
+        WorkState = WorkStates.Stopped;
         return OperateResult.Success("单轴运动已停止");
     }
 }

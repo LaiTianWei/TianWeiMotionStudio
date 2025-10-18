@@ -11,6 +11,7 @@
                        xmlns:o="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                        xmlns:sys="clr-namespace:System;assembly=netstandard"
                        xmlns:twc="clr-namespace:TianWeiToolsPro.Controls;assembly=TianWeiToolsPro.Controls"
+                       xmlns:twcc="clr-namespace:TianWeiToolsPro.Controls.Converters;assembly=TianWeiToolsPro.Controls"
                        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                        xmlns:vms="clr-namespace:iPEBGMotionStudio.ViewModels"
                        d:DataContext="{d:DesignInstance Type=views:FlowEditView}"
@@ -202,8 +203,8 @@
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="auto" />
-                <RowDefinition Height="2*" />
-                <RowDefinition Height="1*" />
+                <RowDefinition />
+                <RowDefinition Height="auto" />
             </Grid.RowDefinitions>
 
             <WrapPanel Margin="0,5,5,0">
@@ -281,23 +282,135 @@
                                          Drop="OnDropNode"
                                          GridCellSize="10"
                                          ItemContainerStyle="{StaticResource ItemContainerStyle}"
-                                         ItemsSource="{Binding Works}"
+                                         ItemsSource="{Binding Children}"
                                          PendingConnection="{Binding PendingConnection}"
                                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
                                          SelectedItems="{Binding SelectedTools}">
                         <nodify:NodifyEditor.Resources>
                             <DataTemplate DataType="{x:Type vms:WorkBase}">
-                                <nodify:Node Content="{Binding WorkName}"
-                                             Header="{Binding WorkName}"
-                                             HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
+                                <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
                                              Input="{Binding Inputs}"
                                              Output="{Binding Outputs}"
-                                             Style="{StaticResource NodifyNodeStyle}" />
+                                             Header="{Binding}"
+                                             Style="{StaticResource NodifyNodeStyle}">
+                                    <nodify:Node.HeaderTemplate>
+                                        <DataTemplate DataType="{x:Type vms:SingleAxisMotion}">
+                                            <ui:TextBox MinWidth="80"
+                                                        Margin="0,0,20,0"
+                                                        Padding="5,5,25,5"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalContentAlignment="Center"
+                                                        ClearButtonEnabled="False"
+                                                        Text="{Binding WorkName, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </nodify:Node.HeaderTemplate>
+                                </nodify:Node>
                             </DataTemplate>
 
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <nodify:GroupingNode ActualSize="{Binding GroupSize, Mode=TwoWay}" Header="{Binding WorkName}" />
+                                <nodify:GroupingNode Header="{Binding}"
+                                                     CanResize="{Binding IsExpanded}"
+                                                     ActualSize="{Binding DesiredSize, Mode=TwoWay}"
+                                                     MovementMode="Self">
+                                    <nodify:GroupingNode.HeaderTemplate>
+                                        <DataTemplate DataType="{x:Type vms:WorkGroup}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <ui:TextBox MinWidth="80"
+                                                            Margin="5,2"
+                                                            Padding="5,2,25,2"
+                                                            HorizontalAlignment="Left"
+                                                            VerticalContentAlignment="Center"
+                                                            ClearButtonEnabled="False"
+                                                            Text="{Binding WorkName, Mode=TwoWay}" />
+
+                                                <CheckBox Grid.Column="1"
+                                                          Margin="5,2"
+                                                          Content="子工作并行"
+                                                          IsChecked="{Binding IsParallel}" />
+
+                                                <CheckBox Grid.Column="2"
+                                                          Margin="5,2"
+                                                          Content="是否展开"
+                                                          IsChecked="{Binding IsExpanded}" />
+
+                                            </Grid>
+                                        </DataTemplate>
+                                    </nodify:GroupingNode.HeaderTemplate>
+                                    <Grid>
+                                        <ScrollViewer CanContentScroll="True" Visibility="{Binding IsExpanded, Converter={twcc:BoolVisibilityConverter}}">
+                                            <nodify:NodifyEditor Tag="{Binding DataContext, RelativeSource={RelativeSource Self}}"
+                                                                 DataContext="{Binding InnerEngine}"
+                                                                 ItemsSource="{Binding Children}"
+                                                                 Connections="{Binding Connections}"
+                                                                 SelectedItems="{Binding SelectedTools}"
+                                                                 DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                                                                 PendingConnection="{Binding PendingConnection}"
+                                                                 PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                                                                 ConnectionTemplate="{StaticResource LineConnection2Template}"
+                                                                 ItemContainerStyle="{StaticResource ItemContainerStyle}"
+                                                                 HasCustomContextMenu="True"
+                                                                 Background="Transparent"
+                                                                 GridCellSize="15"
+                                                                 AllowDrop="True"
+                                                                 Drop="OnDropNode"
+                                                                 Visibility="{Binding DataContext.IsExpanded, RelativeSource={RelativeSource AncestorType=nodify:GroupingNode}, Converter={twcc:BoolVisibilityConverter}}">
+
+                                                <nodify:NodifyEditor.InputBindings>
+                                                    <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
+                                                    <KeyBinding Key="C" Command="{Binding GroupSelectionCommand}" />
+                                                </nodify:NodifyEditor.InputBindings>
+
+                                            </nodify:NodifyEditor>
+                                        </ScrollViewer>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <ItemsControl ItemsSource="{Binding Inputs}" Focusable="False">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <nodify:NodeInput />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <ItemsControl Grid.Column="2"
+                                                          HorizontalAlignment="Right"
+                                                          VerticalAlignment="Top"
+                                                          ItemsSource="{Binding Outputs}"
+                                                          Focusable="False">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <nodify:NodeOutput />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                        </Grid>
+                                    </Grid>
+                                </nodify:GroupingNode>
                             </DataTemplate>
+
                         </nodify:NodifyEditor.Resources>
 
                         <nodify:NodifyEditor.InputBindings>
@@ -306,6 +419,8 @@
                         </nodify:NodifyEditor.InputBindings>
 
                     </nodify:NodifyEditor>
+
+                    <Grid Panel.ZIndex="-2" Background="{StaticResource LargeGridLinesDrawingBrush}" />
 
                     <Expander HorizontalAlignment="Right"
                               VerticalAlignment="Bottom"
@@ -365,9 +480,9 @@
                 </Grid>
             </mah:ClipBorder>
 
-
-            <Grid Grid.Row="2" Margin="5">
-
+            <Grid Grid.Row="2"
+                  Height="250"
+                  Margin="5">
                 <TabControl x:Name="LogHost"
                             Grid.Row="1"
                             Padding="0"
@@ -489,9 +604,18 @@
                            Foreground="{DynamicResource ThemeForeground}"
                            Text="工作流程" />
                 <TreeView mah:ControlsHelper.CornerRadius="0,5,5,5"
-                          ItemsSource="{Binding EditingEngine.Works}"
+                          ItemsSource="{Binding EditingEngine.Children}"
                           BorderThickness="1"
-                          BorderBrush="{DynamicResource Gray50}" />
+                          BorderBrush="{DynamicResource Gray50}">
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate DataType="vms:WorkBase" ItemsSource="{Binding Children}">
+                            <DockPanel Margin="5">
+                                <TextBlock Text="{Binding IndexInParentString}" />
+                                <TextBlock Text="{Binding WorkName}" />
+                            </DockPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
             </DockPanel>
         </Grid>
 

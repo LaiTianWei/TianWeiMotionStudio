@@ -5,7 +5,7 @@ using System.IO;
 using System.Threading.Tasks.Dataflow;
 using TianWeiToolsPro.Service;
 
-namespace DewellMasterControl.Services;
+namespace iPEBGMotionStudio.Services;
 
 
 public static class LogServices

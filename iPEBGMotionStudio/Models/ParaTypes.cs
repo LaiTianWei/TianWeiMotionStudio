@@ -3,6 +3,7 @@
 
 public enum ParaTypes
 {
+    None,
     Region,
     Number,
     NumberList,

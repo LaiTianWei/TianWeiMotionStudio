@@ -5,9 +5,9 @@ namespace iPEBGMotionStudio.Interfaces;
 
 public interface IJob
 {
-    Task<OperateResult> StartAsync();
-    Task<OperateResult> PauseAsync();
+    Task<OperateResult> StartRunAsync();
+    Task<OperateResult> PauseRunAsync();
 
-    Task<OperateResult> ResumeAsync();
-    Task<OperateResult> StopAsync();
+    Task<OperateResult> ResumeRunAsync();
+    Task<OperateResult> StopRunAsync();
 }

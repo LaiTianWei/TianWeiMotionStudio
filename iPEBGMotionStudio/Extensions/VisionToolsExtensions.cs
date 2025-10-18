@@ -1,6 +1,4 @@
-﻿using iPEBGMotionStudio.ViewModels;
-
-namespace iPEBGMotionStudio.Extensions;
+﻿namespace iPEBGMotionStudio.Extensions;
 
 public static class VisionToolsExtensions
 {
@@ -44,5 +42,15 @@ public static class VisionToolsExtensions
         result.X = (int)result.X / gridCellSize * gridCellSize;
         result.Y = (int)result.Y / gridCellSize * gridCellSize;
         return result;
+    }
+
+    public static bool IsZero(this Rect rect)
+    {
+        return rect.X == 0 && rect.Y == 0 && rect.Width == 0 && rect.Height == 0;
+    }
+
+    public static bool IsZero(this Size size)
+    {
+        return size.Width <= 0 || size.Height <= 0;
     }
 }

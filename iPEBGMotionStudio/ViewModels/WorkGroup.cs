@@ -1,128 +1,85 @@
-﻿using System.Text;
-using TianWeiToolsPro.Common.Models;
+﻿using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
 public class WorkGroup : WorkBase
 {
+
+    public override string WorkName { get; set; } = "工作组";
+
+    private Size prevSize;
+
     /// <summary>子工作是否并行的</summary>
     public bool IsParallel { get; set; }
 
-    public Size GroupSize { get; set; }
+    public Size DesiredSize { get; set; }
 
-    public override string WorkName => "工作组";
 
-    public override string Alias { get; set; }
-    public override string Description { get; set; }
+    private bool isExpanded = true;
+    public bool IsExpanded
+    {
+        get => isExpanded;
+        set
+        {
+            if (isExpanded == value)
+            {
+                return;
+            }
+            isExpanded = value;
+            if (isExpanded)
+            {
+                if (prevSize.IsZero())
+                {
+                    prevSize = new Size(double.NaN, double.NaN);
+                }
+                DesiredSize = prevSize;
+            }
+            else
+            {
+                prevSize = DesiredSize;
+                DesiredSize = new Size(double.NaN, double.NaN);
+            }
+        }
+    }
+
 
     public override WorkTypes ToolType => WorkTypes.WorkGroup;
 
-    public NodifyObservableCollection<WorkBase> Children { get; set; } = [];
+    public WorkFlowEngine InnerEngine { get; set; } = new WorkFlowEngine();
 
-    public override async Task<OperateResult> StartAsync()
+
+    public override async Task<OperateResult> StartRunAsync()
     {
-        OperateResult result = IsParallel ? await ParallelStartAsync() : await SerialStartAsync();
+        OperateResult result;
+        if (IsParallel)
+        {
+            result = await InnerEngine.ParallelStartAsync();
+        }
+        else
+        {
+            result = await InnerEngine.StartRunAsync();
+        }
         return result;
     }
 
 
-    private async Task<OperateResult> ParallelStartAsync()
-    {
-        OperateResult result = new();
-        var tasks = Children.Select(x => x.StartAsync());
-        var results = await Task.WhenAll(tasks);
-        if (results.Any(r => r.IsSuccess == false))
-        {
-            WorkStatus = WorkStatusTypes.Error;
-            var failures = results.Where(r => !r.IsSuccess);
-            StringBuilder stringBuilder = new();
-            foreach (var item in failures)
-            {
-                stringBuilder.AppendLine(item.Message);
-            }
-            result.Message = stringBuilder.ToString();
-            return result;
-        }
-        WorkStatus = WorkStatusTypes.Running;
-        result.IsSuccess = true;
-        return result;
-    }
 
-    private async Task<OperateResult> SerialStartAsync()
+    public override async Task<OperateResult> PauseRunAsync()
     {
-        OperateResult result = new();
-        foreach (var work in Children)
-        {
-            var tempResult = await work.StartAsync();
-            if (!tempResult.IsSuccess)
-            {
-                return tempResult;
-            }
-        }
-        WorkStatus = WorkStatusTypes.Running;
-        result.IsSuccess = true;
+        var result = await InnerEngine.PauseRunAsync();
         return result;
     }
 
 
-    public override async Task<OperateResult> PauseAsync()
+    public override async Task<OperateResult> ResumeRunAsync()
     {
-        OperateResult result = new();
-        var tasks = Children.Select(x => x.PauseAsync());
-        var results = await Task.WhenAll(tasks);
-        if (results.Any(r => r.IsSuccess == false))
-        {
-            WorkStatus = WorkStatusTypes.Error;
-            var failures = results.Where(r => !r.IsSuccess);
-            StringBuilder stringBuilder = new();
-            foreach (var item in failures)
-            {
-                stringBuilder.AppendLine(item.Message);
-            }
-            result.Message = stringBuilder.ToString();
-            return result;
-        }
-        WorkStatus = WorkStatusTypes.Paused;
-        result.IsSuccess = true;
+        var result = await InnerEngine.ResumeRunAsync();
         return result;
     }
 
-
-    public override async Task<OperateResult> ResumeAsync()
+    public override async Task<OperateResult> StopRunAsync()
     {
-        OperateResult result = new();
-        foreach (var work in Children)
-        {
-            var tempResult = await work.ResumeAsync();
-            if (!tempResult.IsSuccess)
-            {
-                return tempResult;
-            }
-        }
-        WorkStatus = WorkStatusTypes.Running;
-        result.IsSuccess = true;
-        return result;
-    }
-
-    public override async Task<OperateResult> StopAsync()
-    {
-        OperateResult result = new();
-        var tasks = Children.Select(x => x.StartAsync());
-        var results = await Task.WhenAll(tasks);
-        if (results.Any(r => r.IsSuccess == false))
-        {
-            WorkStatus = WorkStatusTypes.Error;
-            var failures = results.Where(r => !r.IsSuccess);
-            StringBuilder stringBuilder = new();
-            foreach (var item in failures)
-            {
-                stringBuilder.AppendLine(item.Message);
-            }
-            result.Message = stringBuilder.ToString();
-            return result;
-        }
-        WorkStatus = WorkStatusTypes.Paused;
-        result.IsSuccess = true;
+        var result = await InnerEngine.StopRunAsync();
         return result;
     }
 

@@ -1,26 +1,5 @@
-﻿using PropertyChanged;
-using System.Windows.Controls;
-/* 项目“TianWeiToolsPro (net7.0-windows)”的未合并的更改
-在此之前:
-using System.Windows;
+﻿using System.Windows.Controls;
 
-/* 项目“TianWeiToolsPro (net7.0-windows)”的未合并的更改
-在此之后:
-using System.Windows.Controls;
-/* 项目“TianWeiToolsPro (net7.0-windows)”的未合并的更改
-*/
-
-
-/* 项目“TianWeiToolsPro (net7.0-windows)”的未合并的更改
-在此之前:
-using System.Windows;
-using System.Windows.Media;
-using System.Windows.Controls;
-在此之后:
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
-*/
 
 namespace TianWeiToolsPro.Controls;
 
@@ -29,7 +8,6 @@ namespace TianWeiToolsPro.Controls;
 [TemplatePart(Name = PART_MinimizeButton, Type = typeof(FilletButton))]
 [TemplatePart(Name = PART_MaximizeButton, Type = typeof(FilletButton))]
 [TemplatePart(Name = PART_CloseButton, Type = typeof(FilletButton))]
-[AddINotifyPropertyChangedInterface]
 public class FilletWindow : Window
 {
 
@@ -161,6 +139,19 @@ public class FilletWindow : Window
     public static readonly DependencyProperty MenuBarBorderThicknessProperty =
         DependencyProperty.Register(nameof(MenuBarBorderThickness), typeof(Thickness), typeof(FilletWindow));
 
+
+
+
+
+    public object RightMenu
+    {
+        get { return (object)GetValue(RightMenuProperty); }
+        set { SetValue(RightMenuProperty, value); }
+    }
+
+    // Using a DependencyProperty as the backing store for RightMenu.  This enables animation, styling, binding, etc...
+    public static readonly DependencyProperty RightMenuProperty =
+        DependencyProperty.Register("RightMenu", typeof(object), typeof(FilletWindow));
 
 
 

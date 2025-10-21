@@ -22,7 +22,6 @@ public abstract class WorkBase : BindableBase, IJob
 
     #region 属性
 
-
     public int IndexInParent { get; set; }
 
     public string IndexInParentString => $"{IndexInParent}.";
@@ -43,6 +42,7 @@ public abstract class WorkBase : BindableBase, IJob
 
 
     public Point Location { get; set; }
+
 
     public bool IsSelected { get; set; }
 

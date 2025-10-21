@@ -12,14 +12,13 @@
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Steel.xaml" />
                 <!--<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Steel.xaml" />-->
+                <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Generic.xaml" />
 
-                <!--<ui:ThemesDictionary Theme="Light" />-->
                 <ui:ThemesDictionary Theme="Dark" />
+                <!--<ui:ThemesDictionary Theme="Light" />-->
                 <ui:ControlsDictionary />
 
-                <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Generic.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Themes/Nodify.xaml" />
-
 
             </ResourceDictionary.MergedDictionaries>
 
@@ -101,7 +100,7 @@
                 <Setter Property="CanUserDeleteRows" Value="False" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="mah:ControlsHelper.CornerRadius" Value="0,5,5,5" />
-                <Setter Property="GridLinesVisibility" Value="Horizontal" />
+                <Setter Property="GridLinesVisibility" Value="None" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="RowBackground" Value="Transparent" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />

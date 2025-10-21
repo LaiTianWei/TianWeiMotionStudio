@@ -9,16 +9,17 @@
                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                   xmlns:sys="clr-namespace:System;assembly=netstandard"
                   xmlns:twc="clr-namespace:TianWeiToolsPro.Controls;assembly=TianWeiToolsPro.Controls"
-                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                   xmlns:viewmodels="clr-namespace:iPEBGMotionStudio.ViewModels"
                   xmlns:views="clr-namespace:iPEBGMotionStudio.Views"
                   Title="{Binding MainWindowTitle}"
                   Width="1440"
                   Height="900"
                   d:DataContext="{d:DesignInstance Type=local:MainWindow}"
+                  BorderThickness="1"
+                  BorderBrush="Gray"
+                  CornerRadius="5"
                   Background="{DynamicResource ThemeBackground}"
-                  BorderThickness="0"
-                  TitleBarHeight="36"
+                  TitleBarHeight="32"
                   WindowStartupLocation="CenterScreen"
                   mc:Ignorable="d">
     <Window.Resources>
@@ -39,7 +40,6 @@
         </Style>
 
         <Style BasedOn="{StaticResource MainViewButtonBase}" TargetType="{x:Type twc:FilletButton}" />
-
 
     </Window.Resources>
     <Grid>

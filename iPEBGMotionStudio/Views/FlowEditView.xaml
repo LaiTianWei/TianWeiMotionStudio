@@ -20,6 +20,14 @@
                        mc:Ignorable="d">
     <FrameworkElement.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!--<ui:ThemesDictionary Theme="Light" />-->
+                <!--<ui:ThemesDictionary Theme="Dark" />-->
+                <!--<ui:ControlsDictionary />-->
+
+            </ResourceDictionary.MergedDictionaries>
+
+
 
             <Style BasedOn="{StaticResource {x:Type twc:FilletButton}}" TargetType="twc:FilletButton">
                 <Setter Property="Command" Value="{Binding ViewActionExcuteCommand}" />
@@ -226,30 +234,28 @@
                 </WrapPanel.Resources>
 
 
-
-                <twc:IconButton Command="{Binding EditingEngine.RunWorkCommand}"
+                <twc:IconButton Command="{Binding RunWorkCommand}"
                                 Icon="{iconPacks:PhosphorIcons Kind=PlayCircleLight,
                                                                Height=20,
                                                                Width=20}"
                                 IconForeground="Green"
                                 ToolTip="运行选中节点" />
 
-
-                <twc:IconButton Command="{Binding EditingEngine.PauseWorkCommand}"
+                <twc:IconButton Command="{Binding PauseWorkCommand}"
                                 Icon="{iconPacks:PhosphorIcons Kind=PauseCircleLight,
                                                                Height=20,
                                                                Width=20}"
                                 IconForeground="Orange"
                                 ToolTip="暂停流程" />
 
-                <twc:IconButton Command="{Binding EditingEngine.ResumeWorkCommand}"
+                <twc:IconButton Command="{Binding ResumeWorkCommand}"
                                 Icon="{iconPacks:MaterialDesign Kind=RefreshRound,
                                                                 Height=20,
                                                                 Width=20}"
                                 IconForeground="Green"
                                 ToolTip="恢复运行流程" />
 
-                <twc:IconButton Command="{Binding EditingEngine.StopWorkCommand}"
+                <twc:IconButton Command="{Binding StopWorkCommand}"
                                 Icon="{iconPacks:PhosphorIcons Kind=StopCircleLight,
                                                                Height=20,
                                                                Width=20}"
@@ -259,8 +265,11 @@
 
                 <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalLeft}" ToolTip="左对齐" />
                 <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalRight}" ToolTip="右对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalDistribute}" ToolTip="水平分布" />
+
                 <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalTop}" ToolTip="上对齐" />
                 <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalBottom}" ToolTip="下对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalDistribute}" ToolTip="垂直分布" />
                 <twc:IconButton Icon="{iconPacks:Material Kind=Group}" ToolTip="组合" />
                 <twc:IconButton Icon="{iconPacks:Material Kind=Ungroup}" ToolTip="取消组合" />
             </WrapPanel>
@@ -418,13 +427,12 @@
                                              Style="{StaticResource NodifyNodeStyle}">
                                     <nodify:Node.HeaderTemplate>
                                         <DataTemplate DataType="{x:Type vms:SingleAxisMotion}">
-                                            <ui:TextBox MinWidth="80"
-                                                        Margin="0,0,20,0"
-                                                        Padding="5,5,25,5"
-                                                        HorizontalAlignment="Left"
-                                                        VerticalContentAlignment="Center"
-                                                        ClearButtonEnabled="False"
-                                                        Text="{Binding WorkName, Mode=TwoWay}" />
+                                            <TextBox MinWidth="80"
+                                                     Margin="0,0,20,0"
+                                                     Padding="5,5,25,5"
+                                                     HorizontalAlignment="Left"
+                                                     VerticalContentAlignment="Center"
+                                                     Text="{Binding WorkName, Mode=TwoWay}" />
                                         </DataTemplate>
                                     </nodify:Node.HeaderTemplate>
                                 </nodify:Node>
@@ -446,8 +454,7 @@
                                     </nodify:GroupingNode.HeaderTemplate>
                                     <Grid>
                                         <ScrollViewer CanContentScroll="True" Visibility="{Binding IsExpanded, Converter={twcc:BoolVisibilityConverter}}">
-                                            <nodify:NodifyEditor Tag="{Binding DataContext, RelativeSource={RelativeSource Self}}"
-                                                                 DataContext="{Binding InnerEngine}"
+                                            <nodify:NodifyEditor DataContext="{Binding InnerEngine}"
                                                                  ItemsSource="{Binding Children}"
                                                                  Connections="{Binding Connections}"
                                                                  SelectedItems="{Binding SelectedTools}"
@@ -588,7 +595,7 @@
                 <TabControl x:Name="LogHost"
                             Grid.Row="1"
                             Padding="0"
-                            SelectedIndex="{Binding EditingEngine.TabSelectedIndex, Mode=OneWayToSource}"
+                            SelectedIndex="{Binding TabSelectedIndex, Mode=OneWayToSource}"
                             TabStripPlacement="Bottom"
                             Background="{x:Null}">
                     <TabControl.Resources>
@@ -610,7 +617,7 @@
                     </TabControl.Resources>
 
                     <twc:TabItemEx Header="输出">
-                        <DataGrid ItemsSource="{Binding EditingEngine.NormalLogs}" Style="{StaticResource DataGridStyle03}">
+                        <DataGrid ItemsSource="{Binding NormalLogs}" Style="{StaticResource DataGridStyle03}">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn>
                                     <DataGridTemplateColumn.CellTemplate>
@@ -624,7 +631,7 @@
                     </twc:TabItemEx>
 
                     <twc:TabItemEx Header="调试">
-                        <DataGrid ItemsSource="{Binding EditingEngine.DebugLogs}" Style="{StaticResource DataGridStyle03}">
+                        <DataGrid ItemsSource="{Binding DebugLogs}" Style="{StaticResource DataGridStyle03}">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn>
                                     <DataGridTemplateColumn.CellTemplate>
@@ -638,7 +645,7 @@
                     </twc:TabItemEx>
 
                     <twc:TabItemEx Header="警告">
-                        <DataGrid ItemsSource="{Binding EditingEngine.WarnningLogs}" Style="{StaticResource DataGridStyle03}">
+                        <DataGrid ItemsSource="{Binding WarnningLogs}" Style="{StaticResource DataGridStyle03}">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn>
                                     <DataGridTemplateColumn.CellTemplate>
@@ -652,7 +659,7 @@
                     </twc:TabItemEx>
 
                     <twc:TabItemEx Header="错误">
-                        <DataGrid ItemsSource="{Binding EditingEngine.ErrorLogs}" Style="{StaticResource DataGridStyle03}">
+                        <DataGrid ItemsSource="{Binding ErrorLogs}" Style="{StaticResource DataGridStyle03}">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn>
                                     <DataGridTemplateColumn.CellTemplate>
@@ -666,7 +673,7 @@
                     </twc:TabItemEx>
 
                     <twc:TabItemEx Header="异常">
-                        <DataGrid ItemsSource="{Binding EditingEngine.ExceptionLogs}" Style="{StaticResource DataGridStyle03}">
+                        <DataGrid ItemsSource="{Binding ExceptionLogs}" Style="{StaticResource DataGridStyle03}">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn>
                                     <DataGridTemplateColumn.CellTemplate>
@@ -681,13 +688,11 @@
 
                 </TabControl>
 
-                <twc:FilletButton Grid.Row="1"
-                                  Height="30"
-                                  Margin="2"
+                <twc:FilletButton Height="32"
+                                  Margin="5"
                                   HorizontalAlignment="Right"
                                   VerticalAlignment="Bottom"
-                                  CommandParameter="清空信息"
-                                  Command="{Binding EditingEngine.ClearLogsCommand}"
+                                  Command="{Binding ClearLogsCommand}"
                                   Content="清空信息" />
 
             </Grid>

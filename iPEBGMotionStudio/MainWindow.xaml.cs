@@ -3,7 +3,6 @@ using PropertyChanged;
 using System.ComponentModel;
 using TianWeiToolsPro.Controls;
 using TianWeiToolsPro.Service;
-using TianWeiVisionCSharp.Views;
 
 namespace iPEBGMotionStudio;
 

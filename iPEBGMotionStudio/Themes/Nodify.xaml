@@ -101,13 +101,13 @@
         <Setter Property="ArrowSize" Value="10,10" />
         <Setter Property="SourceDirection" Value="Right" />
         <Setter Property="TargetDirection" Value="Left" />
-        <Setter Property="Direction" Value="Backward" />
+        <Setter Property="Direction" Value="Forward" />
         <Setter Property="SourceOffset" Value="{StaticResource ArrowOffset}" />
         <Setter Property="TargetOffset" Value="{StaticResource ArrowOffset}" />
     </Style>
 
     <DataTemplate x:Key="LineConnection2Template" DataType="{x:Type vms:Connection}">
-        <ctrl:LineConnection Direction="Backward"
+        <ctrl:LineConnection Direction="Forward"
                              Source="{Binding Output.Anchor}"
                              Target="{Binding Input.Anchor}" />
     </DataTemplate>

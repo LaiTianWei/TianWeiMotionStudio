@@ -34,8 +34,6 @@ public class LineConnection : BaseConnection
         DependencyProperty.Register("TargetDirection", typeof(ConnectorOrientation), typeof(LineConnection), new PropertyMetadata(ConnectorOrientation.Left));
 
 
-
-
     static LineConnection()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(LineConnection), new FrameworkPropertyMetadata(typeof(LineConnection)));
@@ -57,13 +55,6 @@ public class LineConnection : BaseConnection
             Position = target,
             Orientation = TargetDirection,
         };
-
-
-        double direction = Direction == ConnectionDirection.Forward ? 1d : -1d;
-        var spacing = new Vector(Spacing * direction, 0d);
-        var arrowOffset = new Vector(ArrowSize.Width * direction, 0d);
-        Point endPoint = Spacing > 0 ? target - arrowOffset : target;
-
 
         List<Point> points = PathFinder.GetConnectionLine(sourceInfo, targetInfo, true);
 
@@ -91,7 +82,7 @@ public class LineConnection : BaseConnection
                 //ConnectionDirection.Forward 方向向右，起始方向
                 double direction = Direction == ConnectionDirection.Forward ? 1d : -1d;
                 Point source = Source + (sourceOffset * direction);
-                Point target = Target + targetOffset;
+                Point target = Target + targetOffset * direction;
 
                 ((Point ArrowStartSource, Point ArrowStartTarget) arrowStart, (Point ArrowEndSource, Point ArrowEndTarget) arrowEnd) = DrawLineGeometry(context, source, target);
 

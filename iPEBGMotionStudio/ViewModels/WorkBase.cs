@@ -51,10 +51,6 @@ public abstract class WorkBase : BindableBase, IJob
 
     public WorkStates WorkState { get; set; } = WorkStates.Idle;
 
-    public Connector Source { get; set; }
-
-    public Connector Destination { get; set; }
-
 
     public Connectors Inputs { get; } = [];
 

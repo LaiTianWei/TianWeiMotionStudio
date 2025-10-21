@@ -100,7 +100,7 @@
         <Setter Property="Spacing" Value="30" />
         <Setter Property="ArrowSize" Value="10,10" />
         <Setter Property="SourceDirection" Value="Right" />
-        <Setter Property="TargetDirection" Value="Right" />
+        <Setter Property="TargetDirection" Value="Left" />
         <Setter Property="Direction" Value="Backward" />
         <Setter Property="SourceOffset" Value="{StaticResource ArrowOffset}" />
         <Setter Property="TargetOffset" Value="{StaticResource ArrowOffset}" />
@@ -238,7 +238,7 @@
                             <!--  Header  -->
                             <Border Padding="6,4"
                                     Background="{TemplateBinding HeaderBrush}"
-                                    CornerRadius="3 3 0 0"
+                                    CornerRadius="3,3,0,0"
                                     Visibility="{TemplateBinding HasHeader,
                                                                  Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <ContentPresenter Margin="5" ContentSource="Header" />
@@ -280,7 +280,7 @@
                                     Grid.ColumnSpan="3"
                                     Padding="6,4"
                                     Background="{TemplateBinding FooterBrush}"
-                                    CornerRadius="0 0 3 3"
+                                    CornerRadius="0,0,3,3"
                                     Visibility="{TemplateBinding HasFooter,
                                                                  Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <ContentPresenter ContentSource="Footer" />

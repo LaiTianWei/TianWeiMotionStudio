@@ -1,4 +1,5 @@
-﻿using TianWeiToolsPro.Common.Models;
+﻿using System.Windows.Media.Animation;
+using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
@@ -46,6 +47,13 @@ public class WorkGroup : WorkBase
     public override WorkTypes ToolType => WorkTypes.WorkGroup;
 
     public WorkFlowEngine InnerEngine { get; set; } = new WorkFlowEngine();
+
+
+    public WorkGroup()
+    {
+        Inputs.Add(new Connector("输入1", ParaTypes.None, this.Id, true));
+        Outputs.Add(new Connector("输出", ParaTypes.None, Id));
+    }
 
 
     public override async Task<OperateResult> StartRunAsync()

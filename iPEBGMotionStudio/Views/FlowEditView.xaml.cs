@@ -56,7 +56,7 @@ public partial class FlowEditView
 
     protected override void InitProperties()
     {
-        
+        EditingEngine.Children.Add(new WorkRoot());
     }
 
 

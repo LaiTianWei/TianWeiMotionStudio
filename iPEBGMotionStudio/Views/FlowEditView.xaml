@@ -287,6 +287,129 @@
                                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
                                          SelectedItems="{Binding SelectedTools}">
                         <nodify:NodifyEditor.Resources>
+
+                            <DataTemplate DataType="{x:Type vms:WorkRoot}">
+                                <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
+                                             Output="{Binding Outputs}"
+                                             Header="{Binding WorkName}">
+                                    <nodify:Node.Style>
+                                        <Style TargetType="{x:Type nodify:Node}">
+                                            <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                                            <Setter Property="HeaderBrush" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                                            <Setter Property="FooterBrush" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+                                            <Setter Property="MinHeight" Value="15" />
+                                            <Setter Property="MinWidth" Value="15" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="HorizontalAlignment" Value="Center" />
+                                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                        <Border x:Name="PART_Border"
+                                                                Padding="{TemplateBinding Padding}"
+                                                                Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="3">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition />
+                                                                    <ColumnDefinition Width="auto" />
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <!--  Header  -->
+                                                                <Border Background="{TemplateBinding HeaderBrush}">
+                                                                    <ContentPresenter Margin="15,6"
+                                                                                      HorizontalAlignment="Center"
+                                                                                      VerticalAlignment="Center"
+                                                                                      ContentSource="Header" />
+                                                                </Border>
+
+                                                                <!--  Output  -->
+                                                                <ItemsControl Grid.Column="1"
+                                                                              VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                                                                              Focusable="False"
+                                                                              ItemsSource="{TemplateBinding Output}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <nodify:NodeOutput>
+                                                                                <nodify:NodeOutput.Style>
+                                                                                    <Style TargetType="{x:Type nodify:NodeOutput}">
+                                                                                        <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                                                                                        <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                                                                                        <Setter Property="BorderBrush" Value="Lime" />
+                                                                                        <Setter Property="Background" Value="Transparent" />
+                                                                                        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+                                                                                        <Setter Property="Padding" Value="6" />
+                                                                                        <Setter Property="Template">
+                                                                                            <Setter.Value>
+                                                                                                <ControlTemplate TargetType="{x:Type nodify:NodeOutput}">
+                                                                                                    <Grid Background="{TemplateBinding Background}">
+                                                                                                        <Border x:Name="Highlight"
+                                                                                                                Visibility="Collapsed"
+                                                                                                                OpacityMask="{StaticResource FadeOpacityMask}"
+                                                                                                                Background="{TemplateBinding BorderBrush}" />
+
+                                                                                                        <StackPanel Margin="{TemplateBinding Padding}"
+                                                                                                                    HorizontalAlignment="Right"
+                                                                                                                    Orientation="Horizontal">
+
+                                                                                                            <Control x:Name="PART_Connector"
+                                                                                                                     Margin="5"
+                                                                                                                     VerticalAlignment="Center"
+                                                                                                                     Focusable="False"
+                                                                                                                     Background="Transparent"
+                                                                                                                     BorderBrush="{TemplateBinding BorderBrush}">
+                                                                                                                <Control.Template>
+                                                                                                                    <ControlTemplate TargetType="Control">
+                                                                                                                        <Ellipse Width="14"
+                                                                                                                                 Height="14"
+                                                                                                                                 Stroke="{TemplateBinding BorderBrush}"
+                                                                                                                                 Fill="{TemplateBinding Background}"
+                                                                                                                                 StrokeThickness="2" />
+                                                                                                                    </ControlTemplate>
+                                                                                                                </Control.Template>
+                                                                                                            </Control>
+                                                                                                        </StackPanel>
+                                                                                                    </Grid>
+                                                                                                    <ControlTemplate.Triggers>
+
+                                                                                                        <Trigger Property="IsConnected" Value="True">
+                                                                                                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                                                                        </Trigger>
+                                                                                                        <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                                                                                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                                                                        </Trigger>
+                                                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                                                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                                                                                        </Trigger>
+                                                                                                        <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                                                                                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                                                                                        </Trigger>
+                                                                                                    </ControlTemplate.Triggers>
+                                                                                                </ControlTemplate>
+                                                                                            </Setter.Value>
+                                                                                        </Setter>
+                                                                                    </Style>
+                                                                                </nodify:NodeOutput.Style>
+                                                                            </nodify:NodeOutput>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+
+                                                            </Grid>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </nodify:Node.Style>
+
+                                </nodify:Node>
+                            </DataTemplate>
+
                             <DataTemplate DataType="{x:Type vms:SingleAxisMotion}">
                                 <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
                                              Input="{Binding Inputs}"
@@ -308,38 +431,17 @@
                             </DataTemplate>
 
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <nodify:GroupingNode Header="{Binding}"
+                                <nodify:GroupingNode Header="{Binding WorkName}"
                                                      CanResize="{Binding IsExpanded}"
                                                      ActualSize="{Binding DesiredSize, Mode=TwoWay}"
                                                      MovementMode="Self">
                                     <nodify:GroupingNode.HeaderTemplate>
                                         <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <ui:TextBox MinWidth="80"
-                                                            Margin="5,2"
-                                                            Padding="5,2,25,2"
-                                                            HorizontalAlignment="Left"
-                                                            VerticalContentAlignment="Center"
-                                                            ClearButtonEnabled="False"
-                                                            Text="{Binding WorkName, Mode=TwoWay}" />
-
-                                                <CheckBox Grid.Column="1"
-                                                          Margin="5,2"
-                                                          Content="子工作并行"
-                                                          IsChecked="{Binding IsParallel}" />
-
-                                                <CheckBox Grid.Column="2"
-                                                          Margin="5,2"
-                                                          Content="是否展开"
-                                                          IsChecked="{Binding IsExpanded}" />
-
-                                            </Grid>
+                                            <TextBlock MinWidth="80"
+                                                       Margin="5"
+                                                       Padding="5"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding}" />
                                         </DataTemplate>
                                     </nodify:GroupingNode.HeaderTemplate>
                                     <Grid>
@@ -593,17 +695,16 @@
 
         <Grid Grid.Column="2" Width="320">
             <Grid.RowDefinitions>
-                <RowDefinition Height="auto" />
+                <RowDefinition />
                 <RowDefinition />
             </Grid.RowDefinitions>
 
-
-            <DockPanel Grid.Row="1" Margin="5">
-                <TextBlock HorizontalAlignment="Left"
+            <DockPanel Margin="5">
+                <TextBlock Margin="6,3"
+                           HorizontalAlignment="Left"
                            DockPanel.Dock="Top"
-                           Foreground="{DynamicResource ThemeForeground}"
                            Text="工作流程" />
-                <TreeView mah:ControlsHelper.CornerRadius="0,5,5,5"
+                <TreeView mah:ControlsHelper.CornerRadius="5"
                           ItemsSource="{Binding EditingEngine.Children}"
                           BorderThickness="1"
                           BorderBrush="{DynamicResource Gray50}">
@@ -616,6 +717,20 @@
                         </HierarchicalDataTemplate>
                     </TreeView.ItemTemplate>
                 </TreeView>
+            </DockPanel>
+
+            <DockPanel Grid.Row="1" Margin="5">
+                <TextBlock Margin="6,3"
+                           HorizontalAlignment="Left"
+                           DockPanel.Dock="Top"
+                           Text="属性" />
+
+                <Border CornerRadius="5"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource Gray50}">
+                    <ContentPresenter Content="{Binding EditingEngine.WorkSettingView}" />
+                </Border>
+
             </DockPanel>
         </Grid>
 

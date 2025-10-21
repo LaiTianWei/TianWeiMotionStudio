@@ -7,54 +7,51 @@
 
     <Style x:Key="NodeOutputStyle" TargetType="{x:Type local:NodeOutput}">
         <Setter Property="BorderBrush" Value="Lime" />
-        <Setter Property="Background"  Value="#2D2D30" />
+        <Setter Property="Background" Value="#2D2D30" />
         <Setter Property="Foreground" Value="White" />
-        <Setter Property="Padding"  Value="4 2" />
+        <Setter Property="Padding" Value="4,2" />
         <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:NodeOutput}">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border Visibility="Collapsed"
-                                x:Name="Highlight"
+                        <Border x:Name="Highlight"
+                                Visibility="Collapsed"
                                 OpacityMask="{StaticResource FadeOpacityMask}"
                                 Background="{TemplateBinding BorderBrush}" />
 
-                        <StackPanel Orientation="Horizontal"
+                        <StackPanel Margin="{TemplateBinding Padding}"
                                     HorizontalAlignment="Right"
-                                    Margin="{TemplateBinding Padding}">
+                                    Orientation="Horizontal">
 
-                            <ContentPresenter ContentSource="Header" />
+                            <ContentPresenter x:Name="PART_Header" ContentSource="Header" />
 
                             <Control x:Name="PART_Connector"
-                                     Focusable="False"
                                      Margin="5"
                                      VerticalAlignment="Center"
+                                     Focusable="False"
                                      Background="Transparent"
                                      BorderBrush="{TemplateBinding BorderBrush}"
                                      Template="{TemplateBinding ConnectorTemplate}" />
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
+
+                        <Trigger Property="Header" Value="{x:Null}">
+                            <Setter TargetName="PART_Header" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
                         <Trigger Property="IsConnected" Value="True">
-                            <Setter TargetName="PART_Connector"
-                                    Property="Background"
-                                    Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
                         <Trigger Property="local:PendingConnection.IsOverElement" Value="True">
-                            <Setter TargetName="PART_Connector"
-                                    Property="Background"
-                                    Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Highlight"
-                                    Property="Visibility"
-                                    Value="Visible" />
+                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="local:PendingConnection.IsOverElement" Value="True">
-                            <Setter TargetName="Highlight"
-                                    Property="Visibility"
-                                    Value="Visible" />
+                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

@@ -22,8 +22,6 @@
 
                         <StackPanel Margin="{TemplateBinding Padding}" Orientation="Horizontal">
 
-                            <ContentPresenter ContentSource="Header" />
-
                             <Control x:Name="PART_Connector"
                                      Margin="5"
                                      VerticalAlignment="Center"
@@ -31,6 +29,8 @@
                                      BorderBrush="{TemplateBinding BorderBrush}"
                                      Focusable="False"
                                      Template="{TemplateBinding ConnectorTemplate}" />
+
+                            <ContentPresenter ContentSource="Header" />
 
 
                         </StackPanel>

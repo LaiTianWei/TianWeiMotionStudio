@@ -1,6 +1,4 @@
-﻿using iPEBGMotionStudio.ViewModels;
-
-namespace iPEBGMotionStudio.Service;
+﻿namespace iPEBGMotionStudio.Service;
 public static class WorkFactory
 {
     private static readonly List<Type> toolTypes =

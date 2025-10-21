@@ -1,4 +1,5 @@
 ﻿using iPEBGMotionStudio.Services;
+using iPEBGMotionStudio.Views;
 using System.Collections.ObjectModel;
 using System.Text;
 using System.Windows.Controls;
@@ -56,7 +57,7 @@ public class WorkFlowEngine : WorkBase
 
     public bool IsWorkPaused { get; set; }
 
-
+    public object WorkSettingView { get; private set; }
 
     #endregion
 
@@ -158,9 +159,29 @@ public class WorkFlowEngine : WorkBase
     private void InitEvents()
     {
 
-        SelectedTools.WhenAdded((e) => RaisePropertyChanged(nameof(SelectedTools)));
-        SelectedTools.WhenRemoved((e) => RaisePropertyChanged(nameof(SelectedTools)));
-        SelectedTools.WhenCleared((e) => RaisePropertyChanged(nameof(SelectedTools)));
+        SelectedTools.WhenAdded((e) =>
+        {
+            if (e is WorkGroup group)
+            {
+                WorkSettingView = new WorkGroupSettingView()
+                {
+                    WorkGroup = group,
+                };
+            }
+            RaisePropertyChanged(nameof(SelectedTools));
+        });
+
+        SelectedTools.WhenRemoved((e) =>
+        {
+            WorkSettingView = null;
+            RaisePropertyChanged(nameof(SelectedTools));
+        });
+
+        SelectedTools.WhenCleared((e) =>
+        {
+            WorkSettingView = null;
+            RaisePropertyChanged(nameof(SelectedTools));
+        });
 
         Connections.WhenAdded(c =>
         {
@@ -283,7 +304,15 @@ public class WorkFlowEngine : WorkBase
     private void DeleteSelection()
     {
         var selected = SelectedTools.ToList();
-        selected.ForEach(o => Children.Remove(o));
+        selected.ForEach(o =>
+        {
+            if (o is WorkRoot workRoot)
+            {
+                NoticeBoxService.ShowInfos("程序入口不可删除！");
+                return;
+            }
+            Children.Remove(o);
+        });
     }
 
     private bool CanDeleteSelection()

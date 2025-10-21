@@ -136,12 +136,18 @@
                                  VerticalContentAlignment="Center"
                                  IsEnabled="False"
                                  Text="{Binding Name}" />
-                        <TextBox Margin="3,0"
+                        <TextBox Name="PART_Value"
+                                 Margin="3,0"
                                  Padding="{StaticResource TextBoxPadding}"
                                  VerticalContentAlignment="Center"
                                  IsReadOnly="True"
                                  Text="{Binding Value}" />
                     </StackPanel>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Value}" Value="{x:Null}">
+                            <Setter TargetName="PART_Value" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
@@ -161,12 +167,18 @@
                                  VerticalContentAlignment="Center"
                                  IsEnabled="False"
                                  Text="{Binding Name}" />
-                        <TextBox Margin="3,0"
+                        <TextBox Name="PART_Value"
+                                 Margin="3,0"
                                  Padding="{StaticResource TextBoxPadding}"
                                  VerticalContentAlignment="Center"
                                  IsReadOnly="True"
                                  Text="{Binding Value}" />
                     </StackPanel>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Value}" Value="{x:Null}">
+                            <Setter TargetName="PART_Value" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </Setter.Value>
         </Setter>

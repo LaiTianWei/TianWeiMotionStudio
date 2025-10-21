@@ -6,10 +6,12 @@
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="NodeOutputStyle" TargetType="{x:Type local:NodeOutput}">
+        <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+        <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
         <Setter Property="BorderBrush" Value="Lime" />
-        <Setter Property="Background" Value="#2D2D30" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
         <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
         <Setter Property="Template">
             <Setter.Value>

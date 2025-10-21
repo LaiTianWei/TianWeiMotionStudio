@@ -122,7 +122,6 @@
     </DataTemplate>
 
 
-
     <Style BasedOn="{StaticResource NodeInputStyle}" TargetType="{x:Type nodify:NodeInput}">
         <Setter Property="Header" Value="{Binding}" />
         <Setter Property="IsConnected" Value="{Binding IsConnected}" />

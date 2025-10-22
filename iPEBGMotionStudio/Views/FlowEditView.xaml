@@ -14,25 +14,12 @@
                        xmlns:twcc="clr-namespace:TianWeiToolsPro.Controls.Converters;assembly=TianWeiToolsPro.Controls"
                        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                        xmlns:vms="clr-namespace:iPEBGMotionStudio.ViewModels"
-                       d:DataContext="{d:DesignInstance Type=views:FlowEditView}"
+                       d:DataContext="{d:DesignInstance Type=vms:EditorViewModel}"
                        d:DesignHeight="900"
                        d:DesignWidth="1600"
                        mc:Ignorable="d">
     <FrameworkElement.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <!--<ui:ThemesDictionary Theme="Light" />-->
-                <!--<ui:ThemesDictionary Theme="Dark" />-->
-                <!--<ui:ControlsDictionary />-->
-
-            </ResourceDictionary.MergedDictionaries>
-
-
-
-            <Style BasedOn="{StaticResource {x:Type twc:FilletButton}}" TargetType="twc:FilletButton">
-                <Setter Property="Command" Value="{Binding ViewActionExcuteCommand}" />
-                <Setter Property="CommandParameter" Value="{Binding Content, RelativeSource={RelativeSource Mode=Self}}" />
-            </Style>
 
             <sys:Double x:Key="IconSize">20</sys:Double>
 
@@ -220,7 +207,7 @@
                     <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.IconButtonBase}" TargetType="twc:IconButton">
                         <Setter Property="Margin" Value="5,3" />
                         <Setter Property="CornerRadius" Value="4" />
-                        <Setter Property="Command" Value="{Binding EditingEngine.ToolsAlignCommand}" />
+                        <Setter Property="Command" Value="{Binding WorkFlowEngine.ToolsAlignCommand}" />
                         <Setter Property="CommandParameter" Value="{Binding ToolTip, RelativeSource={RelativeSource self}}" />
                         <Setter Property="Background" Value="Transparent" />
                         <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
@@ -282,7 +269,7 @@
                 <Grid>
                     <nodify:NodifyEditor x:Name="Editor"
                                          AllowDrop="True"
-                                         DataContext="{Binding EditingEngine}"
+                                         DataContext="{Binding WorkFlowEngine}"
                                          Background="{StaticResource SmallGridLinesDrawingBrush}"
                                          ConnectionTemplate="{StaticResource LineConnection2Template}"
                                          Connections="{Binding Connections}"
@@ -295,6 +282,9 @@
                                          PendingConnection="{Binding PendingConnection}"
                                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
                                          SelectedItems="{Binding SelectedTools}">
+                        <nodify:NodifyEditor.InputBindings>
+                            <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
+                        </nodify:NodifyEditor.InputBindings>
                         <nodify:NodifyEditor.Resources>
 
                             <!--  WorkRoot  -->
@@ -411,53 +401,8 @@
                             </DataTemplate>
 
                             <!--  WorkGroup  -->
-                            <Style x:Key="WorkGroupNodeOutputStyle"
-                                   TargetType="{x:Type nodify:NodeOutput}"
-                                   BasedOn="{StaticResource NodeOutputStyle}">
-                                <Setter Property="Header" Value="{Binding Name}" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="{x:Type nodify:NodeOutput}">
-                                            <Grid Margin="3" Background="{TemplateBinding Background}">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition />
-                                                    <ColumnDefinition Width="auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border x:Name="Highlight"
-                                                        Grid.ColumnSpan="2"
-                                                        Visibility="Collapsed"
-                                                        CornerRadius="3"
-                                                        OpacityMask="{StaticResource FadeOpacityMask}"
-                                                        Background="{TemplateBinding BorderBrush}" />
-
-                                                <ContentPresenter Margin="10,6"
-                                                                  VerticalAlignment="Center"
-                                                                  Content="{TemplateBinding Header}" />
-
-                                                <Ellipse Grid.Column="1"
-                                                         Width="14"
-                                                         Height="14"
-                                                         Margin="10,6"
-                                                         Stroke="{TemplateBinding BorderBrush}"
-                                                         Fill="{TemplateBinding Background}"
-                                                         StrokeThickness="2" />
-
-                                            </Grid>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
-                                                </Trigger>
-                                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
-                                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <nodify:GroupingNode Header="{Binding WorkName}"
+                                <nodify:GroupingNode Header="{Binding}"
                                                      CanResize="{Binding IsExpanded}"
                                                      ActualSize="{Binding DesiredSize, Mode=TwoWay}"
                                                      MovementMode="Self">
@@ -472,20 +417,28 @@
                                     </nodify:GroupingNode.HeaderTemplate>
 
                                     <Grid>
-                                        <nodify:NodifyEditor Visibility="{Binding IsExpanded, Converter={twcc:BoolVisibilityConverter}}"
-                                                             ItemsSource="{Binding InnerEngine.Children}"
-                                                             Connections="{Binding InnerEngine.Connections}"
-                                                             SelectedItems="{Binding InnerEngine.SelectedTools}"
-                                                             DisconnectConnectorCommand="{Binding InnerEngine.DisconnectConnectorCommand}"
-                                                             PendingConnection="{Binding InnerEngine.PendingConnection}"
-                                                             PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
-                                                             ConnectionTemplate="{StaticResource LineConnection2Template}"
-                                                             ItemContainerStyle="{StaticResource ItemContainerStyle}"
-                                                             HasCustomContextMenu="True"
-                                                             Background="Transparent"
-                                                             GridCellSize="15"
-                                                             AllowDrop="True"
-                                                             Drop="OnDropNode" />
+
+                                        <Grid Visibility="{Binding IsExpanded, Converter={twcc:BoolVisibilityConverter}}">
+                                            <nodify:NodifyEditor DataContext="{Binding InnerEngine}"
+                                                                 ItemsSource="{Binding Children}"
+                                                                 Connections="{Binding Connections}"
+                                                                 SelectedItems="{Binding SelectedTools}"
+                                                                 DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                                                                 PendingConnection="{Binding PendingConnection}"
+                                                                 PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                                                                 ConnectionTemplate="{StaticResource LineConnection2Template}"
+                                                                 ItemContainerStyle="{StaticResource ItemContainerStyle}"
+                                                                 HasCustomContextMenu="True"
+                                                                 Background="Transparent"
+                                                                 GridCellSize="15"
+                                                                 AllowDrop="True"
+                                                                 Drop="OnDropNode">
+                                                <nodify:NodifyEditor.InputBindings>
+                                                    <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
+                                                </nodify:NodifyEditor.InputBindings>
+                                            </nodify:NodifyEditor>
+
+                                        </Grid>
 
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -494,35 +447,48 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
-                                            <ItemsControl ItemsSource="{Binding Inputs}" Focusable="False">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <StackPanel />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <nodify:NodeInput />
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
+                                            <Border Margin="0,0,5,10"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    BorderBrush="{DynamicResource AnimatedBrush}"
+                                                    BorderThickness="0,0,1,1"
+                                                    CornerRadius="0,0,5,0">
+                                                <ItemsControl ItemsSource="{Binding Inputs}" Focusable="False">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <nodify:NodeInput />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
 
-                                            <ItemsControl Grid.Column="2"
-                                                          HorizontalAlignment="Right"
-                                                          VerticalAlignment="Top"
-                                                          ItemsSource="{Binding Outputs}"
-                                                          Focusable="False">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <StackPanel />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <nodify:NodeOutput />
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
+                                            <Border Grid.Column="2"
+                                                    Margin="5,0,0,10"
+                                                    Padding="5"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top"
+                                                    BorderBrush="{DynamicResource AnimatedBrush}"
+                                                    BorderThickness="1,0,0,1"
+                                                    CornerRadius="0,0,0,5">
+                                                <ItemsControl ItemsSource="{Binding Outputs}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <nodify:NodeOutput />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
 
                                         </Grid>
 
@@ -531,11 +497,6 @@
                             </DataTemplate>
 
                         </nodify:NodifyEditor.Resources>
-
-                        <nodify:NodifyEditor.InputBindings>
-                            <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
-                            <KeyBinding Key="C" Command="{Binding GroupSelectionCommand}" />
-                        </nodify:NodifyEditor.InputBindings>
 
                     </nodify:NodifyEditor>
 
@@ -605,7 +566,7 @@
                 <TabControl x:Name="LogHost"
                             Grid.Row="1"
                             Padding="0"
-                            SelectedIndex="{Binding TabSelectedIndex, Mode=OneWayToSource}"
+                            SelectedIndex="{Binding LogSelectedIndex, Mode=OneWayToSource}"
                             Background="{x:Null}">
                     <TabControl.Resources>
                         <Style x:Key="LogTextBoxStyle"
@@ -719,7 +680,7 @@
                            DockPanel.Dock="Top"
                            Text="工作流程" />
                 <TreeView mah:ControlsHelper.CornerRadius="5"
-                          ItemsSource="{Binding EditingEngine.Children}"
+                          ItemsSource="{Binding WorkFlowEngine.Children}"
                           BorderThickness="1"
                           BorderBrush="{DynamicResource Gray50}">
                     <TreeView.ItemTemplate>
@@ -742,7 +703,7 @@
                 <Border CornerRadius="5"
                         BorderThickness="1"
                         BorderBrush="{DynamicResource Gray50}">
-                    <ContentPresenter Content="{Binding EditingEngine.WorkSettingView}" />
+                    <ContentPresenter Content="{Binding WorkFlowEngine.WorkSettingView}" />
                 </Border>
 
             </DockPanel>

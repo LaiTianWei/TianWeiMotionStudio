@@ -1,6 +1,7 @@
-﻿using iPEBGMotionStudio.Views;
-using PropertyChanged;
+﻿using PropertyChanged;
 using System.ComponentModel;
+using TianWeiToolsPro.Common.Extensions;
+using TianWeiToolsPro.Common.Mvvm;
 using TianWeiToolsPro.Controls;
 using TianWeiToolsPro.Service;
 
@@ -14,7 +15,6 @@ public partial class MainWindow : FilletWindow
 
     private const string BaseTitle = "iPEBG Motion Studio";
 
-    private readonly HomeView homeView = new();
 
     #endregion
 
@@ -29,13 +29,24 @@ public partial class MainWindow : FilletWindow
 
     public int TabSelectedIndex { get; set; }
 
+    public NodifyObservableCollection<EditorViewModel> Editors { get; } = [];
+
+    public EditorViewModel SelectedEditor
+    { 
+        get;
+        set; 
+    }
+
+    public bool AutoSelectNewEditor { get; set; } = true;
+
     #endregion
 
     #region 命令
 
     public DelegateCommand<string> NavigateCommand { get; set; }
 
-    public DelegateCommand<string> MainViewActionExcuteCommand { get; set; }
+    public DelegateCommand AddEditorCommand { get; private set; }
+    public DelegateCommand<Guid?> CloseEditorCommand { get; private set; }
 
 
     #endregion
@@ -45,6 +56,25 @@ public partial class MainWindow : FilletWindow
     public MainWindow()
     {
         InitializeComponent();
+
+        Editors.WhenAdded((editor) =>
+        {
+            if (AutoSelectNewEditor || Editors.Count == 1)
+            {
+                SelectedEditor = editor;
+            }
+            editor.OnOpenInnerCalculator += OnOpenInnerCalculator;
+        })
+        .WhenRemoved((editor) =>
+        {
+            editor.OnOpenInnerCalculator -= OnOpenInnerCalculator;
+            var childEditors = Editors.Where(ed => ed.Parent == editor).ToList();
+            childEditors.ForEach(ed => Editors.Remove(ed));
+        });
+        Editors.Add(new EditorViewModel
+        {
+            Name = $"Editor {Editors.Count + 1}"
+        });
         Init();
         DataContext = this;
     }
@@ -73,14 +103,39 @@ public partial class MainWindow : FilletWindow
 
     protected override void InitCommands()
     {
-        NavigateCommand = new DelegateCommand<string>(Navigate);
+        AddEditorCommand = new DelegateCommand(AddEditorAction);
+        CloseEditorCommand = new DelegateCommand<Guid?>(CloseEditorAction, CanCloseEditor);
     }
 
 
 
     protected override void InitProperties()
     {
-        NavigateToHome();
+      
+    }
+
+    protected override void InitEvents()
+    {
+        base.InitEvents();
+    }
+
+    private void OnOpenInnerCalculator(EditorViewModel parentEditor, WorkFlowEngine engine)
+    {
+        var editor = Editors.FirstOrDefault(e => e.WorkFlowEngine == engine);
+        if (editor != null)
+        {
+            SelectedEditor = editor;
+        }
+        else
+        {
+            var childEditor = new EditorViewModel
+            {
+                Parent = parentEditor,
+                WorkFlowEngine = engine,
+                Name = $"[Inner] Editor {Editors.Count + 1}"
+            };
+            Editors.Add(childEditor);
+        }
     }
 
 
@@ -104,53 +159,29 @@ public partial class MainWindow : FilletWindow
     }
 
 
-
     #endregion
 
     #region 方法实现
 
-
-    private void NavigateToHome()
+    private void AddEditorAction()
     {
-        Navigate("主控界面");
+        EditorViewModel viewModel = new()
+        {
+            Name = $"Editor {Editors.Count + 1}"
+        };
+        Editors.Add(viewModel);
     }
 
-    private void Navigate(string obj)
+    private bool CanCloseEditor(Guid? guid)
     {
-
-        if (!string.IsNullOrEmpty(obj))
-        {
-            MainWindowTitle = $"{BaseTitle} - {obj}";
-        }
-        switch (obj)
-        {
-
-            case "流程设计":
-                TabSelectedIndex = 0;
-                break;
-
-            case "工具调试":
-                TabSelectedIndex = 1;
-                break;
-
-            case "绘图测试":
-                TabSelectedIndex = 2;
-                break;
-
-            case "设备控制":
-                TabSelectedIndex = 3;
-                break;
-
-            case "主控界面":
-                MainContent = homeView;
-                break;
-
-            default:
-                break;
-        }
-
-
+        return Editors.Count > 0 && SelectedEditor != null;
     }
+
+    private void CloseEditorAction(Guid? id)
+    {
+        Editors.RemoveOne(editor => editor.Id == id);
+    }
+
 
 
     #endregion

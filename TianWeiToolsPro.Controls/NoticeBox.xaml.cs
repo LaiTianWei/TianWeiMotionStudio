@@ -1,6 +1,7 @@
 ﻿using PropertyChanged;
 using System.Windows.Threading;
 using TianWeiToolsPro.Common.Commands;
+using TianWeiToolsPro.Common.Mvvm;
 
 namespace TianWeiToolsPro.Controls;
 

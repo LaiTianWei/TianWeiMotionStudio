@@ -51,8 +51,11 @@ public class WorkGroup : WorkBase
 
     public WorkGroup()
     {
-        Inputs.Add(new Connector("输入1", ParaTypes.None, this.Id, true));
-        Outputs.Add(new Connector("输出", ParaTypes.None, Id));
+        for (int i = 0; i < 3; i++)
+        {
+            Inputs.Add(new Connector($"输入{i + 1}", ParaTypes.None, Id, true));
+            Outputs.Add(new Connector($"输出{i + 1}", ParaTypes.None, Id));
+        }
     }
 
 

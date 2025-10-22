@@ -38,19 +38,4 @@ public class UserControlBase : UserControl
 
     }
 
-
-    protected string SelectImageFromFile()
-    {
-        OpenFileDialog ofd = new()
-        {
-            Title = "选择图片",
-            Filter = "图片文件|*.png;*.bmp;*.jpg;*.jpeg;*.raw;*.tiff;*.tif;*.webp|其他文件|*.*",
-        };
-
-        if (ofd.ShowDialog() == false)
-        {
-            return null;
-        }
-        return ofd.FileName;
-    }
 }

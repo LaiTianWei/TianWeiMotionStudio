@@ -9,16 +9,19 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
 
+                <ResourceDictionary Source="pack://application:,,,/Themes/Nodify.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Icons.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Dark.xaml" />
+
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Steel.xaml" />
                 <!--<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Steel.xaml" />-->
                 <ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Generic.xaml" />
 
+
                 <ui:ThemesDictionary Theme="Dark" />
                 <!--<ui:ThemesDictionary Theme="Light" />-->
                 <ui:ControlsDictionary />
-
-                <ResourceDictionary Source="pack://application:,,,/Themes/Nodify.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
 

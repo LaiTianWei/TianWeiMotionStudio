@@ -6,16 +6,62 @@
                     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
                     xmlns:nodify="https://miroiu.github.io/nodify"
                     xmlns:vms="clr-namespace:iPEBGMotionStudio.ViewModels">
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/Themes/NodeInput.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Themes/NodeOutput.xaml" />
-    </ResourceDictionary.MergedDictionaries>
 
 
     <LinearGradientBrush x:Key="AnimatedBrush" StartPoint="0 0" EndPoint="1 0">
         <GradientStop Offset="0" Color="#99FF5000" />
         <GradientStop Offset="1" Color="#99FF5000" />
         <GradientStop Offset="0.5" Color="#CCFF40FF" />
+    </LinearGradientBrush>
+
+
+    <ControlTemplate x:Key="DefaultConnectorTemplate" TargetType="Control">
+        <Ellipse Width="14"
+                 Height="14"
+                 Stroke="{TemplateBinding BorderBrush}"
+                 Fill="{TemplateBinding Background}"
+                 StrokeThickness="2" />
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="EllipseConnectorTemplate" TargetType="Control">
+        <Ellipse Width="14"
+                 Height="14"
+                 Stroke="{TemplateBinding BorderBrush}"
+                 Fill="{TemplateBinding Background}"
+                 StrokeThickness="2" />
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="SquareConnectorTemplate" TargetType="Control">
+        <Rectangle Width="14"
+                   Height="14"
+                   StrokeDashCap="Round"
+                   StrokeLineJoin="Round"
+                   StrokeStartLineCap="Round"
+                   StrokeEndLineCap="Round"
+                   Stroke="{TemplateBinding BorderBrush}"
+                   Fill="{TemplateBinding Background}"
+                   StrokeThickness="2" />
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="TriangleConnectorTemplate" TargetType="Control">
+        <Polygon Width="14"
+                 Height="14"
+                 Points="1,13 13,13 7,1"
+                 StrokeDashCap="Round"
+                 StrokeLineJoin="Round"
+                 StrokeStartLineCap="Round"
+                 StrokeEndLineCap="Round"
+                 Stroke="{TemplateBinding BorderBrush}"
+                 Fill="{TemplateBinding Background}"
+                 StrokeThickness="2" />
+    </ControlTemplate>
+
+
+    <LinearGradientBrush x:Key="FadeOpacityMask" StartPoint="0 0" EndPoint="1 0">
+        <GradientStop Offset="0" Color="#22FFFFFF" />
+        <GradientStop Offset="0.3" Color="#88FFFFFF" />
+        <GradientStop Offset="0.7" Color="#88FFFFFF" />
+        <GradientStop Offset="1" Color="#22FFFFFF" />
     </LinearGradientBrush>
 
     <Border x:Key="AnimatedBorderPlaceholder" BorderBrush="{StaticResource AnimatedBrush}" />
@@ -121,12 +167,17 @@
                                   TargetAnchor="{Binding TargetLocation, Mode=OneWayToSource}" />
     </DataTemplate>
 
-
-    <Style BasedOn="{StaticResource NodeInputStyle}" TargetType="{x:Type nodify:NodeInput}">
+    <!--  +++++++++++++++++++NodeInputStyle+++++++++++++++++++  -->
+    <Style x:Key="NodeInputStyle" TargetType="{x:Type nodify:NodeInput}">
         <Setter Property="Header" Value="{Binding}" />
         <Setter Property="IsConnected" Value="{Binding IsConnected}" />
         <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
         <Setter Property="ToolTip" Value="{Binding Value}" />
+        <Setter Property="BorderBrush" Value="DodgerBlue" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="Padding" Value="6,5" />
+        <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
         <Setter Property="HeaderTemplate">
             <Setter.Value>
                 <DataTemplate DataType="{x:Type vms:Connector}">
@@ -151,13 +202,69 @@
                 </DataTemplate>
             </Setter.Value>
         </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type nodify:NodeInput}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Border x:Name="Highlight"
+                                CornerRadius="3"
+                                Background="{TemplateBinding BorderBrush}"
+                                OpacityMask="{StaticResource FadeOpacityMask}"
+                                Visibility="Collapsed" />
+
+                        <StackPanel Margin="{TemplateBinding Padding}" Orientation="Horizontal">
+
+                            <Control x:Name="PART_Connector"
+                                     Margin="5"
+                                     VerticalAlignment="Center"
+                                     Background="Transparent"
+                                     BorderBrush="{TemplateBinding BorderBrush}"
+                                     Focusable="False"
+                                     Template="{TemplateBinding ConnectorTemplate}" />
+
+                            <ContentPresenter ContentSource="Header" />
+
+
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+
+                        <Trigger Property="IsConnected" Value="True">
+                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+
+                        <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource NodeOutputStyle}" TargetType="{x:Type nodify:NodeOutput}">
+    <Style BasedOn="{StaticResource NodeInputStyle}" TargetType="{x:Type nodify:NodeInput}" />
+
+    <!--  +++++++++++++++++++NodeOutputStyle+++++++++++++++++++  -->
+    <Style x:Key="NodeOutputStyle" TargetType="{x:Type nodify:NodeOutput}">
         <Setter Property="Header" Value="{Binding}" />
         <Setter Property="IsConnected" Value="{Binding IsConnected}" />
         <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
         <Setter Property="ToolTip" Value="{Binding Value}" />
+        <Setter Property="BorderBrush" Value="Lime" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="Padding" Value="6,5" />
+        <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
         <Setter Property="HeaderTemplate">
             <Setter.Value>
                 <DataTemplate DataType="{x:Type vms:Connector}">
@@ -182,7 +289,57 @@
                 </DataTemplate>
             </Setter.Value>
         </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type nodify:NodeOutput}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Border x:Name="Highlight"
+                                Visibility="Collapsed"
+                                CornerRadius="3"
+                                OpacityMask="{StaticResource FadeOpacityMask}"
+                                Background="{TemplateBinding BorderBrush}" />
+
+                        <StackPanel Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="Right"
+                                    Orientation="Horizontal">
+
+                            <ContentPresenter x:Name="PART_Header" ContentSource="Header" />
+
+                            <Control x:Name="PART_Connector"
+                                     Margin="5"
+                                     VerticalAlignment="Center"
+                                     Focusable="False"
+                                     Background="Transparent"
+                                     BorderBrush="{TemplateBinding BorderBrush}"
+                                     Template="{TemplateBinding ConnectorTemplate}" />
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+
+                        <Trigger Property="Header" Value="{x:Null}">
+                            <Setter TargetName="PART_Header" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="IsConnected" Value="True">
+                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                            <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                            <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource NodeOutputStyle}" TargetType="{x:Type nodify:NodeOutput}" />
+
 
     <Style x:Key="NodifyNodeStyle" TargetType="{x:Type nodify:Node}">
         <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />

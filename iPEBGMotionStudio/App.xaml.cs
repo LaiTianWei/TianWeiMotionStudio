@@ -1,8 +1,8 @@
-﻿global using iPEBGMotionStudio.Models;
-global using iPEBGMotionStudio.Collections;
-global using iPEBGMotionStudio.ViewModels;
+﻿global using iPEBGMotionStudio.Collections;
 global using iPEBGMotionStudio.Extensions;
+global using iPEBGMotionStudio.Models;
 global using iPEBGMotionStudio.Service;
+global using iPEBGMotionStudio.ViewModels;
 global using System;
 global using System.Collections.Generic;
 global using System.Linq;

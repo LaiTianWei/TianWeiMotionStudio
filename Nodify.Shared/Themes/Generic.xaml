@@ -1,0 +1,403 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Nodify.Shared">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Controls.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Icons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <local:ResizeDirectionToVisiblityConverter x:Key="ResizeDirectionToVisiblityConverter" />
+
+    <Style x:Key="EditableTextBlockBaseStyle" TargetType="{x:Type local:EditableTextBlock}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="DodgerBlue" />
+        <Setter Property="MinHeight" Value="{Binding FontSize, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:EditableTextBlock}">
+                    <Grid HorizontalAlignment="{TemplateBinding HorizontalAlignment}" VerticalAlignment="{TemplateBinding VerticalAlignment}">
+                        <TextBlock x:Name="PART_Text"
+                                   Padding="{TemplateBinding Padding}"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                   Text="{Binding Text, ElementName=PART_TextBox}"
+                                   Background="{TemplateBinding Background}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                   TextTrimming="{TemplateBinding TextTrimming}" />
+
+                        <TextBox x:Name="PART_TextBox"
+                                 MinWidth="{TemplateBinding MinWidth}"
+                                 MinHeight="{TemplateBinding MinHeight}"
+                                 Margin="-1"
+                                 Padding="{TemplateBinding Padding}"
+                                 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                 Text="{Binding Text, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                 Background="{TemplateBinding Background}"
+                                 Foreground="{TemplateBinding Foreground}"
+                                 TextWrapping="{TemplateBinding TextWrapping}"
+                                 BorderBrush="{TemplateBinding BorderBrush}"
+                                 BorderThickness="{TemplateBinding BorderThickness}"
+                                 AcceptsReturn="{TemplateBinding AcceptsReturn}"
+                                 FontSize="{TemplateBinding FontSize}"
+                                 MaxLength="{TemplateBinding MaxLength}"
+                                 MinLines="{TemplateBinding MinLines}"
+                                 MaxLines="{TemplateBinding MinLines}"
+                                 AcceptsTab="True"
+                                 Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditing" Value="True">
+                            <Setter TargetName="PART_TextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Text" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type local:EditableTextBlock}" BasedOn="{StaticResource EditableTextBlockBaseStyle}" />
+
+    <Style TargetType="{x:Type local:TabControlEx}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:TabControlEx}">
+                    <Grid KeyboardNavigation.TabNavigation="Local"
+                          SnapsToDevicePixels="true"
+                          ClipToBounds="true">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Margin="2,2,2,0"
+                              Panel.ZIndex="1"
+                              Background="{TemplateBinding Background}"
+                              KeyboardNavigation.TabIndex="1">
+                            <ScrollViewer x:Name="PART_ScrollViewer"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" IsItemsHost="True" />
+                                    <Button Grid.Column="1"
+                                            Width="40"
+                                            Height="32"
+                                            VerticalAlignment="Bottom"
+                                            Style="{StaticResource IconButton}"
+                                            Command="{TemplateBinding AddTabCommand}"
+                                            BorderBrush="{DynamicResource HighlightedBackgroundBrush}"
+                                            ToolTip="Add new tab">
+                                        <Path Width="25"
+                                              Height="15"
+                                              Data="{StaticResource AddGeometry}"
+                                              Fill="{TemplateBinding Foreground}"
+                                              Stretch="Uniform" />
+                                    </Button>
+                                </Grid>
+                            </ScrollViewer>
+                        </Grid>
+                        <Border x:Name="ContentPanel"
+                                Grid.Row="1"
+                                Background="{TemplateBinding Background}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                KeyboardNavigation.TabNavigation="Local"
+                                KeyboardNavigation.DirectionalNavigation="Contained"
+                                KeyboardNavigation.TabIndex="2">
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                              ContentSource="SelectedContent" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="false">
+                            <Setter Property="Opacity" Value=".5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type local:TabItemEx}">
+        <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform ScaleY="0" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="RenderTransformOrigin" Value="1 1" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="10,4,5,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:TabItemEx}">
+                    <Border x:Name="mBorder"
+                            Padding="{TemplateBinding Padding}"
+                            BorderThickness="1"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            CornerRadius="5,5,0,0"
+                            Background="{TemplateBinding Background}">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <local:EditableTextBlock Padding="6,3"
+                                                         Text="{TemplateBinding Header}"
+                                                         Foreground="{TemplateBinding Foreground}" />
+                                <Button x:Name="mCloseBtn"
+                                        Margin="5,0,0,0"
+                                        Command="{TemplateBinding CloseTabCommand}"
+                                        CommandParameter="{TemplateBinding CloseTabCommandParameter}"
+                                        Visibility="Hidden"
+                                        Background="Transparent"
+                                        BorderBrush="{DynamicResource Gray50}"
+                                        Style="{StaticResource IconButton}"
+                                        ToolTip="Close Tab">
+                                    <Path Width="16"
+                                          Height="8"
+                                          Margin="4"
+                                          Data="{StaticResource CloseGeometry}"
+                                          Fill="{TemplateBinding Foreground}"
+                                          Stretch="Uniform" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="mCloseBtn" Property="Visibility" Value="Visible" />
+                            <Setter Property="Background" Value="{DynamicResource HighlightedBackgroundBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="TextElement.FontWeight" Value="Bold" />
+                            <Setter Property="Background" Value="{DynamicResource FocusedBorderBrush}" />
+                            <Setter Property="Padding" Value="10,6,5,6" />
+                            <Setter TargetName="mCloseBtn" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)"
+                                         From="0"
+                                         To="1"
+                                         Duration="0:0:.5">
+                            <DoubleAnimation.EasingFunction>
+                                <ElasticEase Oscillations="1"
+                                             Springiness="3"
+                                             EasingMode="EaseOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type local:Swatches}">
+        <Style.Resources>
+            <local:MultiValueEqualityConverter x:Key="MultiValueEqualityConverter" />
+            <local:ColorToSolidColorBrushConverter x:Key="ColorToSolidColorBrushConverter" />
+        </Style.Resources>
+        <Setter Property="Background" Value="#1e293b" />
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:Swatches">
+                    <Border Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8">
+                        <ItemsControl ItemsSource="{TemplateBinding Colors}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="3"
+                                            Padding="1"
+                                            CornerRadius="50">
+                                        <Border.Style>
+                                            <Style TargetType="{x:Type Border}">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Value="True">
+                                                        <DataTrigger.Binding>
+                                                            <MultiBinding Converter="{StaticResource MultiValueEqualityConverter}">
+                                                                <Binding RelativeSource="{RelativeSource AncestorType=local:Swatches}"
+                                                                         Path="SelectedColor"
+                                                                         Mode="OneWay" />
+                                                                <Binding Mode="OneWay" />
+                                                            </MultiBinding>
+                                                        </DataTrigger.Binding>
+                                                        <Setter Property="Background" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Ellipse Width="24"
+                                                 Height="24"
+                                                 Stroke="#1e293b"
+                                                 Fill="{Binding ., Converter={StaticResource ColorToSolidColorBrushConverter}}"
+                                                 Cursor="Hand" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.7" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type local:ResizablePanel}">
+        <Setter Property="BorderBrush" Value="#1e293b" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:ResizablePanel">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                        <Grid>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" />
+
+                            <local:Resizer HorizontalAlignment="Left"
+                                           VerticalAlignment="Top"
+                                           Direction="TopLeft"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=TopLeft}" />
+
+                            <local:Resizer HorizontalAlignment="Right"
+                                           VerticalAlignment="Top"
+                                           Direction="TopRight"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=TopRight}" />
+
+                            <local:Resizer HorizontalAlignment="Left"
+                                           VerticalAlignment="Bottom"
+                                           Direction="BottomLeft"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=BottomLeft}" />
+
+                            <local:Resizer HorizontalAlignment="Right"
+                                           VerticalAlignment="Bottom"
+                                           Direction="BottomRight"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=BottomRight}" />
+
+                            <local:Resizer HorizontalAlignment="Left"
+                                           VerticalAlignment="Center"
+                                           Direction="Left"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=Left}" />
+
+                            <local:Resizer HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Direction="Right"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=Right}" />
+
+                            <local:Resizer HorizontalAlignment="Center"
+                                           VerticalAlignment="Top"
+                                           Direction="Top"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=Top}" />
+
+                            <local:Resizer HorizontalAlignment="Center"
+                                           VerticalAlignment="Bottom"
+                                           Direction="Bottom"
+                                           Visibility="{TemplateBinding Directions,
+                                                                        Converter={StaticResource ResizeDirectionToVisiblityConverter},
+                                                                        ConverterParameter=Bottom}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type local:Resizer}">
+        <Setter Property="Background" Value="#1e293b" />
+        <Setter Property="Width" Value="6" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:Resizer">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Direction" Value="TopLeft">
+                            <Setter Property="Cursor" Value="SizeNWSE" />
+                            <Setter Property="Margin" Value="-4,-4,0,0" />
+                        </Trigger>
+                        <Trigger Property="Direction" Value="TopRight">
+                            <Setter Property="Cursor" Value="SizeNESW" />
+                            <Setter Property="Margin" Value="0,-4,-4,0" />
+                        </Trigger>
+                        <Trigger Property="Direction" Value="BottomLeft">
+                            <Setter Property="Cursor" Value="SizeNESW" />
+                            <Setter Property="Margin" Value="-4,0,0,-4" />
+                        </Trigger>
+                        <Trigger Property="Direction" Value="BottomRight">
+                            <Setter Property="Cursor" Value="SizeNWSE" />
+                            <Setter Property="Margin" Value="0,0,-4,-4" />
+                        </Trigger>
+                        <Trigger Property="Direction" Value="Left">
+                            <Setter Property="Cursor" Value="SizeWE" />
+                            <Setter Property="Margin" Value="-4,0,0,0" />
+                        </Trigger>
+                        <Trigger Property="Direction" Value="Right">
+                            <Setter Property="Cursor" Value="SizeWE" />
+                            <Setter Property="Margin" Value="0,0,-4,0" />
+                        </Trigger>
+                        <Trigger Property="Direction" Value="Top">
+                            <Setter Property="Cursor" Value="SizeNS" />
+                            <Setter Property="Margin" Value="0,-4,0,0" />
+                        </Trigger>
+                        <Trigger Property="Direction" Value="Bottom">
+                            <Setter Property="Cursor" Value="SizeNS" />
+                            <Setter Property="Margin" Value="0,0,0,-4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

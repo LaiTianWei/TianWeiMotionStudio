@@ -16,6 +16,7 @@
 
 
 	<ItemGroup>
+		<ProjectReference Include="..\Nodify.Shared\Nodify.Shared.csproj" />
 		<ProjectReference Include="..\TianWeiToolsPro.CommonTests\TianWeiToolsPro.CommonTests.csproj" />
 		<ProjectReference Include="..\TianWeiToolsPro.Common\TianWeiToolsPro.Common.csproj" />
 		<ProjectReference Include="..\TianWeiToolsPro.Controls\TianWeiToolsPro.Controls.csproj" />

@@ -1,9 +1,5 @@
-﻿using iPEBGMotionStudio.Services;
-using iPEBGMotionStudio.Views;
-using System.Collections.ObjectModel;
-using System.Text;
+﻿using iPEBGMotionStudio.Views;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Media.Imaging;
 using TianWeiToolsPro.Common.Models;
 using TianWeiToolsPro.Service;
@@ -20,9 +16,6 @@ public class WorkFlowEngine : WorkBase
     public override string WorkName { get; set; } = "工作流引擎";
 
     public override WorkTypes ToolType => WorkTypes.WorkEngine;
-
-
-    public NodifyObservableCollection<WorkInfos> AvailableTools { get; } = [];
 
 
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
@@ -89,8 +82,7 @@ public class WorkFlowEngine : WorkBase
         DisconnectConnectorCommand = new DelegateCommand<Connector>(DisconnectConnector);
         DeleteSelectionCommand = new DelegateCommand(DeleteSelection, CanDeleteSelection);
 
-        ToolsAlignCommand = new DelegateCommand<string>(ToolsAlign, CanOperateTools)
-            .ObservesProperty(() => SelectedTools);
+        ToolsAlignCommand = new DelegateCommand<string>(ToolsAlign, CanOperateTools);
     }
 
 
@@ -426,6 +418,7 @@ public class WorkFlowEngine : WorkBase
                 return tempResult;
             }
         }
+        IsWorkRunning = false;
         WorkState = WorkStates.Running;
         result.IsSuccess = true;
         return result;
@@ -472,6 +465,10 @@ public class WorkFlowEngine : WorkBase
         var tasks = Children.Select(x => x.StopRunAsync());
         var result = await ProcessTasks(tasks, WorkStates.Stopped);
         IsWorkRunning = false;
+        if (IsWorkPaused)
+        {
+            IsWorkPaused = false;
+        }
         return result;
     }
 

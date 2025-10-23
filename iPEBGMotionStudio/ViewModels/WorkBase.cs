@@ -147,14 +147,14 @@ public abstract class WorkBase : BindableBase, IJob
             WorkType = ToolType,
         };
 
-        foreach (Connector input in Inputs)
+        foreach (ConnectorViewModel input in Inputs)
         {
-            toolInfo.Input.Add(input.Name);
+            toolInfo.Input.Add(input.ParaName);
         }
 
-        foreach (Connector output in Outputs)
+        foreach (ConnectorViewModel output in Outputs)
         {
-            toolInfo.Output.Add(output.Name);
+            toolInfo.Output.Add(output.ParaName);
         }
 
         return toolInfo;

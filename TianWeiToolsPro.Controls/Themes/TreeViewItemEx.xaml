@@ -68,6 +68,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="IconMargin" Value="15,10" />
         <Setter Property="HeaderMargin" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource Gray15}" />
         <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
         <Setter Property="IconForeground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
         <Setter Property="Template">
@@ -110,7 +111,7 @@
                                 <ToggleButton x:Name="Checker"
                                               Grid.Column="2"
                                               ClickMode="Press"
-                                              IsChecked="{Binding Path=IsExpanded, RelativeSource={x:Static RelativeSource.TemplatedParent}, Mode=TwoWay}"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource Mode=TemplatedParent}, Mode=TwoWay}"
                                               Style="{DynamicResource TreeViewItemExToggleButtonStyle}" />
 
 
@@ -157,6 +158,7 @@
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
+                            <Setter Property="Background" Value="{DynamicResource Gray30}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5" />
@@ -165,11 +167,11 @@
                             <Setter TargetName="Checker" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource Gray20}" />
+                            <Setter Property="Background" Value="{DynamicResource Gray30}" />
                         </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
+                        <!--<Trigger Property="IsSelected" Value="True">
                             <Setter Property="Background" Value="{DynamicResource Orange900}" />
-                        </Trigger>
+                        </Trigger>-->
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

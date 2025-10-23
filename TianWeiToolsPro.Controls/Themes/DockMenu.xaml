@@ -154,7 +154,7 @@
                                     CornerRadius="{TemplateBinding CornerRadius}">
                         <Grid x:Name="PART_MenuRoot"
                               MinWidth="{TemplateBinding MinWidth}"
-                              MinHeight="{TemplateBinding MinHeight}">
+                              MinHeight="{TemplateBinding MinHeight}" >
                             <Grid.Width>
                                 <MultiBinding Converter="{x:Static twcts:MultiConverter.Instance}">
                                     <Binding ElementName="PART_MenuContainer" Path="DesiredSize.Width" />

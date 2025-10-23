@@ -1,20 +1,23 @@
-﻿using iPEBGMotionStudio.Services;
+﻿using iPEBGMotionStudio.Controls;
+using iPEBGMotionStudio.Services;
+using Nodify;
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Windows.Data;
+using System.Windows.Input;
 using TianWeiToolsPro.Service;
 
-namespace iPEBGMotionStudio.ViewModels;
+
+namespace iPEBGMotionStudio.Views;
 
 
-public class EditorViewModel : ViewModelBase
+public partial class WorkFlowEditView : UserControlBase
 {
-
     #region 字段
 
     private readonly ConcurrentDictionary<LogTypes, (ObservableCollection<LogModel> Collection, object Lock)> logsRegistry = new();
 
-    public event Action<EditorViewModel, WorkFlowEngine> OnOpenInnerCalculator;
+    public event Action<WorkFlowEditView, WorkFlowEngine> OnOpenInnerCalculator;
 
     #endregion
 
@@ -34,14 +37,13 @@ public class EditorViewModel : ViewModelBase
 
     public Guid Id { get; } = Guid.NewGuid();
 
-    public string Name { get; set; }
+    public string EditorName { get; set; }
 
-    public EditorViewModel Parent { get; set; }
+    public WorkFlowEditView EditorParent { get; set; }
 
     public WorkFlowEngine WorkFlowEngine { get; set; }
 
     #endregion
-
 
     #region 命令
 
@@ -62,24 +64,23 @@ public class EditorViewModel : ViewModelBase
 
     #endregion
 
+    #region 初始化
 
-    #region 构造初始化
-
-    public EditorViewModel()
+    public WorkFlowEditView()
     {
+        InitializeComponent();
         Init();
+        DataContext = this;
     }
 
     protected override void InitProperties()
     {
         WorkFlowEngine = new WorkFlowEngine();
-
         logsRegistry[LogTypes.Normal] = (NormalLogs, new object());
         logsRegistry[LogTypes.Debug] = (DebugLogs, new object());
         logsRegistry[LogTypes.Warning] = (WarnningLogs, new object());
         logsRegistry[LogTypes.Error] = (ErrorLogs, new object());
         logsRegistry[LogTypes.Exception] = (ExceptionLogs, new object());
-
         foreach (var (collection, locker) in logsRegistry.Values)
         {
             BindingOperations.EnableCollectionSynchronization(collection, locker);
@@ -111,7 +112,10 @@ public class EditorViewModel : ViewModelBase
         LogServices.SubLogs(OnLogArrived);
     }
 
+    #endregion
+
     #region  事件
+
 
     private void OnLogArrived(LogModel log)
     {
@@ -138,11 +142,56 @@ public class EditorViewModel : ViewModelBase
         }
     }
 
+    private void OnDropNode(object sender, DragEventArgs e)
+    {
+        if (e.Source is not NodifyEditor editor)
+        {
+            return;
+        }
+
+        if (editor.DataContext is not WorkFlowEngine editingEngine)
+        {
+            return;
+        }
+
+        if (e.Data.GetData(typeof(WorkInfos)) is not WorkInfos toolInfo)
+        {
+            return;
+        }
+
+        WorkBase work = WorkFactory.CreateWork(toolInfo);
+        if (work == null)
+        {
+            return;
+        }
+        work.Location = editor.GetLocationInsideEditor(e);
+        editingEngine.AddWork(work);
+        e.Handled = true;
+    }
+
+    private void OnNodeDrag(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        if (sender is not FrameworkElement frameworkElement)
+        {
+            return;
+        }
+
+        if (frameworkElement.DataContext is not WorkInfos toolInfo)
+        {
+            return;
+        }
+
+        var data = new DataObject(typeof(WorkInfos), toolInfo);
+        DragDrop.DoDragDrop(this, data, DragDropEffects.Copy);
+    }
 
     #endregion
 
-
-    #endregion
 
     #region 方法
 
@@ -234,5 +283,5 @@ public class EditorViewModel : ViewModelBase
     }
 
     #endregion
-
 }
+

@@ -6,7 +6,7 @@ namespace iPEBGMotionStudio.ViewModels;
 
 
 [AddINotifyPropertyChangedInterface]
-public class Connector
+public class ConnectorViewModel
 {
     public Guid Id { get; set; }
 
@@ -14,7 +14,7 @@ public class Connector
 
     public Guid ParentId { get; set; }
 
-    public string Name { get; set; }
+    public string ParaName { get; set; }
 
     public ParaTypes ParaType { get; }
 
@@ -37,12 +37,12 @@ public class Connector
     public Point Anchor { get; set; }
 
 
-    public NodifyObservableCollection<Connector> Observers { get; } = [];
+    public NodifyObservableCollection<ConnectorViewModel> Observers { get; } = [];
 
 
-    public Connector(string name, ParaTypes type, Guid parent, bool isIput = false)
+    public ConnectorViewModel(string name, ParaTypes type, Guid parent, bool isIput = false)
     {
-        Name = name;
+        ParaName = name;
         ParaType = type;
         ParentId = parent;
         IsInput = isIput;

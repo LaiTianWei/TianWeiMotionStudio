@@ -9,7 +9,6 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
 
-                <ResourceDictionary Source="pack://application:,,,/Themes/Nodify.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Icons.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Dark.xaml" />
 
@@ -155,6 +154,51 @@
                 <Setter Property="Background" Value="{x:Null}" />
                 <Setter Property="BorderThickness" Value="0" />
             </Style>
+
+            <LinearGradientBrush x:Key="AnimatedBrush" StartPoint="0 0" EndPoint="1 0">
+                <GradientStop Offset="0" Color="#99FF5000" />
+                <GradientStop Offset="1" Color="#99FF5000" />
+                <GradientStop Offset="0.5" Color="#CCFF40FF" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="FadeOpacityMask" StartPoint="0 0" EndPoint="1 0">
+                <GradientStop Offset="0" Color="#22FFFFFF" />
+                <GradientStop Offset="0.3" Color="#88FFFFFF" />
+                <GradientStop Offset="0.7" Color="#88FFFFFF" />
+                <GradientStop Offset="1" Color="#22FFFFFF" />
+            </LinearGradientBrush>
+
+            <Border x:Key="AnimatedBorderPlaceholder" BorderBrush="{StaticResource AnimatedBrush}" />
+
+            <Thickness x:Key="TextBoxPadding">10,6</Thickness>
+
+            <Storyboard x:Key="AnimateBorder" RepeatBehavior="Forever">
+                <PointAnimation Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="1 0" Duration="0:0:2" />
+                <PointAnimation BeginTime="0:0:2"
+                                Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="1 1" Duration="0:0:2" />
+                <PointAnimation BeginTime="0:0:4"
+                                Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="0 1" Duration="0:0:2" />
+                <PointAnimation BeginTime="0:0:6"
+                                Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="0 0" Duration="0:0:2" />
+                <PointAnimation Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="1 1" Duration="0:0:2" />
+                <PointAnimation BeginTime="0:0:2"
+                                Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="0 1" Duration="0:0:2" />
+                <PointAnimation BeginTime="0:0:4"
+                                Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="0 0" Duration="0:0:2" />
+                <PointAnimation BeginTime="0:0:6"
+                                Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="1 0" Duration="0:0:2" />
+            </Storyboard>
+
+
+
 
         </ResourceDictionary>
 

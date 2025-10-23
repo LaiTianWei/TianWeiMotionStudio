@@ -53,8 +53,8 @@ public class WorkGroup : WorkBase
     {
         for (int i = 0; i < 3; i++)
         {
-            Inputs.Add(new Connector($"输入{i + 1}", ParaTypes.None, Id, true));
-            Outputs.Add(new Connector($"输出{i + 1}", ParaTypes.None, Id));
+            Inputs.Add(new ConnectorViewModel($"输入{i + 1}", ParaTypes.None, Id, true));
+            Outputs.Add(new ConnectorViewModel($"输出{i + 1}", ParaTypes.None, Id));
         }
     }
 

@@ -12,6 +12,14 @@ public class SingleAxisMotion : WorkBase
     public override WorkTypes ToolType => WorkTypes.SingleAxisMotion;
 
     private readonly static Random random = new();
+
+
+    public SingleAxisMotion()
+    {
+        Inputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id, true));
+        Outputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id));
+    }
+
     public override async Task<OperateResult> StartRunAsync()
     {
 
@@ -69,7 +77,6 @@ public class SingleAxisMotion : WorkBase
         WorkState = WorkStates.Running;
         return OperateResult.Success("单轴运动已恢复");
     }
-
 
     public override async Task<OperateResult> StopRunAsync()
     {

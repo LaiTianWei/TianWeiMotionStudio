@@ -1,0 +1,955 @@
+﻿<ctrls:UserControlBase x:Class="iPEBGMotionStudio.Views.WorkFlowEditView"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:o="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:ctrls="clr-namespace:iPEBGMotionStudio.Controls"
+                       xmlns:vms="clr-namespace:iPEBGMotionStudio.ViewModels"
+                       xmlns:views="clr-namespace:iPEBGMotionStudio.Views"
+                       xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+                       xmlns:sys="clr-namespace:System;assembly=netstandard"
+                       xmlns:twcc="clr-namespace:TianWeiToolsPro.Controls.Converters;assembly=TianWeiToolsPro.Controls"
+                       xmlns:twc="clr-namespace:TianWeiToolsPro.Controls;assembly=TianWeiToolsPro.Controls"
+                       xmlns:nodify="https://miroiu.github.io/nodify"
+                       xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+                       d:DataContext="{d:DesignInstance Type=views:WorkFlowEditView}"
+                       d:DesignHeight="720"
+                       d:DesignWidth="1280"
+                       mc:Ignorable="d">
+    <FrameworkElement.Resources>
+        <ResourceDictionary>
+
+            <sys:Double x:Key="IconSize">20</sys:Double>
+
+            <SolidColorBrush x:Key="GridLinesBrush" o:Freeze="True" Color="#7F808080" />
+
+            <GeometryDrawing x:Key="SmallGridGeometry"
+                             Brush="{DynamicResource GridLinesBrush}"
+                             Geometry="M0,0 L0,1 0.03,1 0.03,0.03 1,0.03 1,0 Z" />
+
+            <GeometryDrawing x:Key="LargeGridGeometry"
+                             Brush="{DynamicResource GridLinesBrush}"
+                             Geometry="M0,0 L0,1 0.015,1 0.015,0.015 1,0.015 1,0 Z" />
+
+            <DrawingBrush x:Key="SmallGridLinesDrawingBrush"
+                          Drawing="{StaticResource SmallGridGeometry}"
+                          TileMode="Tile"
+                          Transform="{Binding ViewportTransform, ElementName=Editor}"
+                          Viewport="0 0 10 10" ViewportUnits="Absolute" />
+
+            <DrawingBrush x:Key="LargeGridLinesDrawingBrush"
+                          Drawing="{StaticResource LargeGridGeometry}"
+                          Opacity="0.5" TileMode="Tile"
+                          Transform="{Binding ViewportTransform, ElementName=Editor}"
+                          Viewport="0 0 100 100" ViewportUnits="Absolute" />
+
+            <ControlTemplate x:Key="DefaultConnectorTemplate" TargetType="Control">
+                <Ellipse Width="14" Height="14"
+                         Stroke="{TemplateBinding BorderBrush}"
+                         Fill="{TemplateBinding Background}"
+                         StrokeThickness="2" />
+            </ControlTemplate>
+
+            <ControlTemplate x:Key="EllipseConnectorTemplate" TargetType="Control">
+                <Ellipse Width="14" Height="14"
+                         Stroke="{TemplateBinding BorderBrush}"
+                         Fill="{TemplateBinding Background}"
+                         StrokeThickness="2" />
+            </ControlTemplate>
+
+            <ControlTemplate x:Key="SquareConnectorTemplate" TargetType="Control">
+                <Rectangle Width="14" Height="14" StrokeDashCap="Round"
+                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                           Stroke="{TemplateBinding BorderBrush}"
+                           Fill="{TemplateBinding Background}"
+                           StrokeThickness="2" />
+            </ControlTemplate>
+
+            <ControlTemplate x:Key="TriangleConnectorTemplate" TargetType="Control">
+                <Polygon Width="14" Height="14" Points="1,13 13,13 7,1"
+                         StrokeDashCap="Round" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                         StrokeEndLineCap="Round"
+                         Stroke="{TemplateBinding BorderBrush}"
+                         Fill="{TemplateBinding Background}"
+                         StrokeThickness="2" />
+            </ControlTemplate>
+
+
+            <Style x:Key="NodifyNodeStyle" TargetType="{x:Type nodify:Node}">
+                <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                <Setter Property="HeaderBrush" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                <Setter Property="FooterBrush" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+                <Setter Property="MinHeight" Value="15" />
+                <Setter Property="MinWidth" Value="15" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="ContextMenu">
+                    <Setter.Value>
+                        <ContextMenu>
+                            <MenuItem Command="{Binding ShowSettingViewCommand}" Header="设置">
+                                <MenuItem.Icon>
+                                    <iconPacks:Modern Kind="Settings" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Command="{Binding DeleteFromParentCommand}" Header="删除">
+                                <MenuItem.Icon>
+                                    <iconPacks:Modern Kind="Delete" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="InputConnectorTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <nodify:NodeInput />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="OutputConnectorTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <nodify:NodeOutput />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type nodify:Node}">
+                            <Border x:Name="PART_Border"
+                                    Padding="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="3">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="MouseDown">
+                                        <i:InvokeCommandAction Command="{Binding ShowSettingViewCommand}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!--  Header  -->
+                                    <Border Padding="6,4"
+                                            Background="{TemplateBinding HeaderBrush}"
+                                            CornerRadius="3,3,0,0"
+                                            Visibility="{TemplateBinding HasHeader,
+                                                                         Converter={twcc:BoolVisibilityConverter}}">
+                                        <ContentPresenter Margin="5" ContentSource="Header" />
+                                    </Border>
+
+                                    <!--  Body  -->
+                                    <Grid Grid.Row="1" Margin="5">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <!--  Data Input  -->
+                                        <ItemsControl VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                                                      HorizontalContentAlignment="Right" Focusable="False"
+                                                      ItemTemplate="{TemplateBinding InputConnectorTemplate}"
+                                                      ItemsSource="{TemplateBinding Input}" />
+
+                                        <!--  Separator  -->
+                                        <Separator x:Name="PARA_Separator" Grid.Row="1" Margin="2,5"
+                                                   Background="{StaticResource AnimatedBrush}" />
+
+
+                                        <!--  Data Output  -->
+                                        <ItemsControl Grid.Row="2"
+                                                      VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                                                      HorizontalContentAlignment="Right" Focusable="False"
+                                                      ItemTemplate="{TemplateBinding OutputConnectorTemplate}"
+                                                      ItemsSource="{TemplateBinding Output}" />
+                                    </Grid>
+
+                                    <!--  Footer  -->
+                                    <Border Grid.Row="2" Grid.ColumnSpan="3" Padding="6,4"
+                                            Background="{TemplateBinding FooterBrush}"
+                                            CornerRadius="0,0,3,3"
+                                            Visibility="{TemplateBinding HasFooter,
+                                                                         Converter={twcc:BoolVisibilityConverter}}">
+                                        <ContentPresenter ContentSource="Footer" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsNoInputOrOutput}" Value="true">
+                                    <Setter TargetName="PARA_Separator" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  +++++++++++++++++++NodeInputStyle+++++++++++++++++++  -->
+            <Style x:Key="NodeInputStyle" TargetType="{x:Type nodify:NodeInput}">
+                <Setter Property="Header" Value="{Binding}" />
+                <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                <Setter Property="ToolTip" Value="{Binding Value}" />
+                <Setter Property="BorderBrush" Value="DodgerBlue" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+                <Setter Property="Padding" Value="6,5" />
+                <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate DataType="{x:Type vms:ConnectorViewModel}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox Name="PART_ParaName" Margin="3,0"
+                                         Padding="{StaticResource TextBoxPadding}"
+                                         VerticalContentAlignment="Center" IsEnabled="False"
+                                         Text="{Binding ParaName}" />
+                                <TextBox Name="PART_Value" Margin="3,0"
+                                         Padding="{StaticResource TextBoxPadding}"
+                                         VerticalContentAlignment="Center" IsReadOnly="True"
+                                         Text="{Binding Value}" />
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding ParaName}" Value="{x:Null}">
+                                    <Setter TargetName="PART_ParaName" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Value}" Value="{x:Null}">
+                                    <Setter TargetName="PART_Value" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type nodify:NodeInput}">
+                            <Grid Background="{TemplateBinding Background}">
+                                <Border x:Name="Highlight" CornerRadius="3"
+                                        Background="{TemplateBinding BorderBrush}"
+                                        OpacityMask="{StaticResource FadeOpacityMask}"
+                                        Visibility="Collapsed" />
+
+                                <StackPanel Margin="{TemplateBinding Padding}" Orientation="Horizontal">
+
+                                    <Control x:Name="PART_Connector" Margin="5" VerticalAlignment="Center"
+                                             Background="Transparent"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             Focusable="False"
+                                             Template="{TemplateBinding ConnectorTemplate}" />
+
+                                    <ContentPresenter x:Name="PART_Header" ContentSource="Header" />
+
+
+                                </StackPanel>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+
+                                <Trigger Property="IsConnected" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style BasedOn="{StaticResource NodeInputStyle}" TargetType="{x:Type nodify:NodeInput}" />
+
+            <!--  +++++++++++++++++++NodeOutputStyle+++++++++++++++++++  -->
+            <Style x:Key="NodeOutputStyle" TargetType="{x:Type nodify:NodeOutput}">
+                <Setter Property="Header" Value="{Binding}" />
+                <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                <Setter Property="ToolTip" Value="{Binding Value}" />
+                <Setter Property="BorderBrush" Value="Lime" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+                <Setter Property="Padding" Value="6,5" />
+                <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate DataType="{x:Type vms:ConnectorViewModel}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox Name="PART_ParaName" Margin="3,0"
+                                         Padding="{StaticResource TextBoxPadding}"
+                                         VerticalContentAlignment="Center" IsEnabled="False"
+                                         Text="{Binding ParaName}" />
+                                <TextBox Name="PART_Value" Margin="3,0"
+                                         Padding="{StaticResource TextBoxPadding}"
+                                         VerticalContentAlignment="Center" IsReadOnly="True"
+                                         Text="{Binding Value}" />
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding ParaName}" Value="{x:Null}">
+                                    <Setter TargetName="PART_ParaName" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Value}" Value="{x:Null}">
+                                    <Setter TargetName="PART_Value" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type nodify:NodeOutput}">
+                            <Grid Background="{TemplateBinding Background}">
+                                <Border x:Name="Highlight" Visibility="Collapsed" CornerRadius="3"
+                                        OpacityMask="{StaticResource FadeOpacityMask}"
+                                        Background="{TemplateBinding BorderBrush}" />
+
+                                <StackPanel Margin="{TemplateBinding Padding}"
+                                            HorizontalAlignment="Right" Orientation="Horizontal">
+
+                                    <ContentPresenter ContentSource="Header" />
+
+                                    <Control x:Name="PART_Connector" Margin="5" VerticalAlignment="Center"
+                                             Focusable="False" Background="Transparent"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             Template="{TemplateBinding ConnectorTemplate}" />
+                                </StackPanel>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+
+                                <Trigger Property="IsConnected" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style BasedOn="{StaticResource NodeOutputStyle}" TargetType="{x:Type nodify:NodeOutput}" />
+
+            <DataTemplate x:Key="DefaultConnectionTemplate" DataType="{x:Type vms:Connection}">
+                <nodify:Connection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
+            </DataTemplate>
+
+            <DataTemplate x:Key="CircuitConnectionTemplate" DataType="{x:Type vms:Connection}">
+                <nodify:CircuitConnection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
+            </DataTemplate>
+
+            <DataTemplate x:Key="LineConnectionTemplate" DataType="{x:Type vms:Connection}">
+                <nodify:LineConnection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
+            </DataTemplate>
+
+            <Style x:Key="ItemContainerStyle"
+                   BasedOn="{StaticResource {x:Type nodify:ItemContainer}}"
+                   TargetType="{x:Type nodify:ItemContainer}">
+                <Setter Property="Location" Value="{Binding Location}" />
+                <Setter Property="IsSelected" Value="{Binding IsSelected}" />
+                <Setter Property="ActualSize" Value="{Binding Size, Mode=OneWayToSource}" />
+                <Setter Property="BorderBrush" Value="{StaticResource AnimatedBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsError}" Value="true">
+                        <Setter Property="BorderBrush" Value="Red" />
+                        <Setter Property="Margin" Value="{Binding SelectedMargin, RelativeSource={RelativeSource Self}}" />
+                        <Setter Property="BorderThickness" Value="{Binding SelectedBorderThickness, RelativeSource={RelativeSource Self}}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+
+            <DataTemplate x:Key="PendingConnectionTemplate" DataType="{x:Type vms:PendingConnection}">
+                <nodify:PendingConnection CompletedCommand="{Binding DataContext.CreateConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                          IsVisible="{Binding IsVisible}"
+                                          Source="{Binding Source, Mode=OneWayToSource}"
+                                          StartedCommand="{Binding DataContext.StartConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                          Target="{Binding Target, Mode=OneWayToSource}"
+                                          TargetAnchor="{Binding TargetLocation, Mode=OneWayToSource}" />
+            </DataTemplate>
+
+
+
+        </ResourceDictionary>
+    </FrameworkElement.Resources>
+    <FrameworkElement.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard Name="AnimateBorder" Storyboard="{StaticResource AnimateBorder}" />
+        </EventTrigger>
+    </FrameworkElement.Triggers>
+
+    <Grid Margin="1,0,1,1">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="auto" />
+            <ColumnDefinition />
+            <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <twc:ToggleIconButton x:Name="TgBtnShowMenu" Grid.Row="0" Width="64"
+                                  Height="50" HorizontalAlignment="Left"
+                                  Content="{iconPacks:Unicons Height={StaticResource IconSize},
+                                                              Kind=BarsSolid,
+                                                              Width={StaticResource IconSize}}"
+                                  IsChecked="True" />
+
+            <!--  {Binding IsChecked, ElementName=TgBtnShowMenu}  -->
+            <twc:DockMenu Grid.Row="1" MinWidth="64"
+                          BorderBrush="{StaticResource Accent100}"
+                          IsChecked="{Binding IsChecked, ElementName=TgBtnShowMenu, Mode=TwoWay}"
+                          Style="{DynamicResource TianWeiToolsPro.Controls.HorizontalDockMenuBase}">
+                <TreeView Width="auto" Padding="0,0,10,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <TreeView.Resources>
+
+                        <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase}" TargetType="twc:TreeViewItemEx">
+                            <Setter Property="Margin" Value="5,1,5,0" />
+                            <Setter Property="CornerRadius" Value="5" />
+                            <Setter Property="IsExpanded" Value="True" />
+                            <Setter Property="Command" Value="{Binding NavigateCommand}" />
+                            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Mode=Self}}" />
+                            <Setter Property="CommandParameter" Value="{Binding Header, RelativeSource={RelativeSource Mode=Self}}" />
+                        </Style>
+
+                        <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.IconButtonBase}" TargetType="twc:IconButton">
+                            <Setter Property="Margin" Value="5,3" />
+                            <Setter Property="CornerRadius" Value="4" />
+                            <Setter Property="Command" Value="{Binding ToolsAlignCommand}" />
+                            <Setter Property="CommandParameter" Value="{Binding ToolTip, RelativeSource={RelativeSource self}}" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Setter Property="Width" Value="40" />
+                            <Setter Property="Height" Value="36" />
+                            <Setter Property="ContentMargin" Value="0" />
+                            <Setter Property="IconMargin" Value="0" />
+                        </Style>
+
+                        <Style x:Key="ItemsControlStyle" TargetType="ItemsControl">
+                            <Setter Property="Width" Value="220" />
+                            <Setter Property="Margin" Value="20,0,0,0" />
+                            <Setter Property="ItemTemplate">
+                                <Setter.Value>
+                                    <DataTemplate DataType="vms:WorkInfos">
+                                        <Border Width="50" Height="45" Margin="5,5,10,10"
+                                                Background="#CCE65100" CornerRadius="5" MouseMove="OnNodeDrag"
+                                                ToolTip="{Binding Title}">
+
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              Content="{Binding Icon}" />
+
+                                        </Border>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="ItemsPanel">
+                                <Setter.Value>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                    </TreeView.Resources>
+
+                    <twc:TreeViewItemEx Header="流程" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
+                        <ItemsControl Style="{DynamicResource ItemsControlStyle}">
+                            <vms:WorkInfos Title="工作组" WorkType="WorkGroup"
+                                           Icon="{iconPacks:Material Kind=Group}" />
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+                    <twc:TreeViewItemEx Header="运动" Icon="{iconPacks:Material Height={StaticResource IconSize}, Kind=DrawingBox, Width={StaticResource IconSize}}">
+                        <ItemsControl Style="{DynamicResource ItemsControlStyle}">
+
+                            <vms:WorkInfos Title="单轴运动" WorkType="SingleAxisMotion"
+                                           Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="多轴轴运动" WorkType="MultiAxisMotion"
+                                           Icon="{iconPacks:Material Kind=Babel}" />
+
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
+
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+                    <twc:TreeViewItemEx Header="通讯" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
+                        <ItemsControl Style="{DynamicResource ItemsControlStyle}">
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+                    <twc:TreeViewItemEx Header="逻辑运算" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
+                        <ItemsControl Style="{DynamicResource ItemsControlStyle}">
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
+                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
+                        </ItemsControl>
+                    </twc:TreeViewItemEx>
+
+                </TreeView>
+
+            </twc:DockMenu>
+
+        </Grid>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <WrapPanel Margin="0,5,5,0">
+                <WrapPanel.Resources>
+                    <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.IconButtonBase}" TargetType="twc:IconButton">
+                        <Setter Property="Margin" Value="5,3" />
+                        <Setter Property="CornerRadius" Value="4" />
+                        <Setter Property="Command" Value="{Binding WorkFlowEngine.ToolsAlignCommand}" />
+                        <Setter Property="CommandParameter" Value="{Binding ToolTip, RelativeSource={RelativeSource self}}" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Width" Value="40" />
+                        <Setter Property="Height" Value="36" />
+                        <Setter Property="ContentMargin" Value="0" />
+                        <Setter Property="IconMargin" Value="0" />
+                    </Style>
+
+                </WrapPanel.Resources>
+
+
+                <twc:IconButton Command="{Binding RunWorkCommand}"
+                                Icon="{iconPacks:PhosphorIcons Kind=PlayCircleLight,
+                                                               Height=20,
+                                                               Width=20}"
+                                IconForeground="Green" ToolTip="运行选中节点" />
+
+                <twc:IconButton Command="{Binding PauseWorkCommand}"
+                                Icon="{iconPacks:PhosphorIcons Kind=PauseCircleLight,
+                                                               Height=20,
+                                                               Width=20}"
+                                IconForeground="Orange" ToolTip="暂停流程" />
+
+                <twc:IconButton Command="{Binding ResumeWorkCommand}"
+                                Icon="{iconPacks:MaterialDesign Kind=RefreshRound,
+                                                                Height=20,
+                                                                Width=20}"
+                                IconForeground="Green" ToolTip="恢复运行流程" />
+
+                <twc:IconButton Command="{Binding StopWorkCommand}"
+                                Icon="{iconPacks:PhosphorIcons Kind=StopCircleLight,
+                                                               Height=20,
+                                                               Width=20}"
+                                IconForeground="Red" ToolTip="停止流程" />
+
+
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalLeft}" ToolTip="左对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalRight}" ToolTip="右对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignHorizontalDistribute}" ToolTip="水平分布" />
+
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalTop}" ToolTip="上对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalBottom}" ToolTip="下对齐" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=AlignVerticalDistribute}" ToolTip="垂直分布" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=Group}" ToolTip="组合" />
+                <twc:IconButton Icon="{iconPacks:Material Kind=Ungroup}" ToolTip="取消组合" />
+            </WrapPanel>
+
+            <mah:ClipBorder Grid.Row="1" Margin="5" BorderThickness="1"
+                            BorderBrush="{DynamicResource Gray50}"
+                            CornerRadius="5">
+                <Grid>
+                    <nodify:NodifyEditor x:Name="Editor" AllowDrop="True"
+                                         DataContext="{Binding WorkFlowEngine}"
+                                         Background="{StaticResource SmallGridLinesDrawingBrush}"
+                                         ConnectionTemplate="{StaticResource LineConnectionTemplate}"
+                                         Connections="{Binding Connections}"
+                                         DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                                         DisplayConnectionsOnTop="True" Drop="OnDropNode" GridCellSize="10"
+                                         ItemContainerStyle="{StaticResource ItemContainerStyle}"
+                                         ItemsSource="{Binding Children}"
+                                         PendingConnection="{Binding PendingConnection}"
+                                         PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                                         SelectedItems="{Binding SelectedTools}">
+                        <nodify:NodifyEditor.InputBindings>
+                            <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
+                        </nodify:NodifyEditor.InputBindings>
+                        <nodify:NodifyEditor.Resources>
+
+                            <!--  WorkRoot  -->
+                            <Style x:Key="WorkRootNodeStyle"
+                                   TargetType="{x:Type nodify:Node}"
+                                   BasedOn="{StaticResource NodifyNodeStyle}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                            <Border x:Name="PART_Border"
+                                                    Padding="{TemplateBinding Padding}"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="3">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition />
+                                                        <ColumnDefinition Width="auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!--  Header  -->
+                                                    <Border Background="{TemplateBinding HeaderBrush}">
+                                                        <ContentPresenter Margin="15,6" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                          ContentSource="Header" />
+                                                    </Border>
+
+
+                                                    <!--  Output  -->
+                                                    <ItemsControl Grid.Column="1" Focusable="False"
+                                                                  ItemsSource="{TemplateBinding Output}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <nodify:NodeOutput Style="{StaticResource NodeOutputStyle}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+
+                            <DataTemplate DataType="{x:Type vms:WorkRoot}">
+                                <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
+                                             Output="{Binding Outputs}"
+                                             Style="{StaticResource WorkRootNodeStyle}"
+                                             Header="{Binding WorkName}" />
+                            </DataTemplate>
+
+                            <!--  SingleAxisMotion  -->
+                            <DataTemplate DataType="{x:Type vms:SingleAxisMotion}">
+                                <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
+                                             Input="{Binding Inputs}"
+                                             Output="{Binding Outputs}"
+                                             Header="{Binding WorkName}">
+                                    <nodify:Node.Style>
+                                        <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                        <Border x:Name="PART_Border"
+                                                                Padding="{TemplateBinding Padding}"
+                                                                Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="3">
+                                                            <StackPanel Orientation="Horizontal">
+
+                                                                <!--  Input  -->
+                                                                <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate DataType="ctrls:Connector">
+                                                                            <nodify:NodeInput Style="{StaticResource NodeInputStyle}" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+
+                                                                <!--  Header  -->
+                                                                <Border Grid.Column="1" Background="{TemplateBinding HeaderBrush}">
+                                                                    <ContentPresenter Margin="15,10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                      ContentSource="Header" />
+                                                                </Border>
+
+
+                                                                <!--  Output  -->
+                                                                <ItemsControl Grid.Column="2" Focusable="False"
+                                                                              ItemsSource="{TemplateBinding Output}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <nodify:NodeOutput Style="{StaticResource NodeOutputStyle}" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </nodify:Node.Style>
+
+                                </nodify:Node>
+                            </DataTemplate>
+
+                            <!--  WorkGroup  -->
+                            <DataTemplate DataType="{x:Type vms:WorkGroup}">
+                                <nodify:GroupingNode Header="{Binding}"
+                                                     HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
+                                                     CanResize="{Binding IsExpanded}"
+                                                     ActualSize="{Binding DesiredSize, Mode=TwoWay}"
+                                                     MovementMode="Self">
+                                    <nodify:GroupingNode.HeaderTemplate>
+                                        <DataTemplate DataType="{x:Type vms:WorkGroup}">
+                                            <TextBlock MinWidth="80" Margin="5" Padding="5"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding WorkName}" />
+                                        </DataTemplate>
+                                    </nodify:GroupingNode.HeaderTemplate>
+
+                                    <Grid>
+
+                                        <Grid Visibility="{Binding IsExpanded, Converter={twcc:BoolVisibilityConverter}}">
+                                            <nodify:NodifyEditor DataContext="{Binding InnerEngine}"
+                                                                 ItemsSource="{Binding Children}"
+                                                                 Connections="{Binding Connections}"
+                                                                 SelectedItems="{Binding SelectedTools}"
+                                                                 DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                                                                 PendingConnection="{Binding PendingConnection}"
+                                                                 PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                                                                 ConnectionTemplate="{StaticResource LineConnectionTemplate}"
+                                                                 ItemContainerStyle="{StaticResource ItemContainerStyle}"
+                                                                 HasCustomContextMenu="True" Background="Transparent" GridCellSize="15"
+                                                                 AllowDrop="True" Drop="OnDropNode">
+                                                <nodify:NodifyEditor.InputBindings>
+                                                    <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
+                                                </nodify:NodifyEditor.InputBindings>
+                                            </nodify:NodifyEditor>
+                                        </Grid>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Margin="0,0,5,10" Padding="5" HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top">
+                                                <ItemsControl ItemsSource="{Binding Inputs}" Focusable="False">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <nodify:NodeInput />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
+
+                                            <Border Grid.Column="2" Margin="5,0,0,10" Padding="5"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Top">
+                                                <ItemsControl ItemsSource="{Binding Outputs}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <nodify:NodeOutput />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
+
+                                        </Grid>
+
+                                    </Grid>
+                                </nodify:GroupingNode>
+                            </DataTemplate>
+
+                        </nodify:NodifyEditor.Resources>
+
+                    </nodify:NodifyEditor>
+
+                    <Grid Panel.ZIndex="-2" Background="{StaticResource LargeGridLinesDrawingBrush}" />
+
+                    <Expander HorizontalAlignment="Right" VerticalAlignment="Bottom" Header="单击 隐藏/显示 提示">
+                        <Expander.Style>
+                            <Style TargetType="{x:Type Expander}">
+                                <Setter Property="IsExpanded" Value="False" />
+                                <Setter Property="Margin" Value="1" />
+                                <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                                <Setter Property="BorderBrush" Value="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type Expander}">
+                                            <DockPanel LastChildFill="True">
+                                                <CheckBox x:Name="PART_Header"
+                                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                          Background="{TemplateBinding Background}"
+                                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                                          Content="{TemplateBinding Header}"
+                                                          Cursor="Hand"
+                                                          IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                    <CheckBox.Template>
+                                                        <ControlTemplate TargetType="{x:Type CheckBox}">
+                                                            <Border Padding="{TemplateBinding Padding}"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                                    CornerRadius="3">
+                                                                <ContentPresenter Content="{TemplateBinding Content}" />
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </CheckBox.Template>
+                                                </CheckBox>
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                                                    <ContentPresenter x:Name="PART_Content"
+                                                                      Margin="{TemplateBinding Padding}"
+                                                                      Focusable="False" />
+                                                </Border>
+
+                                            </DockPanel>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsExpanded" Value="True">
+                                                    <Setter TargetName="PART_Content" Property="Visibility" Value="Visible" />
+                                                    <Setter TargetName="PART_Header" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                </Trigger>
+                                                <Trigger Property="IsExpanded" Value="False">
+                                                    <Setter TargetName="PART_Content" Property="Visibility" Value="Collapsed" />
+                                                    <Setter TargetName="PART_Header" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Border.NonActive}" />
+                                                </Trigger>
+                                                <Trigger Property="ExpandDirection" Value="Right">
+                                                    <Setter TargetName="PART_Header" Property="LayoutTransform">
+                                                        <Setter.Value>
+                                                            <RotateTransform Angle="90" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Setter TargetName="PART_Header" Property="DockPanel.Dock" Value="Right" />
+                                                    <Setter TargetName="PART_Content" Property="DockPanel.Dock" Value="Left" />
+                                                </Trigger>
+                                                <Trigger Property="ExpandDirection" Value="Down">
+                                                    <Setter TargetName="PART_Header" Property="DockPanel.Dock" Value="Top" />
+                                                    <Setter TargetName="PART_Content" Property="DockPanel.Dock" Value="Bottom" />
+                                                </Trigger>
+                                                <Trigger Property="ExpandDirection" Value="Up">
+                                                    <Setter TargetName="PART_Header" Property="DockPanel.Dock" Value="Bottom" />
+                                                    <Setter TargetName="PART_Content" Property="DockPanel.Dock" Value="Top" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Expander.Style>
+                        <ScrollViewer MaxWidth="360" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="10" IsHitTestVisible="False">
+                                <StackPanel.Resources>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Margin" Value="0,5" />
+                                    </Style>
+                                </StackPanel.Resources>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Ctrl + A" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 全选/取消选择（所有工具）" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Ctrl + 鼠标左键点击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 选择/取消选择该工具" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Alt + 鼠标左键点击已经连接的点" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 断开连接" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="鼠标滚轮滚动" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 缩放画布" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="鼠标右键在画布上按住不放" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 移动画布" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="鼠标右键单击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 显示该工具菜单" /></TextBlock>
+
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Delete键" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 删除已选择的工具" /></TextBlock>
+                                <!--<TextBlock TextWrapping="Wrap">
+                               <Run Foreground="LimeGreen" FontWeight="Bold" Text="C键"/>
+                               <Run Text=" "/>
+                               <Run Text=": 组合已选择的工具"/>
+                       </TextBlock>-->
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="连接" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 从一个输出点（绿色圈）拖起一个连接，然后在一个输入点（蓝色圈）放下，将形成一条连接;" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="数据显示" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 鼠标悬停在某个输入/输出点上，可以看到该点的数据值;" /></TextBlock>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Expander>
+                </Grid>
+            </mah:ClipBorder>
+
+        </Grid>
+
+        <Grid Grid.Column="2" Width="240">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="5">
+                <TextBlock Margin="6,3" HorizontalAlignment="Left" DockPanel.Dock="Top"
+                           Text="工作流程" />
+                <TreeView mah:ControlsHelper.CornerRadius="5"
+                          ItemsSource="{Binding WorkFlowEngine.Children}"
+                          BorderThickness="1"
+                          BorderBrush="{DynamicResource Gray50}">
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate DataType="vms:WorkGroup" ItemsSource="{Binding InnerEngine.Children}">
+                            <DockPanel Margin="5">
+                                <TextBlock Text="{Binding IndexInParentString}" />
+                                <TextBlock Text="{Binding WorkName}" />
+                            </DockPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </DockPanel>
+
+            <DockPanel Grid.Row="1" Margin="5">
+                <TextBlock Margin="6,3" HorizontalAlignment="Left" DockPanel.Dock="Top"
+                           Text="属性" />
+
+                <Border CornerRadius="5" BorderThickness="1"
+                        BorderBrush="{DynamicResource Gray50}">
+                    <ContentPresenter Content="{Binding WorkFlowEngine.WorkSettingView}" />
+                </Border>
+
+            </DockPanel>
+        </Grid>
+
+    </Grid>
+</ctrls:UserControlBase>

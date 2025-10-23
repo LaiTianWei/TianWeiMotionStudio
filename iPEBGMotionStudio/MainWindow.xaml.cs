@@ -1,4 +1,6 @@
-﻿using PropertyChanged;
+﻿using iPEBGMotionStudio.Views;
+using PropertyChanged;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using TianWeiToolsPro.Common.Extensions;
 using TianWeiToolsPro.Common.Mvvm;
@@ -27,15 +29,9 @@ public partial class MainWindow : FilletWindow
 
     public string MainWindowTitle { get; set; }
 
-    public int TabSelectedIndex { get; set; }
+    public NodifyObservableCollection<WorkFlowEditView> Editors { get; } = [];
 
-    public NodifyObservableCollection<EditorViewModel> Editors { get; } = [];
-
-    public EditorViewModel SelectedEditor
-    { 
-        get;
-        set; 
-    }
+    public WorkFlowEditView SelectedEditor { get; set; }
 
     public bool AutoSelectNewEditor { get; set; } = true;
 
@@ -56,48 +52,8 @@ public partial class MainWindow : FilletWindow
     public MainWindow()
     {
         InitializeComponent();
-
-        Editors.WhenAdded((editor) =>
-        {
-            if (AutoSelectNewEditor || Editors.Count == 1)
-            {
-                SelectedEditor = editor;
-            }
-            editor.OnOpenInnerCalculator += OnOpenInnerCalculator;
-        })
-        .WhenRemoved((editor) =>
-        {
-            editor.OnOpenInnerCalculator -= OnOpenInnerCalculator;
-            var childEditors = Editors.Where(ed => ed.Parent == editor).ToList();
-            childEditors.ForEach(ed => Editors.Remove(ed));
-        });
-        Editors.Add(new EditorViewModel
-        {
-            Name = $"Editor {Editors.Count + 1}"
-        });
         Init();
         DataContext = this;
-    }
-
-
-
-    protected override void Init()
-    {
-        InitFields();
-        InitCommands();
-        InitProperties();
-    }
-
-    protected override void InitFields()
-    {
-        //初始化操作界面
-        InitViews();
-    }
-
-
-    private void InitViews()
-    {
-
     }
 
 
@@ -108,18 +64,37 @@ public partial class MainWindow : FilletWindow
     }
 
 
-
-    protected override void InitProperties()
-    {
-      
-    }
-
     protected override void InitEvents()
     {
-        base.InitEvents();
+        Editors.WhenAdded(OnEditorAdded);
+        Editors.WhenRemoved(OnEditorRemoved);
+
+        WorkFlowEditView view = new()
+        {
+            EditorName = $"Editor {Editors.Count + 1}"
+        };
+        Editors.Add(view);
     }
 
-    private void OnOpenInnerCalculator(EditorViewModel parentEditor, WorkFlowEngine engine)
+    private void OnEditorAdded(WorkFlowEditView editor)
+    {
+        if (AutoSelectNewEditor || Editors.Count == 1)
+        {
+            SelectedEditor = editor;
+        }
+        editor.OnOpenInnerCalculator += OnOpenInnerCalculator;
+    }
+
+
+    private void OnEditorRemoved(WorkFlowEditView editor)
+    {
+        editor.OnOpenInnerCalculator -= OnOpenInnerCalculator;
+        var childEditors = Editors.Where(ed => ed.Parent == editor).ToList();
+        childEditors.ForEach(ed => Editors.Remove(ed));
+    }
+
+
+    private void OnOpenInnerCalculator(WorkFlowEditView parentEditor, WorkFlowEngine engine)
     {
         var editor = Editors.FirstOrDefault(e => e.WorkFlowEngine == engine);
         if (editor != null)
@@ -128,11 +103,11 @@ public partial class MainWindow : FilletWindow
         }
         else
         {
-            var childEditor = new EditorViewModel
+            var childEditor = new WorkFlowEditView
             {
-                Parent = parentEditor,
+                EditorParent = parentEditor,
                 WorkFlowEngine = engine,
-                Name = $"[Inner] Editor {Editors.Count + 1}"
+                EditorName = $"[Inner] Editor {Editors.Count + 1}"
             };
             Editors.Add(childEditor);
         }
@@ -165,11 +140,11 @@ public partial class MainWindow : FilletWindow
 
     private void AddEditorAction()
     {
-        EditorViewModel viewModel = new()
+        WorkFlowEditView view = new()
         {
-            Name = $"Editor {Editors.Count + 1}"
+            EditorName = $"Editor {Editors.Count + 1}"
         };
-        Editors.Add(viewModel);
+        Editors.Add(view);
     }
 
     private bool CanCloseEditor(Guid? guid)
@@ -177,11 +152,11 @@ public partial class MainWindow : FilletWindow
         return Editors.Count > 0 && SelectedEditor != null;
     }
 
+
     private void CloseEditorAction(Guid? id)
     {
         Editors.RemoveOne(editor => editor.Id == id);
     }
-
 
 
     #endregion

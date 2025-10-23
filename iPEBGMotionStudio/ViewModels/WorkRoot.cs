@@ -13,7 +13,7 @@ public class WorkRoot : WorkBase
 
     public WorkRoot()
     {
-        Connector defaultOutput = new(null, ParaTypes.None, Id);
+        ConnectorViewModel defaultOutput = new(null, ParaTypes.None, Id);
         Outputs.Add(defaultOutput);
     }
 

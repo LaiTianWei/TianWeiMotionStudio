@@ -23,7 +23,8 @@
 
             <sys:Double x:Key="IconSize">20</sys:Double>
 
-            <SolidColorBrush x:Key="GridLinesBrush" o:Freeze="True" Color="#7F808080" />
+            <SolidColorBrush x:Key="GridLinesBrush" o:Freeze="True"
+                             Color="#7F808080" />
 
             <GeometryDrawing x:Key="SmallGridGeometry"
                              Brush="{DynamicResource GridLinesBrush}"
@@ -60,16 +61,18 @@
             </ControlTemplate>
 
             <ControlTemplate x:Key="SquareConnectorTemplate" TargetType="Control">
-                <Rectangle Width="14" Height="14" StrokeDashCap="Round"
-                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                <Rectangle Width="14" Height="14"
+                           StrokeDashCap="Round" StrokeLineJoin="Round"
+                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                            Stroke="{TemplateBinding BorderBrush}"
                            Fill="{TemplateBinding Background}"
                            StrokeThickness="2" />
             </ControlTemplate>
 
             <ControlTemplate x:Key="TriangleConnectorTemplate" TargetType="Control">
-                <Polygon Width="14" Height="14" Points="1,13 13,13 7,1"
-                         StrokeDashCap="Round" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                <Polygon Width="14" Height="14"
+                         Points="1,13 13,13 7,1" StrokeDashCap="Round"
+                         StrokeLineJoin="Round" StrokeStartLineCap="Round"
                          StrokeEndLineCap="Round"
                          Stroke="{TemplateBinding BorderBrush}"
                          Fill="{TemplateBinding Background}"
@@ -163,7 +166,8 @@
                                                       ItemsSource="{TemplateBinding Input}" />
 
                                         <!--  Separator  -->
-                                        <Separator x:Name="PARA_Separator" Grid.Row="1" Margin="2,5"
+                                        <Separator x:Name="PARA_Separator" Grid.Row="1"
+                                                   Margin="2,5"
                                                    Background="{StaticResource AnimatedBrush}" />
 
 
@@ -176,7 +180,8 @@
                                     </Grid>
 
                                     <!--  Footer  -->
-                                    <Border Grid.Row="2" Grid.ColumnSpan="3" Padding="6,4"
+                                    <Border Grid.Row="2" Grid.ColumnSpan="3"
+                                            Padding="6,4"
                                             Background="{TemplateBinding FooterBrush}"
                                             CornerRadius="0,0,3,3"
                                             Visibility="{TemplateBinding HasFooter,
@@ -241,8 +246,8 @@
 
                                 <StackPanel Margin="{TemplateBinding Padding}" Orientation="Horizontal">
 
-                                    <Control x:Name="PART_Connector" Margin="5" VerticalAlignment="Center"
-                                             Background="Transparent"
+                                    <Control x:Name="PART_Connector" Margin="5"
+                                             VerticalAlignment="Center" Background="Transparent"
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              Focusable="False"
                                              Template="{TemplateBinding ConnectorTemplate}" />
@@ -318,7 +323,8 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type nodify:NodeOutput}">
                             <Grid Background="{TemplateBinding Background}">
-                                <Border x:Name="Highlight" Visibility="Collapsed" CornerRadius="3"
+                                <Border x:Name="Highlight" Visibility="Collapsed"
+                                        CornerRadius="3"
                                         OpacityMask="{StaticResource FadeOpacityMask}"
                                         Background="{TemplateBinding BorderBrush}" />
 
@@ -327,8 +333,9 @@
 
                                     <ContentPresenter ContentSource="Header" />
 
-                                    <Control x:Name="PART_Connector" Margin="5" VerticalAlignment="Center"
-                                             Focusable="False" Background="Transparent"
+                                    <Control x:Name="PART_Connector" Margin="5"
+                                             VerticalAlignment="Center" Focusable="False"
+                                             Background="Transparent"
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              Template="{TemplateBinding ConnectorTemplate}" />
                                 </StackPanel>
@@ -416,8 +423,9 @@
                 <RowDefinition />
             </Grid.RowDefinitions>
 
-            <twc:ToggleIconButton x:Name="TgBtnShowMenu" Grid.Row="0" Width="64"
-                                  Height="50" HorizontalAlignment="Left"
+            <twc:ToggleIconButton x:Name="TgBtnShowMenu" Grid.Row="0"
+                                  Width="64" Height="50"
+                                  HorizontalAlignment="Left"
                                   Content="{iconPacks:Unicons Height={StaticResource IconSize},
                                                               Kind=BarsSolid,
                                                               Width={StaticResource IconSize}}"
@@ -428,7 +436,8 @@
                           BorderBrush="{StaticResource Accent100}"
                           IsChecked="{Binding IsChecked, ElementName=TgBtnShowMenu, Mode=TwoWay}"
                           Style="{DynamicResource TianWeiToolsPro.Controls.HorizontalDockMenuBase}">
-                <TreeView Width="auto" Padding="0,0,10,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <TreeView Width="auto" Padding="0,0,10,0"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <TreeView.Resources>
 
                         <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase}" TargetType="twc:TreeViewItemEx">
@@ -460,8 +469,9 @@
                             <Setter Property="ItemTemplate">
                                 <Setter.Value>
                                     <DataTemplate DataType="vms:WorkInfos">
-                                        <Border Width="50" Height="45" Margin="5,5,10,10"
-                                                Background="#CCE65100" CornerRadius="5" MouseMove="OnNodeDrag"
+                                        <Border Width="50" Height="45"
+                                                Margin="5,5,10,10" Background="#CCE65100"
+                                                CornerRadius="5" MouseMove="OnNodeDrag"
                                                 ToolTip="{Binding Title}">
 
                                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -592,7 +602,8 @@
                 <twc:IconButton Icon="{iconPacks:Material Kind=Ungroup}" ToolTip="取消组合" />
             </WrapPanel>
 
-            <mah:ClipBorder Grid.Row="1" Margin="5" BorderThickness="1"
+            <mah:ClipBorder Grid.Row="1" Margin="5"
+                            BorderThickness="1"
                             BorderBrush="{DynamicResource Gray50}"
                             CornerRadius="5">
                 <Grid>
@@ -602,7 +613,8 @@
                                          ConnectionTemplate="{StaticResource LineConnectionTemplate}"
                                          Connections="{Binding Connections}"
                                          DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
-                                         DisplayConnectionsOnTop="True" Drop="OnDropNode" GridCellSize="10"
+                                         DisplayConnectionsOnTop="True" Drop="OnDropNode"
+                                         GridCellSize="10"
                                          ItemContainerStyle="{StaticResource ItemContainerStyle}"
                                          ItemsSource="{Binding Children}"
                                          PendingConnection="{Binding PendingConnection}"
@@ -634,8 +646,8 @@
 
                                                     <!--  Header  -->
                                                     <Border Background="{TemplateBinding HeaderBrush}">
-                                                        <ContentPresenter Margin="15,6" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                          ContentSource="Header" />
+                                                        <ContentPresenter Margin="15,6" HorizontalAlignment="Center"
+                                                                          VerticalAlignment="Center" ContentSource="Header" />
                                                     </Border>
 
 
@@ -693,8 +705,8 @@
 
                                                                 <!--  Header  -->
                                                                 <Border Grid.Column="1" Background="{TemplateBinding HeaderBrush}">
-                                                                    <ContentPresenter Margin="15,10" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                                      ContentSource="Header" />
+                                                                    <ContentPresenter Margin="15,10" HorizontalAlignment="Center"
+                                                                                      VerticalAlignment="Center" ContentSource="Header" />
                                                                 </Border>
 
 
@@ -728,8 +740,8 @@
                                                      MovementMode="Self">
                                     <nodify:GroupingNode.HeaderTemplate>
                                         <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                            <TextBlock MinWidth="80" Margin="5" Padding="5"
-                                                       VerticalAlignment="Center"
+                                            <TextBlock MinWidth="80" Margin="5"
+                                                       Padding="5" VerticalAlignment="Center"
                                                        Text="{Binding WorkName}" />
                                         </DataTemplate>
                                     </nodify:GroupingNode.HeaderTemplate>
@@ -746,8 +758,9 @@
                                                                  PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
                                                                  ConnectionTemplate="{StaticResource LineConnectionTemplate}"
                                                                  ItemContainerStyle="{StaticResource ItemContainerStyle}"
-                                                                 HasCustomContextMenu="True" Background="Transparent" GridCellSize="15"
-                                                                 AllowDrop="True" Drop="OnDropNode">
+                                                                 HasCustomContextMenu="True" Background="Transparent"
+                                                                 GridCellSize="15" AllowDrop="True"
+                                                                 Drop="OnDropNode">
                                                 <nodify:NodifyEditor.InputBindings>
                                                     <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
                                                 </nodify:NodifyEditor.InputBindings>
@@ -761,8 +774,8 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Margin="0,0,5,10" Padding="5" HorizontalAlignment="Left"
-                                                    VerticalAlignment="Top">
+                                            <Border Margin="0,0,5,10" Padding="5"
+                                                    HorizontalAlignment="Left" VerticalAlignment="Top">
                                                 <ItemsControl ItemsSource="{Binding Inputs}" Focusable="False">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
@@ -777,8 +790,9 @@
                                                 </ItemsControl>
                                             </Border>
 
-                                            <Border Grid.Column="2" Margin="5,0,0,10" Padding="5"
-                                                    HorizontalAlignment="Right" VerticalAlignment="Top">
+                                            <Border Grid.Column="2" Margin="5,0,0,10"
+                                                    Padding="5" HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top">
                                                 <ItemsControl ItemsSource="{Binding Outputs}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
@@ -805,7 +819,8 @@
 
                     <Grid Panel.ZIndex="-2" Background="{StaticResource LargeGridLinesDrawingBrush}" />
 
-                    <Expander HorizontalAlignment="Right" VerticalAlignment="Bottom" Header="单击 隐藏/显示 提示">
+                    <Expander HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                              Header="单击 隐藏/显示 提示">
                         <Expander.Style>
                             <Style TargetType="{x:Type Expander}">
                                 <Setter Property="IsExpanded" Value="False" />
@@ -879,7 +894,8 @@
                                 </Setter>
                             </Style>
                         </Expander.Style>
-                        <ScrollViewer MaxWidth="360" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer MaxWidth="360" HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="10" IsHitTestVisible="False">
                                 <StackPanel.Resources>
                                     <Style TargetType="{x:Type TextBlock}">
@@ -887,26 +903,35 @@
                                     </Style>
                                 </StackPanel.Resources>
 
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Ctrl + A" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 全选/取消选择（所有工具）" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="Ctrl + A" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 全选/取消选择（所有工具）" /></TextBlock>
 
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Ctrl + 鼠标左键点击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 选择/取消选择该工具" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="Ctrl + 鼠标左键点击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 选择/取消选择该工具" /></TextBlock>
 
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Alt + 鼠标左键点击已经连接的点" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 断开连接" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="Alt + 鼠标左键点击已经连接的点" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 断开连接" /></TextBlock>
 
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="鼠标滚轮滚动" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 缩放画布" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="鼠标滚轮滚动" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 缩放画布" /></TextBlock>
 
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="鼠标右键在画布上按住不放" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 移动画布" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="鼠标右键在画布上按住不放" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 移动画布" /></TextBlock>
 
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="鼠标右键单击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 显示该工具菜单" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="鼠标右键单击工具" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 显示该工具菜单" /></TextBlock>
 
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="Delete键" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 删除已选择的工具" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="Delete键" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 删除已选择的工具" /></TextBlock>
                                 <!--<TextBlock TextWrapping="Wrap">
                                <Run Foreground="LimeGreen" FontWeight="Bold" Text="C键"/>
                                <Run Text=" "/>
                                <Run Text=": 组合已选择的工具"/>
                        </TextBlock>-->
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="连接" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 从一个输出点（绿色圈）拖起一个连接，然后在一个输入点（蓝色圈）放下，将形成一条连接;" /></TextBlock>
-                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen" Text="数据显示" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 鼠标悬停在某个输入/输出点上，可以看到该点的数据值;" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="连接" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 从一个输出点（绿色圈）拖起一个连接，然后在一个输入点（蓝色圈）放下，将形成一条连接;" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="Bold" Foreground="LimeGreen"
+                                         Text="数据显示" /><Run Text=" " /><Run Text=" " /><Run Text=" " /><Run Text=": 鼠标悬停在某个输入/输出点上，可以看到该点的数据值;" /></TextBlock>
                             </StackPanel>
                         </ScrollViewer>
                     </Expander>
@@ -922,8 +947,8 @@
             </Grid.RowDefinitions>
 
             <DockPanel Margin="5">
-                <TextBlock Margin="6,3" HorizontalAlignment="Left" DockPanel.Dock="Top"
-                           Text="工作流程" />
+                <TextBlock Margin="6,3" HorizontalAlignment="Left"
+                           DockPanel.Dock="Top" Text="工作流程" />
                 <TreeView mah:ControlsHelper.CornerRadius="5"
                           ItemsSource="{Binding WorkFlowEngine.Children}"
                           BorderThickness="1"
@@ -940,8 +965,8 @@
             </DockPanel>
 
             <DockPanel Grid.Row="1" Margin="5">
-                <TextBlock Margin="6,3" HorizontalAlignment="Left" DockPanel.Dock="Top"
-                           Text="属性" />
+                <TextBlock Margin="6,3" HorizontalAlignment="Left"
+                           DockPanel.Dock="Top" Text="属性" />
 
                 <Border CornerRadius="5" BorderThickness="1"
                         BorderBrush="{DynamicResource Gray50}">

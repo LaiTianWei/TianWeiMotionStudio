@@ -2,7 +2,7 @@
 
 public enum LogTypes
 {
-    Normal,
+    Infos,
     Warning,
     Debug,
     Error,

@@ -51,9 +51,9 @@ public static class LogServices
     {
         logger = new LoggerConfiguration()
             .MinimumLevel.Verbose()
-            .WriteTo.Logger(lg => lg.Filter.ByIncludingOnly(Matching.WithProperty<LogTypes>("position", p => p == LogTypes.Normal))
+            .WriteTo.Logger(lg => lg.Filter.ByIncludingOnly(Matching.WithProperty<LogTypes>("position", p => p == LogTypes.Infos))
                 .WriteTo.File(
-                LogFilePath(LogTypes.Normal),
+                LogFilePath(LogTypes.Infos),
                 outputTemplate: serilogOutputTemplate,
                 fileSizeLimitBytes: FileSizeLimit,
                 rollOnFileSizeLimit: true))
@@ -127,7 +127,7 @@ public static class LogServices
 
     public static void LogNormal(string infos)
     {
-        Log(infos, LogTypes.Normal);
+        Log(infos, LogTypes.Infos);
     }
 
 
@@ -137,7 +137,7 @@ public static class LogServices
     }
 
 
-    public static void LogPHM(string infos)
+    public static void LogWarning(string infos)
     {
         Log(infos, LogTypes.Warning);
     }

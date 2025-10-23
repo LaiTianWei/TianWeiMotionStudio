@@ -1,8 +1,12 @@
 ﻿using iPEBGMotionStudio.Controls;
+using iPEBGMotionStudio.Models;
 using iPEBGMotionStudio.Services;
-using System.Collections.Concurrent;
+using Nodify.Shared;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows.Data;
+using System.Windows.Threading;
 
 namespace iPEBGMotionStudio.Views;
 
@@ -12,23 +16,86 @@ public partial class LogModuleView : UserControlBase
 
     #region 字段
 
-    private readonly ConcurrentDictionary<LogTypes, (ObservableCollection<LogModel> Collection, object Lock)> logsRegistry = new();
+    private readonly object logLock = new();
+    private readonly List<LogModel> logCahe = [];
+    private readonly DispatcherTimer logUpdateTimer;
+
 
     #endregion
 
     #region 属性
 
-    public ObservableCollection<LogModel> NormalLogs { get; } = [];
+    public ObservableRangeCollection<LogModel> Logs { get; } = [];
 
-    public ObservableCollection<LogModel> DebugLogs { get; } = [];
+    private bool isShowInfos = true;
+    public bool IsShowInfos
+    {
+        get => isShowInfos;
+        set
+        {
+            if (isShowInfos != value)
+            {
+                isShowInfos = value;
+                RefreshLogs();
+            }
+        }
+    }
 
-    public ObservableCollection<LogModel> WarnningLogs { get; } = [];
+    private bool isShowDebugInfos = true;
+    public bool IsShowDebugInfos
+    {
+        get => isShowDebugInfos;
+        set
+        {
+            if (isShowDebugInfos != value)
+            {
+                isShowDebugInfos = value;
+                RefreshLogs();
+            }
+        }
+    }
 
-    public ObservableCollection<LogModel> ErrorLogs { get; } = [];
+    private bool isShowWarnningInfos = true;
+    public bool IsShowWarnningInfos
+    {
+        get => isShowWarnningInfos;
+        set
+        {
+            if (isShowWarnningInfos != value)
+            {
+                isShowWarnningInfos = value;
+                RefreshLogs();
+            }
+        }
+    }
 
-    public ObservableCollection<LogModel> ExceptionLogs { get; } = [];
+    private bool isShowErrorInfos = true;
+    public bool IsShowErrorInfos
+    {
+        get => isShowErrorInfos;
+        set
+        {
+            if (isShowErrorInfos != value)
+            {
+                isShowErrorInfos = value;
+                RefreshLogs();
+            }
+        }
+    }
 
-    public int LogSelectedIndex { get; set; }
+    private bool isShowExceptionInfos = true;
+    public bool IsShowExceptionInfos
+    {
+        get => isShowExceptionInfos;
+        set
+        {
+            if (isShowExceptionInfos != value)
+            {
+                isShowExceptionInfos = value;
+                RefreshLogs();
+            }
+        }
+    }
 
 
     #endregion
@@ -47,20 +114,19 @@ public partial class LogModuleView : UserControlBase
         InitializeComponent();
         Init();
         DataContext = this;
+
+        logUpdateTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(200)
+        };
+        logUpdateTimer.Tick += OnUpdateTimerTick;
+        logUpdateTimer.Start();
     }
 
 
     protected override void InitProperties()
     {
-        logsRegistry[LogTypes.Normal] = (NormalLogs, new object());
-        logsRegistry[LogTypes.Debug] = (DebugLogs, new object());
-        logsRegistry[LogTypes.Warning] = (WarnningLogs, new object());
-        logsRegistry[LogTypes.Error] = (ErrorLogs, new object());
-        logsRegistry[LogTypes.Exception] = (ExceptionLogs, new object());
-        foreach (var (collection, locker) in logsRegistry.Values)
-        {
-            BindingOperations.EnableCollectionSynchronization(collection, locker);
-        }
+        BindingOperations.EnableCollectionSynchronization(Logs, logLock);
     }
 
     protected override void InitCommands()
@@ -73,6 +139,7 @@ public partial class LogModuleView : UserControlBase
         LogServices.SubLogs(OnLogArrived);
     }
 
+
     #endregion
 
     #region  事件
@@ -80,29 +147,34 @@ public partial class LogModuleView : UserControlBase
 
     private void OnLogArrived(LogModel log)
     {
-        if (logsRegistry.TryGetValue(log.LogType, out var registryEntry))
+        lock (logLock)
         {
-            PushInfoToUI(registryEntry.Collection, registryEntry.Lock, log);
+            logCahe.Add(log);
         }
     }
 
-    /// <summary>将日志信息推送到UI</summary>
-    private void PushInfoToUI(ObservableCollection<LogModel> logs, object locker, LogModel log)
+    private void OnUpdateTimerTick(object sender, EventArgs e)
     {
-        lock (locker)
+        List<LogModel> newLogs;
+        lock (logLock)
         {
-            logs.Add(log);
-            if (logs.Count > 4096)
+            if (logCahe.Count == 0)
+                return;
+
+            newLogs = [.. logCahe];
+            logCahe.Clear();
+            var logsToAdd = newLogs.Where(ShouldDisplayLog).ToList();
+            if (logsToAdd.Count > 0)
             {
-                // 为了避免UI冻结，一次性移除多个元素比逐个移除更高效
-                for (int i = 0; i < 1024; i++)
-                {
-                    logs.RemoveAt(0);
-                }
+                Logs.AddRange(logsToAdd);
+            }
+
+            if (Logs.Count > 4096)
+            {
+                Logs.RemoveRange(Logs.Take(1024));
             }
         }
     }
-
 
     #endregion
 
@@ -110,19 +182,51 @@ public partial class LogModuleView : UserControlBase
 
     private void ClearLogs()
     {
-        // 将索引转换为 LogTypes 枚举
-        if (Enum.IsDefined(typeof(LogTypes), LogSelectedIndex))
+        lock (logLock)
         {
-            var logType = (LogTypes)LogSelectedIndex;
-            if (logsRegistry.TryGetValue(logType, out var registryEntry))
-            {
-                lock (registryEntry.Lock)
-                {
-                    registryEntry.Collection.Clear();
-                }
-            }
+            logCahe.Clear();
+            Logs.Clear();
         }
     }
+
+    private void RefreshLogs()
+    {
+        // 停止定时器以防止在刷新时发生冲突
+        logUpdateTimer.Stop();
+
+        // 立即处理所有挂起的日志
+        OnUpdateTimerTick(null, EventArgs.Empty);
+
+        lock (logLock)
+        {
+            var allLogs = Logs.Concat(logCahe).ToList();
+            Logs.Clear();
+            logCahe.Clear();
+
+            var filteredLogs = allLogs.Where(ShouldDisplayLog).ToList();
+            Logs.AddRange(filteredLogs);
+            
+            // 将未显示的日志放回缓存
+            var unshownLogs = allLogs.Except(filteredLogs);
+            logCahe.AddRange(unshownLogs);
+        }
+
+        logUpdateTimer.Start();
+    }
+
+    private bool ShouldDisplayLog(LogModel log)
+    {
+        return log.LogType switch
+        {
+            LogTypes.Infos => IsShowInfos,
+            LogTypes.Debug => IsShowDebugInfos,
+            LogTypes.Warning => IsShowWarnningInfos,
+            LogTypes.Error => IsShowErrorInfos,
+            LogTypes.Exception => IsShowExceptionInfos,
+            _ => true,
+        };
+    }
+
 
     #endregion
 

@@ -4,114 +4,84 @@
                        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                        xmlns:local="clr-namespace:iPEBGMotionStudio.Views"
+                       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                        xmlns:ctrls="clr-namespace:iPEBGMotionStudio.Controls"
+                       xmlns:models="clr-namespace:iPEBGMotionStudio.Models"
                        xmlns:twc="clr-namespace:TianWeiToolsPro.Controls;assembly=TianWeiToolsPro.Controls"
+                       xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
                        d:DesignHeight="300"
                        d:DesignWidth="800"
                        d:DataContext="{d:DesignInstance Type=local:LogModuleView}"
                        mc:Ignorable="d">
     <Grid>
-        <TabControl x:Name="LogHost"
-                    Grid.Row="1"
-                    Padding="0"
-                    SelectedIndex="{Binding LogSelectedIndex}"
-                    Background="{x:Null}">
-            <TabControl.Resources>
-                <Style x:Key="LogTextBoxStyle"
-                       TargetType="{x:Type TextBox}"
-                       BasedOn="{StaticResource MahApps.Styles.TextBox}">
-                    <Setter Property="Padding" Value="6,3" />
-                    <Setter Property="Margin" Value="0" />
-                    <Setter Property="HorizontalAlignment" Value="Left" />
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="IsReadOnly" Value="True" />
-                    <Setter Property="TextWrapping" Value="Wrap" />
-                    <Setter Property="Text" Value="{Binding Info, Mode=OneWay}" />
-                    <Setter Property="BorderThickness" Value="0" />
-                    <Setter Property="Cursor" Value="Arrow" />
-                    <Setter Property="Width" Value="{Binding ActualWidth, ElementName=LogHost, Mode=OneWay}" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <WrapPanel>
+            <WrapPanel.Resources>
+                <Style TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                    <Setter Property="Margin" Value="1" />
+                    <Setter Property="Padding" Value="20,6" />
+                    <!--<Setter Property="Background" Value="{DynamicResource Gray25}" />-->
+                    <Style.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderBrush" Value="{StaticResource Purple400}" />
+                        </Trigger>
+                    </Style.Triggers>
                 </Style>
+            </WrapPanel.Resources>
+            <ToggleButton Content="信息" IsChecked="{Binding IsShowInfos}" />
+            <ToggleButton Content="调试" IsChecked="{Binding IsShowDebugInfos}" />
+            <ToggleButton Content="警告" IsChecked="{Binding IsShowWarnningInfos}" />
+            <ToggleButton Content="错误" IsChecked="{Binding IsShowErrorInfos}" />
+            <ToggleButton Content="异常" IsChecked="{Binding IsShowExceptionInfos}" />
+            <twc:FilletButton Height="32" Margin="5"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                              Background="DodgerBlue"
+                              Command="{Binding ClearLogsCommand}"
+                              Content="清空信息" />
+        </WrapPanel>
 
-            </TabControl.Resources>
-
-            <twc:TabItemEx Header="输出">
-                <DataGrid ItemsSource="{Binding NormalLogs}" Style="{StaticResource DataGridStyle03}">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBox Style="{DynamicResource LogTextBoxStyle}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </twc:TabItemEx>
-
-            <twc:TabItemEx Header="调试">
-                <DataGrid ItemsSource="{Binding DebugLogs}" Style="{StaticResource DataGridStyle03}">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBox Style="{DynamicResource LogTextBoxStyle}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </twc:TabItemEx>
-
-            <twc:TabItemEx Header="警告">
-                <DataGrid ItemsSource="{Binding WarnningLogs}" Style="{StaticResource DataGridStyle03}">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBox Style="{DynamicResource LogTextBoxStyle}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </twc:TabItemEx>
-
-            <twc:TabItemEx Header="错误">
-                <DataGrid ItemsSource="{Binding ErrorLogs}" Style="{StaticResource DataGridStyle03}">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBox Style="{DynamicResource LogTextBoxStyle}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </twc:TabItemEx>
-
-            <twc:TabItemEx Header="异常">
-                <DataGrid ItemsSource="{Binding ExceptionLogs}" Style="{StaticResource DataGridStyle03}">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBox Style="{DynamicResource LogTextBoxStyle}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </twc:TabItemEx>
-
-        </TabControl>
-
-        <twc:FilletButton Height="32"
-                          Margin="5"
-                          HorizontalAlignment="Right"
-                          VerticalAlignment="Bottom"
-                          Command="{Binding ClearLogsCommand}"
-                          Content="清空信息" />
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Logs}"
+                  Style="{StaticResource DataGridStyle03}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="models:LogModel">
+                            <TextBox Text="{Binding Info,Mode=OneWay}">
+                                <TextBox.Style>
+                                    <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+                                        <Setter Property="Padding" Value="6,3" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="HorizontalAlignment" Value="Left" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="IsReadOnly" Value="True" />
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                        <Setter Property="Text" Value="{Binding Info, Mode=OneWay}" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="Cursor" Value="Arrow" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LogType}" Value="Warnning">
+                                                <Setter Property="Foreground" Value="Yellow" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding LogType}" Value="Error">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding LogType}" Value="Exception">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBox.Style>
+                            </TextBox>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
 
     </Grid>
 </ctrls:UserControlBase>

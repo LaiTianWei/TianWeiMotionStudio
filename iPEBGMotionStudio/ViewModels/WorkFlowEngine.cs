@@ -1,4 +1,5 @@
-﻿using iPEBGMotionStudio.Views;
+﻿using iPEBGMotionStudio.Services;
+using iPEBGMotionStudio.Views;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using TianWeiToolsPro.Common.Models;
@@ -23,10 +24,6 @@ public class WorkFlowEngine : WorkBase
     public NodifyObservableCollection<Connection> Connections { get; } = [];
 
     public PendingConnection PendingConnection { get; set; } = new PendingConnection();
-
-    public Page ShowingToolSettingView { get; set; }
-
-    public WriteableBitmap PreViewImage { get; set; }
 
     public bool IsWorkRunning { get; private set; }
 
@@ -200,16 +197,51 @@ public class WorkFlowEngine : WorkBase
 
     private bool CanStartConnection(ConnectorViewModel model)
     {
-        return (!IsWorkRunning && !IsWorkPaused) && model != null && !(model.IsConnected && model.IsInput);
+        if (IsWorkRunning)
+        {
+            LogServices.LogWarning("工作流运行中，无法创建连接！");
+            return false;
+        }
+
+        if (IsWorkPaused)
+        {
+            LogServices.LogWarning("工作流暂停中，无法创建连接！");
+            return false;
+        }
+
+        return model != null && !(model.IsConnected && model.IsInput);
     }
 
     private bool CanDeleteSelection()
     {
-        return (!IsWorkRunning && !IsWorkPaused) && SelectedTools != null && SelectedTools.Count > 0;
+        if (IsWorkRunning)
+        {
+            LogServices.LogWarning("工作流运行中，无法删除连接！");
+            return false;
+        }
+
+        if (IsWorkPaused)
+        {
+            LogServices.LogWarning("工作流暂停中，无法删除连接！");
+            return false;
+        }
+
+        return SelectedTools != null && SelectedTools.Count > 0;
     }
 
     private bool CanOperateTools(string obj)
     {
+        if (IsWorkRunning)
+        {
+            LogServices.LogWarning("工作流运行中，无法编辑工作流！");
+            return false;
+        }
+
+        if (IsWorkPaused)
+        {
+            LogServices.LogWarning("工作流暂停中，无法编辑工作流！");
+            return false;
+        }
         return SelectedTools != null && SelectedTools.Count > 1;
     }
 

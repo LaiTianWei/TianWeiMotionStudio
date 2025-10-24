@@ -21,7 +21,6 @@ public partial class WorkFlowEditView : UserControlBase
 
     #endregion
 
-
     #region 属性
 
     public ObservableCollection<LogModel> NormalLogs { get; } = [];
@@ -78,7 +77,7 @@ public partial class WorkFlowEditView : UserControlBase
         WorkFlowEngine = new WorkFlowEngine();
         logsRegistry[LogTypes.Infos] = (NormalLogs, new object());
         logsRegistry[LogTypes.Debug] = (DebugLogs, new object());
-        logsRegistry[LogTypes.Warning] = (WarnningLogs, new object());
+        logsRegistry[LogTypes.Warnning] = (WarnningLogs, new object());
         logsRegistry[LogTypes.Error] = (ErrorLogs, new object());
         logsRegistry[LogTypes.Exception] = (ExceptionLogs, new object());
         foreach (var (collection, locker) in logsRegistry.Values)
@@ -191,7 +190,6 @@ public partial class WorkFlowEditView : UserControlBase
     }
 
     #endregion
-
 
     #region 方法
 

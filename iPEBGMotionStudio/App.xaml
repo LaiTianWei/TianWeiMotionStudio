@@ -102,18 +102,17 @@
                 <Setter Property="CanUserDeleteRows" Value="False" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="mah:ControlsHelper.CornerRadius" Value="0,5,5,5" />
-                <Setter Property="GridLinesVisibility" Value="None" />
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="RowBackground" Value="Transparent" />
+                <!--<Setter Property="GridLinesVisibility" Value="None" />-->
+                <Setter Property="Background" Value="{x:Null}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Gray50}" />
-                <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Gray20}" />
+                <!--<Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Gray20}" />-->
                 <Setter Property="HeadersVisibility" Value="Column" />
                 <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
                 <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
                 <Setter Property="RowStyle">
                     <Setter.Value>
                         <Style BasedOn="{StaticResource MahApps.Styles.DataGridRow}" TargetType="DataGridRow">
-                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Background" Value="{x:Null}" />
                             <Style.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter Property="Background" Value="{StaticResource Gray10}" />
@@ -133,21 +132,6 @@
                         </Style>
                     </Setter.Value>
                 </Setter>
-            </Style>
-
-            <Style x:Key="LogTextBoxStyle"
-                   TargetType="{x:Type TextBox}"
-                   BasedOn="{StaticResource MahApps.Styles.TextBox}">
-                <Setter Property="Padding" Value="6,3" />
-                <Setter Property="Margin" Value="0" />
-                <Setter Property="HorizontalAlignment" Value="Left" />
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="IsReadOnly" Value="True" />
-                <Setter Property="TextWrapping" Value="Wrap" />
-                <Setter Property="Text" Value="{Binding Info, Mode=OneWay}" />
-                <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="Cursor" Value="Arrow" />
-                <Setter Property="Width" Value="{Binding ActualWidth, ElementName=LogHost, Mode=OneWay}" />
             </Style>
 
             <Style TargetType="TabControl">
@@ -174,27 +158,35 @@
 
             <Storyboard x:Key="AnimateBorder" RepeatBehavior="Forever">
                 <PointAnimation Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="1 0" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="1 0"
+                                Duration="0:0:2" />
                 <PointAnimation BeginTime="0:0:2"
                                 Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="1 1" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="1 1"
+                                Duration="0:0:2" />
                 <PointAnimation BeginTime="0:0:4"
                                 Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="0 1" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="0 1"
+                                Duration="0:0:2" />
                 <PointAnimation BeginTime="0:0:6"
                                 Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="0 0" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.StartPoint)" To="0 0"
+                                Duration="0:0:2" />
                 <PointAnimation Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="1 1" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="1 1"
+                                Duration="0:0:2" />
                 <PointAnimation BeginTime="0:0:2"
                                 Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="0 1" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="0 1"
+                                Duration="0:0:2" />
                 <PointAnimation BeginTime="0:0:4"
                                 Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="0 0" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="0 0"
+                                Duration="0:0:2" />
                 <PointAnimation BeginTime="0:0:6"
                                 Storyboard.Target="{StaticResource AnimatedBorderPlaceholder}"
-                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="1 0" Duration="0:0:2" />
+                                Storyboard.TargetProperty="BorderBrush.(LinearGradientBrush.EndPoint)" To="1 0"
+                                Duration="0:0:2" />
             </Storyboard>
 
 

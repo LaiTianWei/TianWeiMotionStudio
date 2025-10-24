@@ -1,4 +1,5 @@
-﻿using iPEBGMotionStudio.Services;
+﻿using iPEBGMotionStudio.Controls;
+using iPEBGMotionStudio.Services;
 using iPEBGMotionStudio.Views;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -18,6 +19,27 @@ public class WorkFlowEngine : WorkBase
 
     public override WorkTypes ToolType => WorkTypes.WorkEngine;
 
+    private WorkBase selectedWork;
+    public WorkBase SelectedWork
+    {
+        get => selectedWork;
+        set
+        {
+            selectedWork = value;
+            if (selectedWork is WorkGroup group)
+            {
+                WorkSettingView = new WorkGroupSettingView { WorkGroup = group };
+            }
+            else if (selectedWork is SingleAxisMotion axisMotion)
+            {
+                WorkSettingView = new SingleAxisMotionSettingView { ViewModel = axisMotion };
+            }
+            else if (selectedWork == null)
+            {
+                WorkSettingView = null;
+            }
+        }
+    }
 
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
 
@@ -29,7 +51,7 @@ public class WorkFlowEngine : WorkBase
 
     public bool IsWorkPaused { get; private set; }
 
-    public object WorkSettingView { get; private set; }
+    public UserControl WorkSettingView { get; private set; }
 
     #endregion
 
@@ -89,22 +111,16 @@ public class WorkFlowEngine : WorkBase
     {
         SelectedTools.WhenAdded(e =>
         {
-            if (e is WorkGroup group)
-            {
-                WorkSettingView = new WorkGroupSettingView { WorkGroup = group };
-            }
             RaisePropertyChanged(nameof(SelectedTools));
         });
 
         SelectedTools.WhenRemoved(e =>
         {
-            WorkSettingView = null;
             RaisePropertyChanged(nameof(SelectedTools));
         });
 
         SelectedTools.WhenCleared(e =>
         {
-            WorkSettingView = null;
             RaisePropertyChanged(nameof(SelectedTools));
         });
 

@@ -42,4 +42,10 @@
 		<PackageReference Include="WPF-UI.Tray" Version="4.0.3" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Compile Update="Views\SingleAxisMotionSettingView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	</ItemGroup>
+
 </Project>

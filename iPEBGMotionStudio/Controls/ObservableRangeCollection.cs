@@ -1,12 +1,14 @@
+using Nodify.Shared;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using TianWeiToolsPro.Common.Extensions;
 
 namespace iPEBGMotionStudio.Controls;
 
 /// <summary>
 /// Represents a dynamic data collection that provides notifications when items get added, removed, or when the whole list is refreshed.
-/// Provides methods to add and remove ranges of items.
+/// Provides methods to add and remove ranges of items efficiently.
 /// </summary>
 /// <typeparam name="T">The type of elements in the collection.</typeparam>
 public class ObservableRangeCollection<T> : ObservableCollection<T>
@@ -23,60 +25,78 @@ public class ObservableRangeCollection<T> : ObservableCollection<T>
 
     /// <summary>
     /// Adds the elements of the specified collection to the end of the ObservableCollection(Of T).
+    /// This implementation avoids firing a notification for each item added.
     /// </summary>
     public void AddRange(IEnumerable<T> collection)
     {
         ArgumentNullException.ThrowIfNull(collection);
 
         var itemsToAdd = collection.ToList();
-        if (!itemsToAdd.Any())
+        if (itemsToAdd.Count == 0)
         {
             return;
         }
 
         CheckReentrancy();
-        
-        int startingIndex = Count;
+
         foreach (var item in itemsToAdd)
         {
             Items.Add(item);
         }
 
-        OnPropertyChanged(new PropertyChangedEventArgs("Count"));
-        OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
-        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, itemsToAdd, startingIndex));
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
     }
 
-    /// <summary>
-    /// Removes the first occurrences of a specified range of objects from the ObservableCollection(Of T).
-    /// </summary>
+
+
     public void RemoveRange(IEnumerable<T> collection)
     {
         ArgumentNullException.ThrowIfNull(collection);
 
         var itemsToRemove = collection.ToList();
-        if (!itemsToRemove.Any())
+        if (itemsToRemove.Count == 0)
         {
             return;
         }
 
         CheckReentrancy();
 
-        var removedItems = new List<T>();
         foreach (var item in itemsToRemove)
         {
-            if (Items.Remove(item))
-            {
-                removedItems.Add(item);
-            }
+            Items.Remove(item);
+        }
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+
+    }
+
+    /// <summary>
+    /// Removes a range of elements from the <see cref="ObservableCollection{T}"/>.
+    /// </summary>
+    /// <param name="index">The zero-based starting index of the range of elements to remove.</param>
+    /// <param name="count">The number of elements to remove.</param>
+    public void RemoveRange(int index, int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+
+        if (index + count > Count)
+        {
+            throw new ArgumentException("The specified index and count exceed the collection bounds.");
         }
 
-        if (removedItems.Any())
+        if (count == 0)
         {
-            OnPropertyChanged(new PropertyChangedEventArgs("Count"));
-            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
-            // Using Reset is simpler if we can't guarantee the items were contiguous.
-            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+            return;
         }
+
+        CheckReentrancy();
+
+        for (int i = 0; i < count; i++)
+        {
+            Items.RemoveAt(index);
+        }
+
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
     }
 }

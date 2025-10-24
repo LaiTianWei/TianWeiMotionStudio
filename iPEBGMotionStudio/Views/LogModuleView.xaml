@@ -44,39 +44,45 @@
                               Content="清空信息" />
         </WrapPanel>
 
-        <DataGrid Grid.Row="1"
+        <DataGrid x:Name="LogHost" Grid.Row="1"
                   ItemsSource="{Binding Logs}"
                   Style="{StaticResource DataGridStyle03}">
             <DataGrid.Columns>
                 <DataGridTemplateColumn>
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models:LogModel">
-                            <TextBox Text="{Binding Info,Mode=OneWay}">
+                            <TextBox Name="PART_TextBox"
+                                     Width="{Binding ActualWidth, ElementName=LogHost, Mode=OneWay}"
+                                     Text="{Binding Info, Mode=OneWay}">
                                 <TextBox.Style>
                                     <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
-                                        <Setter Property="Padding" Value="6,3" />
-                                        <Setter Property="Margin" Value="0" />
-                                        <Setter Property="HorizontalAlignment" Value="Left" />
-                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Padding" Value="10,6" />
+                                        <Setter Property="Margin" Value="1" />
+                                        <Setter Property="Background" Value="{x:Null}" />
                                         <Setter Property="IsReadOnly" Value="True" />
                                         <Setter Property="TextWrapping" Value="Wrap" />
                                         <Setter Property="Text" Value="{Binding Info, Mode=OneWay}" />
                                         <Setter Property="BorderThickness" Value="0" />
                                         <Setter Property="Cursor" Value="Arrow" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding LogType}" Value="Warnning">
-                                                <Setter Property="Foreground" Value="Yellow" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding LogType}" Value="Error">
-                                                <Setter Property="Foreground" Value="Red" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding LogType}" Value="Exception">
-                                                <Setter Property="Foreground" Value="Red" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
                                     </Style>
                                 </TextBox.Style>
                             </TextBox>
+
+                            <DataTemplate.Triggers>
+                                <!--  Infos = 1, Warnning = 2, Debug = 4, Error = 8, Exception = 16,  -->
+                                <DataTrigger Binding="{Binding LogType}" Value="Warnning">
+                                    <Setter TargetName="PART_TextBox" Property="Foreground" Value="Yellow" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LogType}" Value="Debug">
+                                    <Setter TargetName="PART_TextBox" Property="Foreground" Value="DodgerBlue" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LogType}" Value="Error">
+                                    <Setter TargetName="PART_TextBox" Property="Foreground" Value="OrangeRed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LogType}" Value="Exception">
+                                    <Setter TargetName="PART_TextBox" Property="Foreground" Value="Red" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

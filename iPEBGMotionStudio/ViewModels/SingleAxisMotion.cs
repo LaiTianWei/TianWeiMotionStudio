@@ -1,13 +1,34 @@
 ﻿using iPEBGMotionStudio.Services;
+using PropertyChanged;
 using System.Diagnostics;
 using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
+[AddINotifyPropertyChangedInterface]
+public class AxisSettings
+{
+    public int CardNumber { get; set; } = 0;
+
+    public int AxisNumber { get; set; } = 0;
+
+    public double MaxSpeed { get; set; } = 20.0;
+
+    public double Acceleration { get; set; } = 10.0;
+
+    public double Deceleration { get; set; } = 10.0;
+
+    public double TargetPosition { get; set; } = 300.0;
+
+}
+
+
 
 public class SingleAxisMotion : WorkBase
 {
     public override string WorkName { get; set; } = "单轴运动";
+
+    public AxisSettings AxisSetting { get; set; } = new AxisSettings();
 
     public override WorkTypes ToolType => WorkTypes.SingleAxisMotion;
 

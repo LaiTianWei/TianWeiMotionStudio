@@ -71,6 +71,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
     <Style x:Key="{x:Type local:TabItemEx}"
            BasedOn="{StaticResource TianWeiToolsPro.Controls.TabItemExBase}"
            TargetType="{x:Type local:TabItemEx}" />

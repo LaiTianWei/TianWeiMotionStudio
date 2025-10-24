@@ -17,10 +17,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
                     <Grid Margin="{TemplateBinding Margin}" Background="Transparent">
-                        <Path Name="ExpandPath"
-                              Margin="10,5"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center"
+                        <Path Name="ExpandPath" Margin="10,5"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
                               Data="{StaticResource TreeArrow}"
                               Fill="{TemplateBinding Background}"
                               Stroke="{TemplateBinding Foreground}">
@@ -80,8 +78,7 @@
                             <RowDefinition Height="auto" />
                         </Grid.RowDefinitions>
 
-                        <mah:ClipBorder x:Name="MainBorder"
-                                        HorizontalAlignment="Stretch"
+                        <mah:ClipBorder x:Name="MainBorder" HorizontalAlignment="Stretch"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         BorderThickness="{TemplateBinding BorderThickness}"
@@ -95,12 +92,10 @@
 
                                 <ContentControl Grid.Column="0"
                                                 Margin="{TemplateBinding IconMargin}"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                 Content="{TemplateBinding Icon}"
                                                 Foreground="{TemplateBinding IconForeground}" />
-                                <ContentControl x:Name="PART_Header"
-                                                Grid.Column="1"
+                                <ContentControl x:Name="PART_Header" Grid.Column="1"
                                                 Margin="{TemplateBinding HeaderMargin}"
                                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -108,8 +103,7 @@
                                                 FontSize="{TemplateBinding FontSize}"
                                                 Foreground="{TemplateBinding Foreground}" />
 
-                                <ToggleButton x:Name="Checker"
-                                              Grid.Column="2"
+                                <ToggleButton x:Name="Checker" Grid.Column="2"
                                               ClickMode="Press"
                                               IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource Mode=TemplatedParent}, Mode=TwoWay}"
                                               Style="{DynamicResource TreeViewItemExToggleButtonStyle}" />
@@ -135,8 +129,7 @@
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard Storyboard.TargetProperty="AnimationFactor">
-                                        <DoubleAnimation From="0"
-                                                         To="1"
+                                        <DoubleAnimation From="0" To="1"
                                                          Duration="0:0:0.3">
                                             <DoubleAnimation.EasingFunction>
                                                 <PowerEase EasingMode="EaseOut" />
@@ -148,8 +141,7 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard Storyboard.TargetProperty="AnimationFactor">
-                                        <DoubleAnimation From="1"
-                                                         To="0"
+                                        <DoubleAnimation From="1" To="0"
                                                          Duration="0:0:0.3">
                                             <DoubleAnimation.EasingFunction>
                                                 <PowerEase EasingMode="EaseOut" />
@@ -178,6 +170,101 @@
         </Setter>
     </Style>
 
+    <Style x:Key="TianWeiToolsPro.Controls.TreeViewItemExBase2" TargetType="local:TreeViewItemEx"
+           BasedOn="{StaticResource {x:Type local:TreeViewItemEx}}">
+        <Setter Property="Margin" Value="5,0,0,0" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="HeaderMargin" Value="3" />
+        <Setter Property="Background" Value="{DynamicResource Gray15}" />
+        <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="IconForeground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:TreeViewItemEx">
+                    <Grid Background="Transparent">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="auto" />
+                        </Grid.RowDefinitions>
+
+                        <mah:ClipBorder x:Name="MainBorder"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="{TemplateBinding CornerRadius}">
+                            <Grid Margin="{TemplateBinding HeaderMargin}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+
+                                <ToggleButton x:Name="Checker" ClickMode="Press"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource Mode=TemplatedParent}, Mode=TwoWay}"
+                                              Style="{DynamicResource TreeViewItemExToggleButtonStyle}" />
+
+                                <ContentControl x:Name="PART_Header" Grid.Column="1"
+                                                Margin="{TemplateBinding HeaderMargin}"
+                                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                Content="{TemplateBinding Header}"
+                                                FontSize="{TemplateBinding FontSize}"
+                                                Foreground="{TemplateBinding Foreground}" />
+                            </Grid>
+                        </mah:ClipBorder>
+
+                        <Grid x:Name="PART_MenuRoot" Grid.Row="1">
+                            <Grid.Height>
+                                <MultiBinding Converter="{x:Static twcs:MultiConverter.Instance}">
+                                    <Binding ElementName="PART_MenuContainer" Path="DesiredSize.Height" />
+                                    <Binding Path="AnimationFactor" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
+                                </MultiBinding>
+                            </Grid.Height>
+                            <ItemsPresenter x:Name="PART_MenuContainer" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Grid>
+
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard Storyboard.TargetProperty="AnimationFactor">
+                                        <DoubleAnimation From="0" To="1"
+                                                         Duration="0:0:0.3">
+                                            <DoubleAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard Storyboard.TargetProperty="AnimationFactor">
+                                        <DoubleAnimation From="1" To="0"
+                                                         Duration="0:0:0.3">
+                                            <DoubleAnimation.EasingFunction>
+                                                <PowerEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter Property="Background" Value="{DynamicResource Gray30}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Checker" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource Gray30}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <Style BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase}" TargetType="local:TreeViewItemEx" />
 

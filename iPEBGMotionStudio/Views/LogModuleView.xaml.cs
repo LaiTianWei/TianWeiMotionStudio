@@ -1,10 +1,5 @@
 ﻿using iPEBGMotionStudio.Controls;
-using iPEBGMotionStudio.Models;
 using iPEBGMotionStudio.Services;
-using Nodify.Shared;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
 using System.Windows.Data;
 using System.Windows.Threading;
 
@@ -18,82 +13,102 @@ public partial class LogModuleView : UserControlBase
 
     private readonly object logLock = new();
     private readonly List<LogModel> logCahe = [];
-    private readonly DispatcherTimer logUpdateTimer;
 
 
     #endregion
 
     #region 属性
 
-    public ObservableRangeCollection<LogModel> Logs { get; } = [];
+    public ObservableRangeCollection<LogModel> Logs { get; set; } = [];
 
-    private bool isShowInfos = true;
+    public LogTypes DisplayLogTypes { get; set; } = LogTypes.Infos;
+
     public bool IsShowInfos
     {
-        get => isShowInfos;
+        get => DisplayLogTypes.HasFlag(LogTypes.Infos);
         set
         {
-            if (isShowInfos != value)
+            if (value)
             {
-                isShowInfos = value;
-                RefreshLogs();
+                DisplayLogTypes |= LogTypes.Infos;
             }
+            else
+            {
+                DisplayLogTypes &= ~LogTypes.Infos;
+            }
+            RefreshLogs();
         }
     }
 
-    private bool isShowDebugInfos = true;
     public bool IsShowDebugInfos
     {
-        get => isShowDebugInfos;
+        get => DisplayLogTypes.HasFlag(LogTypes.Debug);
         set
         {
-            if (isShowDebugInfos != value)
+            if (value)
             {
-                isShowDebugInfos = value;
-                RefreshLogs();
+                DisplayLogTypes |= LogTypes.Debug;
             }
+            else
+            {
+                DisplayLogTypes &= ~LogTypes.Debug;
+            }
+
+            RefreshLogs();
         }
     }
 
-    private bool isShowWarnningInfos = true;
     public bool IsShowWarnningInfos
     {
-        get => isShowWarnningInfos;
+        get => DisplayLogTypes.HasFlag(LogTypes.Warnning);
         set
         {
-            if (isShowWarnningInfos != value)
+            if (value)
             {
-                isShowWarnningInfos = value;
-                RefreshLogs();
+                DisplayLogTypes |= LogTypes.Warnning;
             }
+            else
+            {
+                DisplayLogTypes &= ~LogTypes.Warnning;
+            }
+
+            RefreshLogs();
         }
     }
 
-    private bool isShowErrorInfos = true;
     public bool IsShowErrorInfos
     {
-        get => isShowErrorInfos;
+        get => DisplayLogTypes.HasFlag(LogTypes.Error);
         set
         {
-            if (isShowErrorInfos != value)
+            if (value)
             {
-                isShowErrorInfos = value;
-                RefreshLogs();
+                DisplayLogTypes |= LogTypes.Error;
             }
+            else
+            {
+                DisplayLogTypes &= ~LogTypes.Error;
+            }
+
+            RefreshLogs();
         }
     }
 
-    private bool isShowExceptionInfos = true;
     public bool IsShowExceptionInfos
     {
-        get => isShowExceptionInfos;
+        get => DisplayLogTypes.HasFlag(LogTypes.Exception);
         set
         {
-            if (isShowExceptionInfos != value)
+            if (value)
             {
-                isShowExceptionInfos = value;
-                RefreshLogs();
+                DisplayLogTypes |= LogTypes.Exception;
             }
+            else
+            {
+                DisplayLogTypes &= ~LogTypes.Exception;
+            }
+
+            RefreshLogs();
         }
     }
 
@@ -114,15 +129,24 @@ public partial class LogModuleView : UserControlBase
         InitializeComponent();
         Init();
         DataContext = this;
-
-        logUpdateTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
-        {
-            Interval = TimeSpan.FromMilliseconds(200)
-        };
-        logUpdateTimer.Tick += OnUpdateTimerTick;
-        logUpdateTimer.Start();
+        StartLogTest();
     }
 
+    private static void StartLogTest()
+    {
+        Task.Factory.StartNew(() =>
+        {
+            while (true)
+            {
+                LogServices.LogNormal("这是一个信息测试日志");
+                LogServices.LogException("这是一个异常测试日志");
+                LogServices.LogError("这是一个错误测试日志");
+                LogServices.LogWarning("这是一个警告测试日志");
+                LogServices.LogDebug("这是一个调试测试日志");
+                Thread.Sleep(5);
+            }
+        });
+    }
 
     protected override void InitProperties()
     {
@@ -150,31 +174,21 @@ public partial class LogModuleView : UserControlBase
         lock (logLock)
         {
             logCahe.Add(log);
-        }
-    }
-
-    private void OnUpdateTimerTick(object sender, EventArgs e)
-    {
-        List<LogModel> newLogs;
-        lock (logLock)
-        {
-            if (logCahe.Count == 0)
-                return;
-
-            newLogs = [.. logCahe];
-            logCahe.Clear();
-            var logsToAdd = newLogs.Where(ShouldDisplayLog).ToList();
-            if (logsToAdd.Count > 0)
+            if (logCahe.Count > 8096)
             {
-                Logs.AddRange(logsToAdd);
+                logCahe.RemoveRange(0, 2024);
             }
-
+            if (ShouldDisplayLog(log))
+            {
+                Logs.Add(log);
+            }
             if (Logs.Count > 4096)
             {
-                Logs.RemoveRange(Logs.Take(1024));
+                Logs.RemoveRange(0, 1024);
             }
         }
     }
+
 
     #endregion
 
@@ -191,40 +205,21 @@ public partial class LogModuleView : UserControlBase
 
     private void RefreshLogs()
     {
-        // 停止定时器以防止在刷新时发生冲突
-        logUpdateTimer.Stop();
-
-        // 立即处理所有挂起的日志
-        OnUpdateTimerTick(null, EventArgs.Empty);
-
         lock (logLock)
         {
-            var allLogs = Logs.Concat(logCahe).ToList();
             Logs.Clear();
-            logCahe.Clear();
-
-            var filteredLogs = allLogs.Where(ShouldDisplayLog).ToList();
-            Logs.AddRange(filteredLogs);
-            
-            // 将未显示的日志放回缓存
-            var unshownLogs = allLogs.Except(filteredLogs);
-            logCahe.AddRange(unshownLogs);
+            var filteredLogs = logCahe.Where(ShouldDisplayLog).ToList();
+            if (filteredLogs.Count > 0)
+            {
+                Logs.AddRange(filteredLogs);
+            }
         }
-
-        logUpdateTimer.Start();
     }
+
 
     private bool ShouldDisplayLog(LogModel log)
     {
-        return log.LogType switch
-        {
-            LogTypes.Infos => IsShowInfos,
-            LogTypes.Debug => IsShowDebugInfos,
-            LogTypes.Warning => IsShowWarnningInfos,
-            LogTypes.Error => IsShowErrorInfos,
-            LogTypes.Exception => IsShowExceptionInfos,
-            _ => true,
-        };
+        return DisplayLogTypes.HasFlag(log.LogType);
     }
 
 

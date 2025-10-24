@@ -65,9 +65,9 @@ public static class LogServices
                 fileSizeLimitBytes: FileSizeLimit,
                 rollOnFileSizeLimit: true))
 
-            .WriteTo.Logger(lg => lg.Filter.ByIncludingOnly(Matching.WithProperty<LogTypes>("position", p => p == LogTypes.Warning))
+            .WriteTo.Logger(lg => lg.Filter.ByIncludingOnly(Matching.WithProperty<LogTypes>("position", p => p == LogTypes.Warnning))
                 .WriteTo.File(
-                LogFilePath(LogTypes.Warning),
+                LogFilePath(LogTypes.Warnning),
                 outputTemplate: serilogOutputTemplate,
                 fileSizeLimitBytes: FileSizeLimit,
                 rollOnFileSizeLimit: true))
@@ -139,7 +139,7 @@ public static class LogServices
 
     public static void LogWarning(string infos)
     {
-        Log(infos, LogTypes.Warning);
+        Log(infos, LogTypes.Warnning);
     }
 
 

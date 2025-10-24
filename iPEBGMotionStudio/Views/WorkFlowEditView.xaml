@@ -524,17 +524,6 @@
                         </ItemsControl>
                     </twc:TreeViewItemEx>
 
-                    <twc:TreeViewItemEx Header="逻辑运算" Icon="{iconPacks:PhosphorIcons Height={StaticResource IconSize}, Kind=MathOperations, Width={StaticResource IconSize}}">
-                        <ItemsControl Style="{DynamicResource ItemsControlStyle}">
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Abacus}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=Babel}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=CabinAFrame}" />
-                            <vms:WorkInfos Title="123" Icon="{iconPacks:Material Kind=DanceBallroom}" />
-                        </ItemsControl>
-                    </twc:TreeViewItemEx>
-
                 </TreeView>
 
             </twc:DockMenu>
@@ -619,6 +608,7 @@
                                          ItemsSource="{Binding Children}"
                                          PendingConnection="{Binding PendingConnection}"
                                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                                        SelectedItem="{Binding SelectedWork}"
                                          SelectedItems="{Binding SelectedTools}">
                         <nodify:NodifyEditor.InputBindings>
                             <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
@@ -940,19 +930,18 @@
 
         </Grid>
 
-        <Grid Grid.Column="2" Width="240">
-            <Grid.RowDefinitions>
-                <RowDefinition />
-                <RowDefinition />
-            </Grid.RowDefinitions>
-
-            <DockPanel Margin="5">
-                <TextBlock Margin="6,3" HorizontalAlignment="Left"
-                           DockPanel.Dock="Top" Text="工作流程" />
-                <TreeView mah:ControlsHelper.CornerRadius="5"
-                          ItemsSource="{Binding WorkFlowEngine.Children}"
-                          BorderThickness="1"
-                          BorderBrush="{DynamicResource Gray50}">
+        <TabControl Grid.Column="2" Width="300"
+                    Margin="5" mah:ControlsHelper.CornerRadius="5"
+                    TabStripPlacement="Bottom" BorderThickness="1"
+                    BorderBrush="{DynamicResource Gray50}">
+            <TabControl.Resources>
+                <Style TargetType="twc:TabItemEx" BasedOn="{StaticResource {x:Type twc:TabItemEx}}">
+                    <Setter Property="CornerRadius" Value="0,0,3,3" />
+                    <Setter Property="BorderThickness" Value="0" />
+                </Style>
+            </TabControl.Resources>
+            <twc:TabItemEx Header="工作流程">
+                <TreeView ItemsSource="{Binding WorkFlowEngine.Children}">
                     <TreeView.ItemTemplate>
                         <HierarchicalDataTemplate DataType="vms:WorkGroup" ItemsSource="{Binding InnerEngine.Children}">
                             <DockPanel Margin="5">
@@ -962,19 +951,10 @@
                         </HierarchicalDataTemplate>
                     </TreeView.ItemTemplate>
                 </TreeView>
-            </DockPanel>
-
-            <DockPanel Grid.Row="1" Margin="5">
-                <TextBlock Margin="6,3" HorizontalAlignment="Left"
-                           DockPanel.Dock="Top" Text="属性" />
-
-                <Border CornerRadius="5" BorderThickness="1"
-                        BorderBrush="{DynamicResource Gray50}">
-                    <ContentPresenter Content="{Binding WorkFlowEngine.WorkSettingView}" />
-                </Border>
-
-            </DockPanel>
-        </Grid>
-
+            </twc:TabItemEx>
+            <twc:TabItemEx Header="属性">
+                <ContentPresenter Content="{Binding WorkFlowEngine.WorkSettingView}" />
+            </twc:TabItemEx>
+        </TabControl>
     </Grid>
 </ctrls:UserControlBase>

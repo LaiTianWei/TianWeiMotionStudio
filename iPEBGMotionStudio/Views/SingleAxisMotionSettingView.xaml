@@ -4,191 +4,249 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vms="clr-namespace:iPEBGMotionStudio.ViewModels"
              xmlns:local="clr-namespace:iPEBGMotionStudio.Views"
              xmlns:twc="clr-namespace:TianWeiToolsPro.Controls;assembly=TianWeiToolsPro.Controls"
              d:DesignHeight="450"
              d:DataContext="{d:DesignInstance Type=local:SingleAxisMotionSettingView}"
-             d:DesignWidth="300"
+             d:DesignWidth="420"
              mc:Ignorable="d">
 
-    <TreeView>
-        <TreeView.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
 
-            <Style x:Key="TreeViewItemContainerStyle" TargetType="TreeViewItem"
-                   BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="TreeViewItem">
-                            <StackPanel>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" MinWidth="19" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition />
-                                    </Grid.RowDefinitions>
-                                    <!--  Note that the following do not work, but I believe the top 2 should?!  -->
-                                    <ToggleButton Name="Expander"
-                                                  IsChecked="{Binding Path=IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
-                                                  ClickMode="Press">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton">
-                                                <Setter Property="UIElement.Focusable" Value="false" />
-                                                <Setter Property="FrameworkElement.Width" Value="16" />
-                                                <Setter Property="FrameworkElement.Height" Value="16" />
-                                                <Setter Property="Control.Template">
-                                                    <Setter.Value>
-                                                        <ControlTemplate TargetType="ToggleButton">
-                                                            <Border Width="16" Height="16"
-                                                                    Padding="5,5,5,5" Background="#00FFFFFF">
-                                                                <Path Name="ExpandPath" Fill="#00FFFFFF"
-                                                                      Stroke="#FF989898">
-                                                                    <Path.Data>
-                                                                        <PathGeometry Figures="M0,0L0,6L6,0z" />
-                                                                    </Path.Data>
-                                                                    <Path.RenderTransform>
-                                                                        <RotateTransform Angle="135" CenterX="3" CenterY="3" />
-                                                                    </Path.RenderTransform>
-                                                                </Path>
-                                                            </Border>
-                                                            <ControlTemplate.Triggers>
-                                                                <Trigger Property="UIElement.IsMouseOver" Value="True">
-                                                                    <Setter TargetName="ExpandPath" Property="Shape.Stroke" Value="#FF1BBBFA" />
-                                                                    <Setter TargetName="ExpandPath" Property="Shape.Fill" Value="#00FFFFFF" />
-                                                                </Trigger>
-                                                                <Trigger Property="ToggleButton.IsChecked" Value="True">
-                                                                    <Setter TargetName="ExpandPath" Property="UIElement.RenderTransform">
-                                                                        <Setter.Value>
-                                                                            <RotateTransform Angle="180" CenterX="3" CenterY="3" />
-                                                                        </Setter.Value>
-                                                                    </Setter>
-                                                                    <Setter TargetName="ExpandPath" Property="Shape.Fill" Value="#FF595959" />
-                                                                    <Setter TargetName="ExpandPath" Property="Shape.Stroke" Value="#FF262626" />
-                                                                </Trigger>
-                                                            </ControlTemplate.Triggers>
-                                                        </ControlTemplate>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </Style>
-                                        </ToggleButton.Style>
-                                    </ToggleButton>
-                                    <Border x:Name="Bd" Grid.Column="1"
-                                            Padding="{TemplateBinding Control.Padding}"
-                                            HorizontalAlignment="Stretch"
-                                            BorderThickness="{TemplateBinding Border.BorderThickness}"
-                                            BorderBrush="{TemplateBinding Border.BorderBrush}"
-                                            Background="{TemplateBinding Panel.Background}"
-                                            SnapsToDevicePixels="True">
-                                        <ContentPresenter x:Name="PART_Header"
-                                                          HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}"
-                                                          Content="{TemplateBinding HeaderedContentControl.Header}"
-                                                          ContentTemplate="{TemplateBinding HeaderedContentControl.HeaderTemplate}"
-                                                          ContentStringFormat="{TemplateBinding HeaderedItemsControl.HeaderStringFormat}"
-                                                          ContentTemplateSelector="{TemplateBinding HeaderedItemsControl.HeaderTemplateSelector}"
-                                                          ContentSource="Header"
-                                                          SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
-                                    </Border>
-                                    <ItemsPresenter x:Name="ItemsHost" Grid.Row="1"
-                                                    Grid.Column="1" />
-                                </Grid>
-                            </StackPanel>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="TreeViewItem.IsExpanded" Value="False">
-                                    <Setter TargetName="ItemsHost" Property="UIElement.Visibility" Value="Collapsed" />
-                                </Trigger>
-                                <Trigger Property="ItemsControl.HasItems" Value="False">
-                                    <Setter TargetName="Expander" Property="UIElement.Visibility" Value="Hidden" />
-                                </Trigger>
-                                <Trigger Property="UIElement.IsEnabled" Value="False">
-                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
+        <DockPanel Margin="5">
+            <TextBlock Margin="5" VerticalAlignment="Center"
+                       Text="名称" />
+            <TextBox Margin="5,0" Text="{Binding ViewModel.WorkName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
 
-            <Style TargetType="twc:TreeViewItemEx" BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase2}">
-                <Setter Property="IsExpanded" Value="True" />
-                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="Margin" Value="0,1,10,1" />
-                <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
-                <Setter Property="ItemsPanel">
-                    <Setter.Value>
-                        <ItemsPanelTemplate>
-                            <StackPanel />
-                        </ItemsPanelTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
+        <TreeView Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <TreeView.Resources>
 
-            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                <Style x:Key="TreeViewItemContainerStyle"
+                       TargetType="{x:Type TreeViewItem}"
+                       BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type TreeViewItem}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" MinWidth="19" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <!--  Note that the following do not work, but I believe the top 2 should?!  -->
+                                        <ToggleButton x:Name="Expander"
+                                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource Mode=TemplatedParent}}"
+                                                      ClickMode="Press">
+                                            <ToggleButton.Style>
+                                                <Style TargetType="{x:Type ToggleButton}">
+                                                    <Setter Property="Focusable" Value="false" />
+                                                    <Setter Property="Width" Value="16" />
+                                                    <Setter Property="Height" Value="16" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                                                <Border Width="16" Height="16"
+                                                                        Padding="5,5,5,5" Background="#00FFFFFF">
+                                                                    <Path x:Name="ExpandPath" Fill="#00FFFFFF"
+                                                                          Stroke="#FF989898">
+                                                                        <Path.Data>
+                                                                            <PathGeometry Figures="M0,0L0,6L6,0z" />
+                                                                        </Path.Data>
+                                                                        <Path.RenderTransform>
+                                                                            <RotateTransform Angle="135" CenterX="3" CenterY="3" />
+                                                                        </Path.RenderTransform>
+                                                                    </Path>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="ExpandPath" Property="Stroke" Value="#FF1BBBFA" />
+                                                                        <Setter TargetName="ExpandPath" Property="Fill" Value="#00FFFFFF" />
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsChecked" Value="True">
+                                                                        <Setter TargetName="ExpandPath" Property="RenderTransform">
+                                                                            <Setter.Value>
+                                                                                <RotateTransform Angle="180" CenterX="3" CenterY="3" />
+                                                                            </Setter.Value>
+                                                                        </Setter>
+                                                                        <Setter TargetName="ExpandPath" Property="Fill" Value="#FF595959" />
+                                                                        <Setter TargetName="ExpandPath" Property="Stroke" Value="#FF262626" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ToggleButton.Style>
+                                        </ToggleButton>
+                                        <Border x:Name="Bd" Grid.Column="1"
+                                                Padding="{TemplateBinding Padding}"
+                                                HorizontalAlignment="Stretch"
+                                                BorderThickness="{TemplateBinding Border.BorderThickness}"
+                                                BorderBrush="{TemplateBinding Border.BorderBrush}"
+                                                Background="{TemplateBinding Panel.Background}"
+                                                SnapsToDevicePixels="True">
+                                            <ContentPresenter x:Name="PART_Header"
+                                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              Content="{TemplateBinding HeaderedContentControl.Header}"
+                                                              ContentTemplate="{TemplateBinding HeaderedContentControl.HeaderTemplate}"
+                                                              ContentStringFormat="{TemplateBinding HeaderStringFormat}"
+                                                              ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                                                              ContentSource="Header"
+                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        </Border>
+                                        <ItemsPresenter x:Name="ItemsHost" Grid.Row="1"
+                                                        Grid.Column="1" />
+                                    </Grid>
+                                </StackPanel>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsExpanded" Value="False">
+                                        <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                    <Trigger Property="HasItems" Value="False">
+                                        <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
 
-                <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
-                <Setter Property="ItemsPanel">
-                    <Setter.Value>
-                        <ItemsPanelTemplate>
-                            <StackPanel />
-                        </ItemsPanelTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
+                <Style TargetType="{x:Type twc:TreeViewItemEx}" BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase2}">
+                    <Setter Property="IsExpanded" Value="True" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Margin" Value="5,2" />
+                    <Setter Property="HeaderMargin" Value="5" />
+                    <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
+                    <Setter Property="ItemsPanel">
+                        <Setter.Value>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
 
-            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                <Setter Property="Padding" Value="10,5" />
-                <Setter Property="VerticalContentAlignment" Value="Center" />
-            </Style>
+                <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
 
-            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                <Setter Property="Margin" Value="10,5" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-            </Style>
+                    <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
+                    <Setter Property="ItemsPanel">
+                        <Setter.Value>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
 
-        </TreeView.Resources>
+                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+                    <Setter Property="Padding" Value="10,5" />
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                </Style>
 
-        <twc:TreeViewItemEx Header="流程相关设置">
+                <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+                    <Setter Property="Margin" Value="10,5" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
 
-            <DockPanel>
-                <TextBlock Text="名称" />
-                <TextBox Text="{Binding ViewModel.WorkName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            </DockPanel>
+            </TreeView.Resources>
 
-        </twc:TreeViewItemEx>
+            <twc:TreeViewItemEx Header="输入" ItemsSource="{Binding ViewModel.Inputs}">
+                <twc:TreeViewItemEx.ItemTemplate>
+                    <DataTemplate DataType="vms:ConnectorViewModel">
+                        <UniformGrid Columns="2">
+                            <DockPanel Margin="3">
+                                <TextBlock Margin="5,0" VerticalAlignment="Center"
+                                           Text="参数名称" />
+                                <TextBox MinWidth="60" Padding="5,2"
+                                         VerticalContentAlignment="Center"
+                                         Text="{Binding ParaName, Mode=TwoWay}" />
+                            </DockPanel>
+                            <DockPanel Margin="3">
+                                <TextBlock Margin="5,0" VerticalAlignment="Center"
+                                           Text="参数类型" />
+                                <ComboBox MinWidth="60" Padding="5,2"
+                                          ItemsSource="{Binding ParaTypeArray}"
+                                          SelectedItem="{Binding ParaType, Mode=TwoWay}" />
+                            </DockPanel>
+                        </UniformGrid>
+                    </DataTemplate>
+                </twc:TreeViewItemEx.ItemTemplate>
+            </twc:TreeViewItemEx>
 
-        <twc:TreeViewItemEx Header="轴运动参数设置">
+            <twc:TreeViewItemEx Header="输出" ItemsSource="{Binding ViewModel.Outputs}">
+                <twc:TreeViewItemEx.ItemTemplate>
+                    <DataTemplate DataType="vms:ConnectorViewModel">
+                        <UniformGrid Columns="2">
+                            <DockPanel Margin="3">
+                                <TextBlock Margin="5,0" VerticalAlignment="Center"
+                                           Text="参数名称" />
+                                <TextBox MinWidth="60" Padding="5,2"
+                                         VerticalContentAlignment="Center"
+                                         Text="{Binding ParaName, Mode=TwoWay}" />
+                            </DockPanel>
+                            <DockPanel Margin="3">
+                                <TextBlock Margin="5,0" VerticalAlignment="Center"
+                                           Text="参数类型" />
+                                <ComboBox MinWidth="60" Padding="5,2"
+                                          ItemsSource="{Binding ParaTypeArray}"
+                                          SelectedItem="{Binding ParaType, Mode=TwoWay}" />
+                            </DockPanel>
+                        </UniformGrid>
+                    </DataTemplate>
+                </twc:TreeViewItemEx.ItemTemplate>
+            </twc:TreeViewItemEx>
 
-            <DockPanel>
-                <TextBlock Text="运动卡号" />
-                <TextBox Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
-            </DockPanel>
+            <twc:TreeViewItemEx Header="轴运动参数设置">
+                <UniformGrid Columns="2">
+                    <UniformGrid.Resources>
+                        <Style TargetType="{x:Type DockPanel}">
+                            <Setter Property="Margin" Value="3" />
+                        </Style>
+                    </UniformGrid.Resources>
+                    <DockPanel>
+                        <TextBlock Text="运动卡号" />
+                        <TextBox Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
+                    </DockPanel>
 
-            <DockPanel>
-                <TextBlock Text="轴号" />
-                <TextBox Grid.Column="1" Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
-            </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="轴号" />
+                        <TextBox Grid.Column="1" Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
+                    </DockPanel>
 
-            <DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="加速度" />
+                        <TextBox Text="{Binding ViewModel.AxisSetting.Acceleration, Mode=TwoWay}" />
+                    </DockPanel>
 
-                <TextBlock Text="加速度" />
-                <TextBox Text="{Binding ViewModel.AxisSetting.Acceleration, Mode=TwoWay}" />
+                    <DockPanel>
+                        <TextBlock Text="减速度" />
+                        <TextBox Text="{Binding ViewModel.AxisSetting.Deceleration, Mode=TwoWay}" />
 
-            </DockPanel>
+                    </DockPanel>
 
-            <DockPanel>
-                <TextBlock Text="减速度" />
-                <TextBox Text="{Binding ViewModel.AxisSetting.Deceleration, Mode=TwoWay}" />
+                    <DockPanel>
+                        <TextBlock Text="最大速度" />
+                        <TextBox Text="{Binding ViewModel.AxisSetting.MaxSpeed, Mode=TwoWay}" />
+                    </DockPanel>
+                </UniformGrid>
+            </twc:TreeViewItemEx>
 
-            </DockPanel>
+        </TreeView>
 
-            <DockPanel>
-                <TextBlock Text="最大速度" />
-                <TextBox Text="{Binding ViewModel.AxisSetting.MaxSpeed, Mode=TwoWay}" />
-            </DockPanel>
-        </twc:TreeViewItemEx>
-
-    </TreeView>
+    </Grid>
 
 </UserControl>

@@ -16,7 +16,7 @@
                        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
                        d:DataContext="{d:DesignInstance Type=views:WorkFlowEditView}"
                        d:DesignHeight="720"
-                       d:DesignWidth="1280"
+                       d:DesignWidth="1440"
                        mc:Ignorable="d">
     <FrameworkElement.Resources>
         <ResourceDictionary>
@@ -414,7 +414,7 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
             <ColumnDefinition />
-            <ColumnDefinition Width="auto" />
+            <ColumnDefinition Width="400" />
         </Grid.ColumnDefinitions>
 
         <Grid>
@@ -608,7 +608,7 @@
                                          ItemsSource="{Binding Children}"
                                          PendingConnection="{Binding PendingConnection}"
                                          PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
-                                        SelectedItem="{Binding SelectedWork}"
+                                         SelectedItem="{Binding SelectedWork}"
                                          SelectedItems="{Binding SelectedTools}">
                         <nodify:NodifyEditor.InputBindings>
                             <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
@@ -930,9 +930,13 @@
 
         </Grid>
 
-        <TabControl Grid.Column="2" Width="300"
-                    Margin="5" mah:ControlsHelper.CornerRadius="5"
-                    TabStripPlacement="Bottom" BorderThickness="1"
+        <GridSplitter Grid.Column="2" Width="4"
+                      Margin="-2,0,0,0" HorizontalAlignment="Left"
+                      Background="Transparent" />
+
+        <TabControl Grid.Column="2" Margin="5"
+                    mah:ControlsHelper.CornerRadius="5" TabStripPlacement="Bottom"
+                    BorderThickness="1"
                     BorderBrush="{DynamicResource Gray50}">
             <TabControl.Resources>
                 <Style TargetType="twc:TabItemEx" BasedOn="{StaticResource {x:Type twc:TabItemEx}}">
@@ -943,7 +947,7 @@
             <twc:TabItemEx Header="工作流程">
                 <TreeView ItemsSource="{Binding WorkFlowEngine.Children}">
                     <TreeView.ItemTemplate>
-                        <HierarchicalDataTemplate DataType="vms:WorkGroup" ItemsSource="{Binding InnerEngine.Children}">
+                        <HierarchicalDataTemplate DataType="vms:WorkBase" ItemsSource="{Binding InnerEngine.Children}">
                             <DockPanel Margin="5">
                                 <TextBlock Text="{Binding IndexInParentString}" />
                                 <TextBlock Text="{Binding WorkName}" />
@@ -956,5 +960,6 @@
                 <ContentPresenter Content="{Binding WorkFlowEngine.WorkSettingView}" />
             </twc:TabItemEx>
         </TabControl>
+
     </Grid>
 </ctrls:UserControlBase>

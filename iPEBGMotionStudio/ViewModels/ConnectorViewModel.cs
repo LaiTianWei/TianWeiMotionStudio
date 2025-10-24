@@ -16,7 +16,9 @@ public class ConnectorViewModel
 
     public string ParaName { get; set; }
 
-    public ParaTypes ParaType { get; }
+    public static ParaTypes[] ParaTypeArray { get; } = (ParaTypes[])Enum.GetValues(typeof(ParaTypes));
+
+    public ParaTypes ParaType { get; set; }
 
     private object outputValue;
     public object Value
@@ -39,6 +41,11 @@ public class ConnectorViewModel
 
     public NodifyObservableCollection<ConnectorViewModel> Observers { get; } = [];
 
+
+    public ConnectorViewModel()
+    {
+        
+    }
 
     public ConnectorViewModel(string name, ParaTypes type, Guid parent, bool isIput = false)
     {

@@ -7,6 +7,7 @@ namespace TianWeiToolsPro.Common.Extensions;
 
 public static class CheckExtension
 {
+
     // -------- InRange 泛型化 --------
 
     /// <summary>判断 value 是否在 [min, max]（包含端点），适用于实现 IComparable 的同类型比较。</summary>

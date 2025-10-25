@@ -129,7 +129,7 @@ public partial class LogModuleView : UserControlBase
         InitializeComponent();
         Init();
         DataContext = this;
-        StartLogTest();
+        //StartLogTest();
     }
 
     private static void StartLogTest()
@@ -145,7 +145,7 @@ public partial class LogModuleView : UserControlBase
                 LogServices.LogDebug("这是一个调试测试日志");
                 Thread.Sleep(5);
             }
-        });
+        },TaskCreationOptions.LongRunning);
     }
 
     protected override void InitProperties()

@@ -37,8 +37,8 @@ public class SingleAxisMotion : WorkBase
 
     public SingleAxisMotion()
     {
-        Inputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id, true));
-        Outputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id));
+        Inputs.Add(new ConnectorViewModel<object>(null, null, Id, true));
+        Outputs.Add(new ConnectorViewModel<object>(null, null, Id));
     }
 
     public override async Task<OperateResult> StartRunAsync()

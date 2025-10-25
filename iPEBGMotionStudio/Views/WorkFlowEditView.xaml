@@ -213,16 +213,14 @@
                 <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
                 <Setter Property="HeaderTemplate">
                     <Setter.Value>
-                        <DataTemplate DataType="{x:Type vms:ConnectorViewModel}">
+                        <DataTemplate DataType="{x:Type vms:ConnectorViewModelBase}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBox Name="PART_ParaName" Margin="3,0"
-                                         Padding="{StaticResource TextBoxPadding}"
                                          VerticalContentAlignment="Center" IsEnabled="False"
                                          Text="{Binding ParaName}" />
                                 <TextBox Name="PART_Value" Margin="3,0"
-                                         Padding="{StaticResource TextBoxPadding}"
                                          VerticalContentAlignment="Center" IsReadOnly="True"
-                                         Text="{Binding Value}" />
+                                         Text="{Binding ParaValue, Mode=TwoWay}" />
                             </StackPanel>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding ParaName}" Value="{x:Null}">
@@ -297,7 +295,7 @@
                 <Setter Property="ConnectorTemplate" Value="{StaticResource EllipseConnectorTemplate}" />
                 <Setter Property="HeaderTemplate">
                     <Setter.Value>
-                        <DataTemplate DataType="{x:Type vms:ConnectorViewModel}">
+                        <DataTemplate DataType="{x:Type vms:ConnectorViewModelBase}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBox Name="PART_ParaName" Margin="3,0"
                                          Padding="{StaticResource TextBoxPadding}"
@@ -306,7 +304,7 @@
                                 <TextBox Name="PART_Value" Margin="3,0"
                                          Padding="{StaticResource TextBoxPadding}"
                                          VerticalContentAlignment="Center" IsReadOnly="True"
-                                         Text="{Binding Value}" />
+                                         Text="{Binding ValueAsObject}" />
                             </StackPanel>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding ParaName}" Value="{x:Null}">
@@ -723,7 +721,7 @@
 
                             <!--  WorkGroup  -->
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <nodify:GroupingNode Header="{Binding}"
+                                <!--<nodify:GroupingNode Header="{Binding}"
                                                      HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
                                                      CanResize="{Binding IsExpanded}"
                                                      ActualSize="{Binding DesiredSize, Mode=TwoWay}"
@@ -800,7 +798,43 @@
                                         </Grid>
 
                                     </Grid>
-                                </nodify:GroupingNode>
+                                </nodify:GroupingNode>-->
+                                <nodify:Node Header="{Binding WorkName}"
+                                             Input="{Binding Inputs}"
+                                             Output="{Binding Outputs}"
+                                             ToolTip="Double click to expand">
+                                    <nodify:Node.InputBindings>
+                                        <MouseBinding Gesture="LeftDoubleClick"
+                                                      Command="{Binding DataContext.OpenCalculatorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      CommandParameter="{Binding InnerEngine}" />
+                                    </nodify:Node.InputBindings>
+                                </nodify:Node>
+                            </DataTemplate>
+
+                            <DataTemplate DataType="{x:Type vms:WorkGroupInput}">
+                                <nodify:Node Header="{Binding WorkName}" Output="{Binding Outputs}">
+                                    <StackPanel>
+                                        <Button Style="{StaticResource IconButton}"
+                                                Content="{StaticResource PlusIcon}"
+                                                Command="{Binding AddInputCommand}" />
+                                        <Button Style="{StaticResource IconButton}"
+                                                Content="{StaticResource RemoveKeyIcon}"
+                                                Command="{Binding RemoveInputCommand}" />
+                                    </StackPanel>
+                                </nodify:Node>
+                            </DataTemplate>
+
+                            <DataTemplate DataType="{x:Type vms:WorkGroupOutput}">
+                                <nodify:Node Header="{Binding WorkName}" Input="{Binding Inputs}">
+                                    <StackPanel>
+                                        <Button Style="{StaticResource IconButton}"
+                                                Content="{StaticResource PlusIcon}"
+                                                Command="{Binding AddOutputCommand}" />
+                                        <Button Style="{StaticResource IconButton}"
+                                                Content="{StaticResource RemoveKeyIcon}"
+                                                Command="{Binding RemoveOutputCommand}" />
+                                    </StackPanel>
+                                </nodify:Node>
                             </DataTemplate>
 
                         </nodify:NodifyEditor.Resources>
@@ -941,9 +975,14 @@
             <TabControl.Resources>
                 <Style TargetType="twc:TabItemEx" BasedOn="{StaticResource {x:Type twc:TabItemEx}}">
                     <Setter Property="CornerRadius" Value="0,0,3,3" />
-                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="BorderThickness" Value="1" />
                 </Style>
             </TabControl.Resources>
+
+            <twc:TabItemEx Header="属性">
+                <ContentPresenter Content="{Binding WorkFlowEngine.WorkSettingView}" />
+            </twc:TabItemEx>
+
             <twc:TabItemEx Header="工作流程">
                 <TreeView ItemsSource="{Binding WorkFlowEngine.Children}">
                     <TreeView.ItemTemplate>
@@ -956,9 +995,7 @@
                     </TreeView.ItemTemplate>
                 </TreeView>
             </twc:TabItemEx>
-            <twc:TabItemEx Header="属性">
-                <ContentPresenter Content="{Binding WorkFlowEngine.WorkSettingView}" />
-            </twc:TabItemEx>
+
         </TabControl>
 
     </Grid>

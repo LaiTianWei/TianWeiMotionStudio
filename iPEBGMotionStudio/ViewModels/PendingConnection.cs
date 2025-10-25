@@ -5,9 +5,9 @@ namespace iPEBGMotionStudio.ViewModels;
 [AddINotifyPropertyChangedInterface]
 public class PendingConnection
 {
-    public ConnectorViewModel Source { get; set; }
+    public ConnectorViewModelBase Source { get; set; }
 
-    public ConnectorViewModel Target { get; set; }
+    public ConnectorViewModelBase Target { get; set; }
 
     public bool IsVisible { get; set; }
 

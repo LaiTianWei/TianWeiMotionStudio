@@ -5,16 +5,16 @@ namespace iPEBGMotionStudio.ViewModels;
 [AddINotifyPropertyChangedInterface]
 public class Connection
 {
-    public ConnectorViewModel Input { get; set; } = default!;
+    public ConnectorViewModelBase Input { get; set; } = default!;
 
-    public ConnectorViewModel Output { get; set; } = default!;
+    public ConnectorViewModelBase Output { get; set; } = default!;
 
     public Connection()
     {
 
     }
 
-    public Connection(ConnectorViewModel input, ConnectorViewModel output)
+    public Connection(ConnectorViewModelBase input, ConnectorViewModelBase output)
     {
         Input = input;
         Output = output;

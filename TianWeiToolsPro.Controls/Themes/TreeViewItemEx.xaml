@@ -172,12 +172,21 @@
 
     <Style x:Key="TianWeiToolsPro.Controls.TreeViewItemExBase2" TargetType="local:TreeViewItemEx"
            BasedOn="{StaticResource {x:Type local:TreeViewItemEx}}">
-        <Setter Property="Margin" Value="5,0,0,0" />
+        <Setter Property="Margin" Value="5,1" />
+        <Setter Property="IsExpanded" Value="True" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="CornerRadius" Value="3" />
-        <Setter Property="HeaderMargin" Value="3" />
+        <Setter Property="HeaderMargin" Value="5,5,10,5" />
         <Setter Property="Background" Value="{DynamicResource Gray10}" />
         <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
         <Setter Property="IconForeground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:TreeViewItemEx">
@@ -187,7 +196,7 @@
                             <RowDefinition Height="auto" />
                         </Grid.RowDefinitions>
 
-                        <mah:ClipBorder x:Name="MainBorder"
+                        <mah:ClipBorder x:Name="MainBorder" HorizontalAlignment="Left"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         BorderThickness="{TemplateBinding BorderThickness}"

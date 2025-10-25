@@ -42,6 +42,7 @@ public partial class WorkFlowEditView : UserControlBase
 
     public WorkFlowEngine WorkFlowEngine { get; set; }
 
+
     #endregion
 
     #region 命令

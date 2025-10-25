@@ -56,7 +56,7 @@ public abstract class WorkBase : BindableBase, IJob
 
     public Connectors Outputs { get; } = [];
 
-    public ToolSetting ToolSetting { get; set; }
+    public WorkSettings ToolSetting { get; set; }
 
     public Point Position { get; set; }
 
@@ -79,20 +79,24 @@ public abstract class WorkBase : BindableBase, IJob
 
     public WorkBase()
     {
-        InitFields();
-        InitProperties();
-        InitCommands();
+        Init();
     }
 
 
     public WorkBase(Guid id)
     {
         Id = id;
+        Init();
+    }
+
+
+    protected virtual void Init()
+    {
         InitFields();
         InitProperties();
         InitCommands();
+        InitEvents();
     }
-
 
     protected virtual void InitFields()
     {
@@ -109,6 +113,12 @@ public abstract class WorkBase : BindableBase, IJob
     {
         ShowSettingViewCommand = new DelegateCommand(ShowSettingView);
         DeleteFromParentCommand = new DelegateCommand(DeleteFromParent);
+    }
+
+
+    protected virtual void InitEvents()
+    {
+
     }
 
 
@@ -147,12 +157,12 @@ public abstract class WorkBase : BindableBase, IJob
             WorkType = ToolType,
         };
 
-        foreach (ConnectorViewModel input in Inputs)
+        foreach (ConnectorViewModelBase input in Inputs)
         {
             toolInfo.Input.Add(input.ParaName);
         }
 
-        foreach (ConnectorViewModel output in Outputs)
+        foreach (ConnectorViewModelBase output in Outputs)
         {
             toolInfo.Output.Add(output.ParaName);
         }

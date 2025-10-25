@@ -6,7 +6,7 @@ namespace iPEBGMotionStudio.Models.ToolSetting;
 //[ProtoInclude(1, typeof(ImageAcqToolSetting))]
 //[ProtoInclude(2, typeof(TemplateMatchToolSetting))]
 //[ProtoInclude(3, typeof(FindCircleToolSetting))]
-public class ToolSetting
+public class WorkSettings
 {
 
 }

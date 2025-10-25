@@ -14,4 +14,11 @@ public partial class SingleAxisMotionSettingView : UserControl
         DataContext = this;
     }
 
+    public SingleAxisMotionSettingView(SingleAxisMotion viewModel)
+    {
+        InitializeComponent();
+        DataContext = this;
+        ViewModel = viewModel;
+    }
+
 }

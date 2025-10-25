@@ -1,8 +1,6 @@
-﻿using iPEBGMotionStudio.Controls;
-using iPEBGMotionStudio.Services;
+﻿using iPEBGMotionStudio.Services;
 using iPEBGMotionStudio.Views;
 using System.Windows.Controls;
-using System.Windows.Media.Imaging;
 using TianWeiToolsPro.Common.Models;
 using TianWeiToolsPro.Service;
 
@@ -19,6 +17,7 @@ public class WorkFlowEngine : WorkBase
 
     public override WorkTypes ToolType => WorkTypes.WorkEngine;
 
+
     private WorkBase selectedWork;
     public WorkBase SelectedWork
     {
@@ -26,17 +25,19 @@ public class WorkFlowEngine : WorkBase
         set
         {
             selectedWork = value;
-            if (selectedWork is WorkGroup group)
+
+            switch (selectedWork)
             {
-                WorkSettingView = new WorkGroupSettingView { WorkGroup = group };
-            }
-            else if (selectedWork is SingleAxisMotion axisMotion)
-            {
-                WorkSettingView = new SingleAxisMotionSettingView { ViewModel = axisMotion };
-            }
-            else if (selectedWork == null)
-            {
-                WorkSettingView = null;
+                case WorkGroup group:
+                    WorkSettingView = new WorkGroupSettingView(group);
+                    break;
+
+                case SingleAxisMotion axisMotion:
+                    WorkSettingView = new SingleAxisMotionSettingView(axisMotion);
+                    break;
+
+                default:
+                    break;
             }
         }
     }
@@ -44,6 +45,8 @@ public class WorkFlowEngine : WorkBase
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
 
     public NodifyObservableCollection<Connection> Connections { get; } = [];
+
+
 
     public PendingConnection PendingConnection { get; set; } = new PendingConnection();
 
@@ -57,11 +60,11 @@ public class WorkFlowEngine : WorkBase
 
     #region 命令申明
 
-    public DelegateCommand<ConnectorViewModel> StartConnectionCommand { get; private set; }
+    public DelegateCommand<ConnectorViewModelBase> StartConnectionCommand { get; private set; }
 
     public DelegateCommand CreateConnectionCommand { get; private set; }
 
-    public DelegateCommand<ConnectorViewModel> DisconnectConnectorCommand { get; private set; }
+    public DelegateCommand<ConnectorViewModelBase> DisconnectConnectorCommand { get; private set; }
 
     public DelegateCommand DeleteSelectionCommand { get; private set; }
 
@@ -75,30 +78,14 @@ public class WorkFlowEngine : WorkBase
 
     public WorkFlowEngine()
     {
-        InitFields();
-        InitProperties();
-        InitCommands();
-        InitEvents();
-    }
-
-
-
-    protected override void InitFields()
-    {
-
-    }
-
-
-    protected override void InitProperties()
-    {
 
     }
 
     protected override void InitCommands()
     {
-        StartConnectionCommand = new DelegateCommand<ConnectorViewModel>(StartConnection, CanStartConnection);
+        StartConnectionCommand = new DelegateCommand<ConnectorViewModelBase>(StartConnection, CanStartConnection);
         CreateConnectionCommand = new DelegateCommand(CreateConnection, CanCreateConnection);
-        DisconnectConnectorCommand = new DelegateCommand<ConnectorViewModel>(DisconnectConnector);
+        DisconnectConnectorCommand = new DelegateCommand<ConnectorViewModelBase>(DisconnectConnector);
         DeleteSelectionCommand = new DelegateCommand(DeleteSelection, CanDeleteSelection);
 
         ToolsAlignCommand = new DelegateCommand<string>(ToolsAlign, CanOperateTools)
@@ -107,7 +94,7 @@ public class WorkFlowEngine : WorkBase
 
 
 
-    private void InitEvents()
+    protected override void InitEvents()
     {
         SelectedTools.WhenAdded(e =>
         {
@@ -155,7 +142,7 @@ public class WorkFlowEngine : WorkBase
         });
     }
 
-    private void RemoveConnectionsForConnector(ConnectorViewModel connector)
+    private void RemoveConnectionsForConnector(ConnectorViewModelBase connector)
     {
         var connectionsToRemove = Connections.Where(con => con.Input == connector || con.Output == connector).ToList();
         connectionsToRemove.ForEach(con => Connections.Remove(con));
@@ -175,7 +162,7 @@ public class WorkFlowEngine : WorkBase
         return CanCreateConnection(PendingConnection.Source, PendingConnection.Target);
     }
 
-    internal bool CanCreateConnection(ConnectorViewModel source, ConnectorViewModel target)
+    internal bool CanCreateConnection(ConnectorViewModelBase source, ConnectorViewModelBase target)
     {
         if (source == null || target == null)
         {
@@ -211,7 +198,7 @@ public class WorkFlowEngine : WorkBase
         return true;
     }
 
-    private bool CanStartConnection(ConnectorViewModel model)
+    private bool CanStartConnection(ConnectorViewModelBase model)
     {
         if (IsWorkRunning)
         {
@@ -268,15 +255,15 @@ public class WorkFlowEngine : WorkBase
     }
 
 
-    internal void CreateConnection(ConnectorViewModel source, ConnectorViewModel target)
+    internal void CreateConnection(ConnectorViewModelBase source, ConnectorViewModelBase target)
     {
         if (target == null || source == null)
         {
             return;
         }
 
-        ConnectorViewModel input = source.IsInput ? source : target;
-        ConnectorViewModel output = target.IsInput ? source : target;
+        ConnectorViewModelBase input = source.IsInput ? source : target;
+        ConnectorViewModelBase output = target.IsInput ? source : target;
 
         PendingConnection.IsVisible = false;
 
@@ -286,12 +273,12 @@ public class WorkFlowEngine : WorkBase
     }
 
 
-    private void StartConnection(ConnectorViewModel model)
+    private void StartConnection(ConnectorViewModelBase model)
     {
         PendingConnection.IsVisible = true;
     }
 
-    private void DisconnectConnector(ConnectorViewModel connector)
+    private void DisconnectConnector(ConnectorViewModelBase connector)
     {
         var connections = Connections.Where(c => c.Input == connector || c.Output == connector).ToList();
         connections.ForEach(c => Connections.Remove(c));

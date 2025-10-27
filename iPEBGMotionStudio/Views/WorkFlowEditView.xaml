@@ -220,13 +220,13 @@
                                          Text="{Binding ParaName}" />
                                 <TextBox Name="PART_Value" Margin="3,0"
                                          VerticalContentAlignment="Center" IsReadOnly="True"
-                                         Text="{Binding ParaValue, Mode=TwoWay}" />
+                                         Text="{Binding ValueAsObject, Mode=TwoWay}" />
                             </StackPanel>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding ParaName}" Value="{x:Null}">
                                     <Setter TargetName="PART_ParaName" Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Value}" Value="{x:Null}">
+                                <DataTrigger Binding="{Binding ParaType}" Value="None">
                                     <Setter TargetName="PART_Value" Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
@@ -310,7 +310,7 @@
                                 <DataTrigger Binding="{Binding ParaName}" Value="{x:Null}">
                                     <Setter TargetName="PART_ParaName" Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Value}" Value="{x:Null}">
+                                <DataTrigger Binding="{Binding ParaType}" Value="None">
                                     <Setter TargetName="PART_Value" Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
@@ -361,15 +361,21 @@
             <Style BasedOn="{StaticResource NodeOutputStyle}" TargetType="{x:Type nodify:NodeOutput}" />
 
             <DataTemplate x:Key="DefaultConnectionTemplate" DataType="{x:Type vms:Connection}">
-                <nodify:Connection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
+                <nodify:Connection Stroke="{Binding Stroke}"
+                                   Source="{Binding Output.Anchor}"
+                                   Target="{Binding Input.Anchor}" />
             </DataTemplate>
 
             <DataTemplate x:Key="CircuitConnectionTemplate" DataType="{x:Type vms:Connection}">
-                <nodify:CircuitConnection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
+                <nodify:CircuitConnection Stroke="{Binding Stroke}"
+                                          Source="{Binding Output.Anchor}"
+                                          Target="{Binding Input.Anchor}" />
             </DataTemplate>
 
             <DataTemplate x:Key="LineConnectionTemplate" DataType="{x:Type vms:Connection}">
-                <nodify:LineConnection Source="{Binding Output.Anchor}" Target="{Binding Input.Anchor}" />
+                <nodify:LineConnection Stroke="{Binding Stroke}"
+                                       Source="{Binding Output.Anchor}"
+                                       Target="{Binding Input.Anchor}" />
             </DataTemplate>
 
             <Style x:Key="ItemContainerStyle"
@@ -721,88 +727,10 @@
 
                             <!--  WorkGroup  -->
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <!--<nodify:GroupingNode Header="{Binding}"
-                                                     HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
-                                                     CanResize="{Binding IsExpanded}"
-                                                     ActualSize="{Binding DesiredSize, Mode=TwoWay}"
-                                                     MovementMode="Self">
-                                    <nodify:GroupingNode.HeaderTemplate>
-                                        <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                            <TextBlock MinWidth="80" Margin="5"
-                                                       Padding="5" VerticalAlignment="Center"
-                                                       Text="{Binding WorkName}" />
-                                        </DataTemplate>
-                                    </nodify:GroupingNode.HeaderTemplate>
-
-                                    <Grid>
-
-                                        <Grid Visibility="{Binding IsExpanded, Converter={twcc:BoolVisibilityConverter}}">
-                                            <nodify:NodifyEditor DataContext="{Binding InnerEngine}"
-                                                                 ItemsSource="{Binding Children}"
-                                                                 Connections="{Binding Connections}"
-                                                                 SelectedItems="{Binding SelectedTools}"
-                                                                 DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
-                                                                 PendingConnection="{Binding PendingConnection}"
-                                                                 PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
-                                                                 ConnectionTemplate="{StaticResource LineConnectionTemplate}"
-                                                                 ItemContainerStyle="{StaticResource ItemContainerStyle}"
-                                                                 HasCustomContextMenu="True" Background="Transparent"
-                                                                 GridCellSize="15" AllowDrop="True"
-                                                                 Drop="OnDropNode">
-                                                <nodify:NodifyEditor.InputBindings>
-                                                    <KeyBinding Key="Delete" Command="{Binding DeleteSelectionCommand}" />
-                                                </nodify:NodifyEditor.InputBindings>
-                                            </nodify:NodifyEditor>
-                                        </Grid>
-
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <Border Margin="0,0,5,10" Padding="5"
-                                                    HorizontalAlignment="Left" VerticalAlignment="Top">
-                                                <ItemsControl ItemsSource="{Binding Inputs}" Focusable="False">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <StackPanel />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <nodify:NodeInput />
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                            </Border>
-
-                                            <Border Grid.Column="2" Margin="5,0,0,10"
-                                                    Padding="5" HorizontalAlignment="Right"
-                                                    VerticalAlignment="Top">
-                                                <ItemsControl ItemsSource="{Binding Outputs}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <StackPanel />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <nodify:NodeOutput />
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                            </Border>
-
-                                        </Grid>
-
-                                    </Grid>
-                                </nodify:GroupingNode>-->
                                 <nodify:Node Header="{Binding WorkName}"
                                              Input="{Binding Inputs}"
                                              Output="{Binding Outputs}"
-                                             ToolTip="Double click to expand">
+                                             ToolTip="双击编辑内部流程">
                                     <nodify:Node.InputBindings>
                                         <MouseBinding Gesture="LeftDoubleClick"
                                                       Command="{Binding DataContext.OpenCalculatorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"

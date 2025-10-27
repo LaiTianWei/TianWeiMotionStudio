@@ -1,189 +1,22 @@
-﻿using System.Windows.Input;
+﻿using Microsoft.VisualStudio.TestPlatform.Utilities;
 using TianWeiToolsPro.Common.Extensions;
 using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
-
-
-public class WorkGroupInput : WorkBase
-{
-    public override string WorkName { get; set; }
-
-    public override WorkTypes ToolType => WorkTypes.WorkEngineOutput;
-
-
-    #region 命令申明
-
-    public DelegateCommand AddInputCommand { get; private set; }
-    public DelegateCommand<Guid?> RemoveInputCommand { get; private set; }
-
-
-
-    #endregion
-
-    #region 构造初始化
-
-
-    public WorkGroupInput()
-    {
-
-    }
-
-
-    protected override void InitCommands()
-    {
-        AddInputCommand = new DelegateCommand(AddInput, CanAddInput);
-        RemoveInputCommand = new DelegateCommand<Guid?>(RemoveInput, CanRemoveInput);
-    }
-
-    #endregion
-
-    #region 方法实现
-
-    private void AddInput()
-    {
-        var output = new ConnectorViewModel($"In {Outputs.Count + 1}", Id, false);
-        Outputs.Add(output);
-    }
-
-    private bool CanAddInput()
-    {
-        return Outputs.Count < 16;
-    }
-
-    private void RemoveInput(Guid? id)
-    {
-        Outputs.RemoveAt(Outputs.Count - 1);
-    }
-
-    private bool CanRemoveInput(Guid? id)
-    {
-        return Outputs.Count > 0;
-    }
-
-
-    public override Task<OperateResult> StartRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-
-    public override Task<OperateResult> PauseRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-    public override Task<OperateResult> ResumeRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-    public override Task<OperateResult> StopRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-    #endregion
-
-}
-
-
-public class WorkGroupOutput : WorkBase
-{
-    public override string WorkName { get; set; }
-
-    public override WorkTypes ToolType => WorkTypes.WorkEngineOutput;
-
-
-    #region 命令申明
-
-    public DelegateCommand AddOutputCommand { get; private set; }
-
-    public DelegateCommand<Guid?> RemoveOutputCommand { get; private set; }
-
-
-
-    #endregion
-
-    #region 构造初始化
-
-
-    public WorkGroupOutput()
-    {
-
-    }
-
-
-    protected override void InitCommands()
-    {
-        AddOutputCommand = new DelegateCommand(AddOutput, CanAddOutput);
-        RemoveOutputCommand = new DelegateCommand<Guid?>(RemoveOutput, CanRemoveOutput);
-    }
-
-    #endregion
-
-    #region 方法实现
-
-    private void AddOutput()
-    {
-        var output = new ConnectorViewModel($"Out {Inputs.Count + 1}", Id, true);
-        Inputs.Add(output);
-    }
-
-    private bool CanAddOutput()
-    {
-        return Inputs.Count < 16;
-    }
-
-    private void RemoveOutput(Guid? id)
-    {
-        Inputs.RemoveAt(Inputs.Count - 1);
-    }
-
-    private bool CanRemoveOutput(Guid? id)
-    {
-        return Inputs.Count > 0;
-    }
-
-
-    public override Task<OperateResult> StartRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-
-    public override Task<OperateResult> PauseRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-    public override Task<OperateResult> ResumeRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-    public override Task<OperateResult> StopRunAsync()
-    {
-        return Task.FromResult(OperateResult.Success());
-    }
-
-    #endregion
-
-}
 
 public class WorkGroup : WorkBase
 {
     private WorkGroupInput InnerInput { get; } = new WorkGroupInput
     {
         WorkName = "输入参数",
-        Location = new Point(300, 300),
+        Location = new Point(100, 150),
     };
 
 
     private WorkGroupOutput InnerOutput { get; } = new WorkGroupOutput
     {
         WorkName = "输出参数",
-        Location = new Point(500, 300),
+        Location = new Point(400, 150),
     };
 
 
@@ -239,6 +72,50 @@ public class WorkGroup : WorkBase
     {
 
         InnerEngine.Children.Add(InnerInput);
+        #region 输入关联
+
+        InnerInput.Outputs.ForEach(x =>
+        {
+            Type type = x.GetType();
+            var instancse = Activator.CreateInstance(type);
+            if (instancse is ConnectorViewModelBase input)
+            {
+                input.ParentId = Id;
+                input.ParaName = x.ParaName;
+                input.IsInput = true;
+                input.Observers.Add(x);
+                Inputs.Add(input);
+            }
+        });
+
+        InnerInput.Outputs.WhenAdded(x =>
+        {
+            Type type = x.GetType();
+            var instancse = Activator.CreateInstance(type);
+            if (instancse is ConnectorViewModelBase input)
+            {
+                input.ParentId = Id;
+                input.ParaName = x.ParaName;
+                input.IsInput = true;
+                input.Observers.Add(x);
+                Inputs.Add(input);
+            }
+        });
+
+        InnerInput.Outputs.WhenRemoved(x =>
+        {
+            var toRemove = Inputs.FirstOrDefault(i => i.ParaName == x.ParaName);
+            if (toRemove != null)
+            {
+                toRemove.Observers.Remove(x);
+                Inputs.Remove(toRemove);
+            }
+        });
+
+        #endregion
+
+        #region 输出关联
+
         InnerEngine.Children.Add(InnerOutput);
 
         InnerOutput.Inputs.ForEach(x =>
@@ -247,7 +124,8 @@ public class WorkGroup : WorkBase
             var instancse = Activator.CreateInstance(type);
             if (instancse is ConnectorViewModelBase output)
             {
-                output.ParentId = x.ParentId;
+                x.Observers.Add(output);
+                output.ParentId = Id;
                 output.ParaName = x.ParaName;
                 output.IsInput = false;
                 Outputs.Add(output);
@@ -261,56 +139,37 @@ public class WorkGroup : WorkBase
             var instancse = Activator.CreateInstance(type);
             if (instancse is ConnectorViewModelBase output)
             {
-                output.ParentId = x.ParentId;
+                x.Observers.Add(output);
+                output.ParentId = Id;
                 output.ParaName = x.ParaName;
                 output.IsInput = false;
                 Outputs.Add(output);
             }
         });
 
+
         InnerOutput.Inputs.WhenRemoved(x =>
         {
-            Outputs.RemoveOne(o => o.ParaName == x.ParaName);
-        });
-
-
-        InnerInput.Outputs.ForEach(x =>
-        {
-            Type type = x.GetType();
-            var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModelBase input)
+            var toRemove = Outputs.FirstOrDefault(o => o.ParaName == x.ParaName);
+            if (toRemove != null)
             {
-                input.ParentId = x.ParentId;
-                input.ParaName = x.ParaName;
-                input.IsInput = true;
-                Inputs.Add(input);
+                x.Observers.Remove(toRemove);
+                Outputs.Remove(toRemove);
             }
         });
 
-        InnerInput.Outputs.WhenAdded(x =>
-        {
-            Type type = x.GetType();
-            var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModelBase input)
-            {
-                input.ParentId = x.ParentId;
-                input.ParaName = x.ParaName;
-                input.IsInput = true;
-                Inputs.Add(input);
-            }
-        });
+        #endregion
 
-        InnerInput.Outputs.WhenRemoved(x =>
-        {
-            Inputs.RemoveOne(i => i.ParaName == x.ParaName);
-        });
 
-        ConnectorViewModelBase firstOutput = new ConnectorViewModel($"Out 1", Id, false);
+        ConnectorViewModel firstInput = new($"输入01", InnerInput.Id, false);
+        InnerInput.Outputs.Add(firstInput);//默认添加一个输出参数
+
+        ConnectorViewModel firstOutput = new($"输出01", InnerOutput.Id, true);
         InnerOutput.Inputs.Add(firstOutput);//默认添加一个输入参数
     }
 
 
-    public override async Task<OperateResult> StartRunAsync()
+    protected override async Task<OperateResult> DoStartRunAsync()
     {
         OperateResult result;
         if (IsParallel)

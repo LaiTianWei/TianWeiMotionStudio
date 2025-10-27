@@ -7,6 +7,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         Width="540"
         Height="360"
+        d:DataContext="{d:DesignInstance ctrls:MessageBox}"
         AllowsTransparency="True"
         Background="Transparent"
         BorderThickness="0"
@@ -18,16 +19,17 @@
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!--<ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Controls.xaml" />-->
-                <!--<ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Steel.xaml" />-->
+                <!--<ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Controls.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Steel.xaml" />-->
                 <!--<ResourceDictionary Source="pack://application:,,,/TianWeiToolsPro.Controls;component/Themes/Brushes.xaml" />-->
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
-    <mah:ClipBorder Background="{DynamicResource ThemeBackground}"
-                    CornerRadius="9">
-        <Border Background="{DynamicResource Accent10}"
-                MouseLeftButtonDown="Control_MouseLeftButtonDown">
+    <mah:ClipBorder x:Name="Host" BorderThickness="1"
+                    BorderBrush="Gray"
+                    Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
+                    CornerRadius="6">
+        <Border Background="{DynamicResource Accent10}" MouseLeftButtonDown="Control_MouseLeftButtonDown">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="40" />
@@ -35,41 +37,31 @@
                     <RowDefinition Height="60" />
                 </Grid.RowDefinitions>
                 <Grid>
-                    <TextBlock Grid.Column="1"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontSize="15"
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" FontSize="15"
                                FontWeight="Bold"
-                               Foreground="{DynamicResource ThemeForeground}"
+                               Foreground="{DynamicResource MahApps.Brushes.ThemeForeground}"
                                Text="{Binding MessageBoxTitle}" />
-                    <Button Width="36"
-                            Height="32"
-                            Margin="10,5"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
+                    <Button Width="48" HorizontalAlignment="Right"
                             Command="{Binding CloseCommand}">
                         <Button.Style>
                             <Style TargetType="{x:Type Button}">
                                 <Setter Property="BorderThickness" Value="0" />
                                 <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Foreground" Value="{DynamicResource ThemeForeground}" />
+                                <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="{x:Type Button}">
                                             <Border Background="{TemplateBinding Background}"
                                                     BorderBrush="{TemplateBinding BorderBrush}"
-                                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                                    CornerRadius="3">
-                                                <Path HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
+                                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                                <Path HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       Stroke="{TemplateBinding Foreground}"
                                                       StrokeThickness="1">
                                                     <Path.Data>
                                                         <GeometryGroup>
-                                                            <LineGeometry StartPoint="0,0"
-                                                                          EndPoint="10,10" />
-                                                            <LineGeometry StartPoint="0,10"
-                                                                          EndPoint="10,0" />
+                                                            <LineGeometry StartPoint="0,0" EndPoint="10,10" />
+                                                            <LineGeometry StartPoint="0,10" EndPoint="10,0" />
                                                         </GeometryGroup>
                                                     </Path.Data>
                                                 </Path>
@@ -79,45 +71,35 @@
                                 </Setter>
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource Accent15}" />
-                                        <Setter Property="Foreground" Value="Black" />
+                                        <Setter Property="Background" Value="{DynamicResource Gray50}" />
                                     </Trigger>
                                     <Trigger Property="IsPressed" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource Accent25}" />
+                                        <Setter Property="Background" Value="{DynamicResource Gray25}" />
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
                     </Button>
                 </Grid>
-                <Border Grid.Row="1"
-                        Background="{DynamicResource ThemeBackground}">
-                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
-                                  VerticalScrollBarVisibility="Auto">
-                        <TextBlock Padding="20"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontSize="15"
-                                   Foreground="{DynamicResource ThemeForeground}"
+                <Border Grid.Row="1" Background="{DynamicResource MahApps.Brushes.ThemeBackground}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <TextBlock Padding="20" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" FontSize="15"
+                                   Foreground="{DynamicResource MahApps.Brushes.ThemeForeground}"
                                    Text="{Binding Message}"
                                    TextWrapping="Wrap" />
                     </ScrollViewer>
                 </Border>
 
-                <StackPanel Grid.Row="2"
-                            HorizontalAlignment="Center"
+                <StackPanel Grid.Row="2" HorizontalAlignment="Center"
                             Orientation="Horizontal">
-                    <ctrls:FilletButton Width="80"
-                                        Height="32"
-                                        Margin="20,0"
-                                        Background="IndianRed"
+                    <ctrls:FilletButton Width="80" Height="32"
+                                        Margin="20,0" Background="IndianRed"
                                         Command="{Binding ClickNoCommand}"
                                         Content="{Binding NoContent}"
                                         Visibility="{Binding IsShowNoButton}" />
-                    <ctrls:FilletButton Width="80"
-                                        Height="32"
-                                        Margin="20,0"
-                                        Background="Green"
+                    <ctrls:FilletButton Width="80" Height="32"
+                                        Margin="20,0" Background="Green"
                                         Command="{Binding ClickYesCommand}"
                                         Content="{Binding YesContent}" />
                 </StackPanel>

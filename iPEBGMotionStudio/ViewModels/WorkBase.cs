@@ -14,7 +14,7 @@ public abstract class WorkBase : BindableBase, IJob
 
     #region 字段
 
-    protected readonly CancellationTokenSource Cts = new();
+    protected CancellationTokenSource CancellationToken = new();
 
     protected readonly ManualResetEvent PauseEvent = new(true);
 
@@ -128,7 +128,16 @@ public abstract class WorkBase : BindableBase, IJob
 
 
 
-    public abstract Task<OperateResult> StartRunAsync();
+    // 1. 将公共方法变为非抽象，并包含通用逻辑
+    public Task<OperateResult> StartRunAsync()
+    {
+        CancellationToken = new CancellationTokenSource();
+        // 2. 调用新的抽象方法，让子类提供具体实现
+        return DoStartRunAsync();
+    }
+
+    // 3. 子类必须实现这个方法
+    protected abstract Task<OperateResult> DoStartRunAsync();
 
     public abstract Task<OperateResult> PauseRunAsync();
 

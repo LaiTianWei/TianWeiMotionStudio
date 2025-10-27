@@ -55,11 +55,11 @@
             </TreeView.Resources>
 
             <twc:TreeViewItemEx Header="输入"
-                                ItemTemplate="{DynamicResource ConnectorDataTemplate}"
+                                ItemTemplate="{DynamicResource InputConnectorDataTemplate}"
                                 ItemsSource="{Binding ViewModel.Inputs}" />
 
             <twc:TreeViewItemEx Header="输出"
-                                ItemTemplate="{DynamicResource ConnectorDataTemplate}"
+                                ItemTemplate="{DynamicResource OutputConnectorDataTemplate}"
                                 ItemsSource="{Binding ViewModel.Outputs}" />
 
             <twc:TreeViewItemEx Header="轴运动参数设置">

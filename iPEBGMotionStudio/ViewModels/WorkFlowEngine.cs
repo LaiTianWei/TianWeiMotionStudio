@@ -295,6 +295,16 @@ public class WorkFlowEngine : WorkBase
                 NoticeBoxService.ShowInfos("程序入口不可删除！");
                 continue;
             }
+            if (tool is WorkGroupInput  )
+            {
+                NoticeBoxService.ShowInfos("工作组输入模块不可删除！");
+                continue;
+            }
+            if (tool is WorkGroupOutput)
+            {
+                NoticeBoxService.ShowInfos("工作组输出模块不可删除！");
+                continue;
+            }
             Children.Remove(tool);
         }
     }
@@ -442,7 +452,7 @@ public class WorkFlowEngine : WorkBase
     #region 工作运行控制
 
 
-    public override async Task<OperateResult> StartRunAsync()
+    protected override async Task<OperateResult> DoStartRunAsync()
     {
         IsWorkRunning = true;
         OperateResult result = new();
@@ -455,7 +465,7 @@ public class WorkFlowEngine : WorkBase
             }
         }
         IsWorkRunning = false;
-        WorkState = WorkStates.Running;
+        WorkState = WorkStates.Completed;
         result.IsSuccess = true;
         return result;
     }

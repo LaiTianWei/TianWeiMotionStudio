@@ -41,9 +41,8 @@ public class SingleAxisMotion : WorkBase
         Outputs.Add(new ConnectorViewModel<object>(null, null, Id));
     }
 
-    public override async Task<OperateResult> StartRunAsync()
+    protected override async Task<OperateResult> DoStartRunAsync()
     {
-
         var result = await Task.Run(() =>
         {
             WorkState = WorkStates.Running;
@@ -55,7 +54,7 @@ public class SingleAxisMotion : WorkBase
             double speed = random.Next(100, 300) / 10.0; //假设速度为10单位/秒
             while (true)
             {
-                if (Cts.IsCancellationRequested)
+                if (CancellationToken.IsCancellationRequested)
                 {
                     result.Message = "单轴运动已经取消";
                     result.IsSuccess = true;
@@ -102,7 +101,7 @@ public class SingleAxisMotion : WorkBase
     public override async Task<OperateResult> StopRunAsync()
     {
         await Task.Delay(50);
-        Cts.Cancel();
+        CancellationToken.Cancel();
         WorkState = WorkStates.Stopped;
         return OperateResult.Success("单轴运动已停止");
     }

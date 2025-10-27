@@ -35,10 +35,8 @@
         <EventTrigger RoutedEvent="Loaded">
             <BeginStoryboard>
                 <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="TT"
-                                     Storyboard.TargetProperty="X"
-                                     From="400"
-                                     To="0"
+                    <DoubleAnimation Storyboard.TargetName="TT" Storyboard.TargetProperty="X"
+                                     From="400" To="0"
                                      Duration="0:0:0.2">
                         <DoubleAnimation.EasingFunction>
                             <PowerEase EasingMode="EaseOut" />
@@ -49,8 +47,7 @@
         </EventTrigger>
     </UserControl.Triggers>
     <mah:ClipBorder Background="{DynamicResource Background100}"
-                    BorderBrush="{DynamicResource Gray50}"
-                    BorderThickness="1"
+                    BorderBrush="Gray" BorderThickness="1"
                     CornerRadius="5">
         <Grid>
             <Grid.RowDefinitions>
@@ -92,8 +89,7 @@
                                                 Padding="{TemplateBinding Padding}"
                                                 Background="{TemplateBinding Background}"
                                                 BorderBrush="{TemplateBinding BorderBrush}">
-                                            <ContentPresenter HorizontalAlignment="Center"
-                                                              VerticalAlignment="Center"
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                                               Content="{TemplateBinding Content}" />
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -110,16 +106,13 @@
                         </Style>
                     </Button.Style>
                     <Path Data="{StaticResource CloseGeometry}"
-                          Fill="White"
-                          Stretch="Uniform" />
+                          Fill="White" Stretch="Uniform" />
                 </Button>
             </Grid>
             <Border Grid.Row="1" Background="{DynamicResource Background100}">
-                <ScrollViewer Padding="15"
-                              HorizontalScrollBarVisibility="Disabled"
+                <ScrollViewer Padding="15" HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto">
-                    <TextBlock HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
                                FontSize="12"
                                Foreground="{DynamicResource ThemeForeground}"
                                Text="{Binding Message, Mode=OneWay}"

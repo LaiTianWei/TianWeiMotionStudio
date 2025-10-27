@@ -14,7 +14,7 @@ public class MultiAxisMotion : WorkBase
 
     private readonly ManualResetEvent pauseEvent = new(true);
 
-    public override async Task<OperateResult> StartRunAsync()
+    protected override async Task<OperateResult> DoStartRunAsync()
     {
         var result = await Task.Run(() =>
         {

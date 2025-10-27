@@ -17,7 +17,7 @@ public class WorkRoot : WorkBase
         Outputs.Add(defaultOutput);
     }
 
-    public override async Task<OperateResult> StartRunAsync()
+    protected override async Task<OperateResult> DoStartRunAsync()
     {
         var result = await Task.FromResult(OperateResult.Success());
         return result;

@@ -12,6 +12,7 @@
 
                 <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Icons.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Dark.xaml" />
+                <!--<ResourceDictionary Source="pack://application:,,,/Nodify.Shared;component/Themes/Light.xaml" />-->
 
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Steel.xaml" />
@@ -288,7 +289,7 @@
                 </Setter>
             </Style>
 
-            <DataTemplate x:Key="ConnectorDataTemplate" DataType="vms:ConnectorViewModelBase">
+            <DataTemplate x:Key="InputConnectorDataTemplate" DataType="vms:ConnectorViewModelBase">
                 <UniformGrid Rows="1">
                     <UniformGrid.Resources>
 
@@ -327,6 +328,44 @@
                 </DataTemplate.Triggers>
             </DataTemplate>
 
+            <DataTemplate x:Key="OutputConnectorDataTemplate" DataType="vms:ConnectorViewModelBase">
+                <UniformGrid Rows="1">
+                    <UniformGrid.Resources>
+
+                        <Style TargetType="{x:Type DockPanel}">
+                            <Setter Property="Margin" Value="1" />
+                        </Style>
+
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Margin" Value="5,0" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Style>
+
+                        <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                            <Setter Property="Padding" Value="5" />
+                        </Style>
+
+                    </UniformGrid.Resources>
+                    <DockPanel>
+                        <TextBlock Text="名称" />
+                        <TextBox Text="{Binding ParaName, Mode=OneWay}" IsReadOnly="True" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="类型" />
+                        <TextBox Text="{Binding ParaType, Mode=OneWay}" IsReadOnly="True" />
+                    </DockPanel>
+                    <DockPanel x:Name="PART_ParaValue">
+                        <TextBlock Text="值" />
+                        <TextBox Text="{Binding ValueAsObject, Mode=OneWay}" IsReadOnly="True" />
+                    </DockPanel>
+                </UniformGrid>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding ParaType}" Value="None">
+                        <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
 
         </ResourceDictionary>
 

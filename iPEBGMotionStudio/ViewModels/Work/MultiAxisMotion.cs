@@ -9,6 +9,7 @@ public class MultiAxisMotion : WorkBase
 
     public override WorkTypes ToolType => WorkTypes.MultiAxisMotion;
 
+    public override WorkSettingsBase Settings { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
     private readonly CancellationTokenSource cts = new();
 
@@ -58,7 +59,7 @@ public class MultiAxisMotion : WorkBase
     public override async Task<OperateResult> StopRunAsync()
     {
         await Task.Delay(50);
-        cts.Cancel();
+        await cts.CancelAsync();
         WorkState = WorkStates.Stopped;
         return OperateResult.Success("单轴运动已停止");
     }

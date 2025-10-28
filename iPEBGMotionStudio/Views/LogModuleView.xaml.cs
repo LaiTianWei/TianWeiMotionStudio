@@ -21,7 +21,7 @@ public partial class LogModuleView : UserControlBase
 
     public ObservableRangeCollection<LogModel> Logs { get; set; } = [];
 
-    public LogTypes DisplayLogTypes { get; set; } = LogTypes.Infos;
+    public LogTypes DisplayLogTypes { get; set; } = LogTypes.Infos|LogTypes.Debug|LogTypes.Warnning|LogTypes.Error|LogTypes.Exception;
 
     public bool IsShowInfos
     {
@@ -107,7 +107,6 @@ public partial class LogModuleView : UserControlBase
             {
                 DisplayLogTypes &= ~LogTypes.Exception;
             }
-
             RefreshLogs();
         }
     }
@@ -120,10 +119,6 @@ public partial class LogModuleView : UserControlBase
 
     public DelegateCommand ClearLogsCommand { get; private set; }
 
-    #endregion
-
-    #region 初始化
-
     public LogModuleView()
     {
         InitializeComponent();
@@ -134,7 +129,8 @@ public partial class LogModuleView : UserControlBase
 
     private static void StartLogTest()
     {
-        Task.Factory.StartNew(() =>
+        // VSTHRD110: 持有任务引用以观察结果（如需）
+        Task logTestTask = Task.Run(async () =>
         {
             while (true)
             {
@@ -143,9 +139,9 @@ public partial class LogModuleView : UserControlBase
                 LogServices.LogError("这是一个错误测试日志");
                 LogServices.LogWarning("这是一个警告测试日志");
                 LogServices.LogDebug("这是一个调试测试日志");
-                Thread.Sleep(5);
+                await Task.Delay(5).ConfigureAwait(false); // 非阻塞等待，更省资源
             }
-        },TaskCreationOptions.LongRunning);
+        });
     }
 
     protected override void InitProperties()
@@ -221,7 +217,22 @@ public partial class LogModuleView : UserControlBase
     {
         return DisplayLogTypes.HasFlag(log.LogType);
     }
-
+    private static Task StartLogTestAsync()
+    {
+        // 返回一个“常驻”的后台任务；调用方可选择是否等待
+        return Task.Run(async () =>
+        {
+            while (true)
+            {
+                LogServices.LogNormal("这是一个信息测试日志");
+                LogServices.LogException("这是一个异常测试日志");
+                LogServices.LogError("这是一个错误测试日志");
+                LogServices.LogWarning("这是一个警告测试日志");
+                LogServices.LogDebug("这是一个调试测试日志");
+                await Task.Delay(5).ConfigureAwait(false);
+            }
+        });
+    }
 
     #endregion
 

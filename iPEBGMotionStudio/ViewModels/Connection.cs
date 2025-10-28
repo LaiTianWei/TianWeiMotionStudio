@@ -10,16 +10,16 @@ public class Connection
 
     public Brush Stroke { get; set; }
 
-    public ConnectorViewModelBase Input { get; set; } = default!;
+    public ConnectorViewModel Input { get; set; } = default!;
 
-    public ConnectorViewModelBase Output { get; set; } = default!;
+    public ConnectorViewModel Output { get; set; } = default!;
 
     public Connection()
     {
 
     }
 
-    public Connection(ConnectorViewModelBase input, ConnectorViewModelBase output)
+    public Connection(ConnectorViewModel input, ConnectorViewModel output)
     {
         Input = input;
         Output = output;

@@ -1,11 +1,12 @@
-﻿using Microsoft.VisualStudio.TestPlatform.Utilities;
-using TianWeiToolsPro.Common.Extensions;
+﻿using TianWeiToolsPro.Common.Extensions;
 using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
 public class WorkGroup : WorkBase
 {
+    #region 字段
+
     private WorkGroupInput InnerInput { get; } = new WorkGroupInput
     {
         WorkName = "输入参数",
@@ -19,14 +20,17 @@ public class WorkGroup : WorkBase
         Location = new Point(400, 150),
     };
 
+    #endregion
+
+    #region 属性
+
+    public override WorkSettingsBase Settings { get; set; }
 
     public override string WorkName { get; set; } = "工作组";
 
-    private Size prevSize;
-
-    /// <summary>子工作是否并行的</summary>
     public bool IsParallel { get; set; }
 
+    private Size prevSize;
     public Size DesiredSize { get; set; }
 
 
@@ -62,6 +66,9 @@ public class WorkGroup : WorkBase
 
     public WorkFlowEngine InnerEngine { get; set; } = new WorkFlowEngine();
 
+    #endregion
+
+    #region 构造初始化
 
     public WorkGroup()
     {
@@ -72,13 +79,14 @@ public class WorkGroup : WorkBase
     {
 
         InnerEngine.Children.Add(InnerInput);
+
         #region 输入关联
 
         InnerInput.Outputs.ForEach(x =>
         {
             Type type = x.GetType();
             var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModelBase input)
+            if (instancse is ConnectorViewModel input)
             {
                 input.ParentId = Id;
                 input.ParaName = x.ParaName;
@@ -92,7 +100,7 @@ public class WorkGroup : WorkBase
         {
             Type type = x.GetType();
             var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModelBase input)
+            if (instancse is ConnectorViewModel input)
             {
                 input.ParentId = Id;
                 input.ParaName = x.ParaName;
@@ -122,7 +130,7 @@ public class WorkGroup : WorkBase
         {
             Type type = x.GetType();
             var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModelBase output)
+            if (instancse is ConnectorViewModel output)
             {
                 x.Observers.Add(output);
                 output.ParentId = Id;
@@ -137,7 +145,7 @@ public class WorkGroup : WorkBase
         {
             Type type = x.GetType();
             var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModelBase output)
+            if (instancse is ConnectorViewModel output)
             {
                 x.Observers.Add(output);
                 output.ParentId = Id;
@@ -161,17 +169,21 @@ public class WorkGroup : WorkBase
         #endregion
 
 
-        ConnectorViewModel firstInput = new($"输入01", InnerInput.Id, false);
+        ConnectorViewModel firstInput = new($"输入01", ParaTypes.None, InnerInput.Id, false);
         InnerInput.Outputs.Add(firstInput);//默认添加一个输出参数
 
-        ConnectorViewModel firstOutput = new($"输出01", InnerOutput.Id, true);
+        ConnectorViewModel firstOutput = new($"输出01", ParaTypes.None, InnerOutput.Id, true);
         InnerOutput.Inputs.Add(firstOutput);//默认添加一个输入参数
     }
 
+    #endregion
+
+    #region 方法实现
 
     protected override async Task<OperateResult> DoStartRunAsync()
     {
         OperateResult result;
+        WorkState = WorkStates.Running;
         if (IsParallel)
         {
             result = await InnerEngine.ParallelStartAsync();
@@ -180,14 +192,18 @@ public class WorkGroup : WorkBase
         {
             result = await InnerEngine.StartRunAsync();
         }
+        WorkState = WorkStates.Completed;
         return result;
     }
-
 
 
     public override async Task<OperateResult> PauseRunAsync()
     {
         var result = await InnerEngine.PauseRunAsync();
+        if (result.IsSuccess)
+        {
+            WorkState = WorkStates.Paused;
+        }
         return result;
     }
 
@@ -195,14 +211,23 @@ public class WorkGroup : WorkBase
     public override async Task<OperateResult> ResumeRunAsync()
     {
         var result = await InnerEngine.ResumeRunAsync();
+        if (result.IsSuccess)
+        {
+            WorkState = WorkStates.Running;
+        }
         return result;
     }
 
     public override async Task<OperateResult> StopRunAsync()
     {
         var result = await InnerEngine.StopRunAsync();
+        if (result.IsSuccess)
+        {
+            WorkState = WorkStates.Stopped;
+        }
         return result;
     }
 
+    #endregion
 
 }

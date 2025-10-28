@@ -1,5 +1,5 @@
 ﻿using iPEBGMotionStudio.Interfaces;
-using iPEBGMotionStudio.Models.ToolSetting;
+using Microsoft.VisualStudio.Threading;
 using PropertyChanged;
 using System.Collections;
 using TianWeiToolsPro.Common.Models;
@@ -7,20 +7,21 @@ using TianWeiToolsPro.Common.Mvvm;
 
 namespace iPEBGMotionStudio.ViewModels;
 
-
 [AddINotifyPropertyChangedInterface]
-public abstract class WorkBase : BindableBase, IJob
+public abstract class WorkBase : BindableBase, IWork
 {
-
     #region 字段
 
-    protected CancellationTokenSource CancellationToken = new();
+    protected CancellationTokenSource Cts = new();
 
-    protected readonly ManualResetEvent PauseEvent = new(true);
+    // 异步暂停门闩：Set=运行，Reset=暂停
+    protected readonly AsyncManualResetEvent PauseGate = new(initialState: true);
 
     #endregion
 
     #region 属性
+
+    public abstract WorkSettingsBase Settings { get; set; }
 
     public int IndexInParent { get; set; }
 
@@ -40,26 +41,13 @@ public abstract class WorkBase : BindableBase, IJob
 
     public abstract WorkTypes ToolType { get; }
 
-
     public Point Location { get; set; }
 
-
-    public bool IsSelected { get; set; }
-
-    public int Index { get; set; }
-
-
     public WorkStates WorkState { get; set; } = WorkStates.Idle;
-
 
     public Connectors Inputs { get; } = [];
 
     public Connectors Outputs { get; } = [];
-
-    public WorkSettings ToolSetting { get; set; }
-
-    public Point Position { get; set; }
-
 
     public bool IsNoInputOrOutput => !(Inputs.Any() && Outputs.Any());
 
@@ -71,24 +59,20 @@ public abstract class WorkBase : BindableBase, IJob
 
     public DelegateCommand DeleteFromParentCommand { get; set; }
 
-
     #endregion
 
     #region 初始化
-
 
     public WorkBase()
     {
         Init();
     }
 
-
     public WorkBase(Guid id)
     {
         Id = id;
         Init();
     }
-
 
     protected virtual void Init()
     {
@@ -98,16 +82,9 @@ public abstract class WorkBase : BindableBase, IJob
         InitEvents();
     }
 
-    protected virtual void InitFields()
-    {
+    protected virtual void InitFields() { }
 
-    }
-
-    protected virtual void InitProperties()
-    {
-
-    }
-
+    protected virtual void InitProperties() { }
 
     protected virtual void InitCommands()
     {
@@ -115,23 +92,17 @@ public abstract class WorkBase : BindableBase, IJob
         DeleteFromParentCommand = new DelegateCommand(DeleteFromParent);
     }
 
-
-    protected virtual void InitEvents()
-    {
-
-    }
-
+    protected virtual void InitEvents() { }
 
     #endregion
 
     #region 方法
 
-
-
     // 1. 将公共方法变为非抽象，并包含通用逻辑
     public Task<OperateResult> StartRunAsync()
     {
-        CancellationToken = new CancellationTokenSource();
+        Cts?.Dispose();
+        Cts = new CancellationTokenSource();
         // 2. 调用新的抽象方法，让子类提供具体实现
         return DoStartRunAsync();
     }
@@ -145,18 +116,12 @@ public abstract class WorkBase : BindableBase, IJob
 
     public abstract Task<OperateResult> StopRunAsync();
 
-
-    public virtual void ShowSettingView()
-    {
-
-    }
-
+    public virtual void ShowSettingView() { }
 
     public virtual void DeleteFromParent()
     {
         Parent?.Remove(this);
     }
-
 
     public WorkInfos GetInfos()
     {
@@ -166,19 +131,18 @@ public abstract class WorkBase : BindableBase, IJob
             WorkType = ToolType,
         };
 
-        foreach (ConnectorViewModelBase input in Inputs)
+        foreach (ConnectorViewModel input in Inputs)
         {
             toolInfo.Input.Add(input.ParaName);
         }
 
-        foreach (ConnectorViewModelBase output in Outputs)
+        foreach (ConnectorViewModel output in Outputs)
         {
             toolInfo.Output.Add(output.ParaName);
         }
 
         return toolInfo;
     }
-
 
     #endregion
 }

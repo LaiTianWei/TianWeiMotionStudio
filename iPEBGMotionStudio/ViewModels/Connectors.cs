@@ -2,7 +2,7 @@
 
 namespace iPEBGMotionStudio.ViewModels;
 
-public class Connectors : NodifyObservableCollection<ConnectorViewModelBase>
+public class Connectors : NodifyObservableCollection<ConnectorViewModel>
 {
 
 }

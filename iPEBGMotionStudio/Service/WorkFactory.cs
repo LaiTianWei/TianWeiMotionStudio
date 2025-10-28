@@ -26,6 +26,14 @@ public static class WorkFactory
         WorkBase work = null;
         switch (info.WorkType)
         {
+            case WorkTypes.WorkCondition:
+                work = new WorkCondition();
+                break;
+
+            case WorkTypes.WorkDelay:
+                work = new WorkDelay();
+                break;
+
             case WorkTypes.SingleAxisMotion:
                 work = new SingleAxisMotion();
                 break;

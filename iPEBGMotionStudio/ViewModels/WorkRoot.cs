@@ -5,15 +5,16 @@ namespace iPEBGMotionStudio.ViewModels;
 public class WorkRoot : WorkBase
 {
 
-    public override string WorkName { get; set; } = "入口";
+    public override string WorkName { get; set; } = "程序入口";
 
 
     public override WorkTypes ToolType => WorkTypes.WorkRoot;
 
+    public override WorkSettingsBase Settings { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
     public WorkRoot()
     {
-        ConnectorViewModelBase defaultOutput = new ConnectorViewModel<object>(null, null, Id);
+        ConnectorViewModel defaultOutput = new(null, ParaTypes.None, Id);
         Outputs.Add(defaultOutput);
     }
 

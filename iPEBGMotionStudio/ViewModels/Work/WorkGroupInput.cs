@@ -3,19 +3,18 @@ using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
-public class WorkGroupOutput : WorkBase
+public class WorkGroupInput : WorkBase
 {
     public override string WorkName { get; set; }
 
     public override WorkTypes ToolType => WorkTypes.WorkEngineOutput;
 
+    public override WorkSettingsBase Settings { get; set; }
 
     #region 命令申明
 
-    public DelegateCommand AddOutputCommand { get; private set; }
-
-    public DelegateCommand RemoveOutputCommand { get; private set; }
-
+    public DelegateCommand AddInputCommand { get; private set; }
+    public DelegateCommand RemoveInputCommand { get; private set; }
 
 
     #endregion
@@ -23,7 +22,7 @@ public class WorkGroupOutput : WorkBase
     #region 构造初始化
 
 
-    public WorkGroupOutput()
+    public WorkGroupInput()
     {
 
     }
@@ -31,36 +30,35 @@ public class WorkGroupOutput : WorkBase
 
     protected override void InitCommands()
     {
-        AddOutputCommand = new DelegateCommand(AddOutput);
-        RemoveOutputCommand = new DelegateCommand(RemoveOutput);
+        AddInputCommand = new DelegateCommand(AddInput);
+        RemoveInputCommand = new DelegateCommand(RemoveInput);
     }
 
     #endregion
 
     #region 方法实现
 
-    private void AddOutput()
+    private void AddInput()
     {
-        if (Inputs.Count > 15)
+        if (Outputs.Count>15)
         {
-            LogServices.LogWarning("最多只能添加16个输出参数！");
+            LogServices.LogWarning("输入参数不能超过16个");
             return;
         }
-        var output = new ConnectorViewModel($"输出{Inputs.Count + 1}", Id, true);
-        Inputs.Add(output);
+        var output = new ConnectorViewModel($"输入{Outputs.Count + 1}", ParaTypes.None, Id, false);
+        Outputs.Add(output);
     }
 
 
-    private void RemoveOutput()
+    private void RemoveInput()
     {
-        if (Inputs.Count < 1)
+        if (Outputs.Count < 1)
         {
-            LogServices.LogWarning("没有可删除的输出参数！");
+            LogServices.LogWarning("没有可删除的输入参数！");
             return;
         }
-        Inputs.RemoveAt(Inputs.Count - 1);
+        Outputs.RemoveAt(Outputs.Count - 1);
     }
-
 
 
     protected override Task<OperateResult> DoStartRunAsync()

@@ -24,28 +24,48 @@ public class WorkFlowEngine : WorkBase
         get => selectedWork;
         set
         {
-            selectedWork = value;
-
-            switch (selectedWork)
+            if (selectedWork == value)
             {
-                case WorkGroup group:
-                    WorkSettingView = new WorkGroupSettingView(group);
-                    break;
-
-                case SingleAxisMotion axisMotion:
-                    WorkSettingView = new SingleAxisMotionSettingView(axisMotion);
-                    break;
-
-                default:
-                    break;
+                return;
             }
+            selectedWork = value;
+            OnSelectedWorkChanged();
         }
     }
+
+    private void OnSelectedWorkChanged()
+    {
+        if (selectedWork == null)
+        {
+            return;
+        }
+        switch (selectedWork)
+        {
+            case WorkCondition workCondition:
+                WorkSettingView = new WorkConditionSettingsView(workCondition);
+                break;
+
+            case WorkGroup group:
+                WorkSettingView = new WorkGroupSettingView(group);
+                break;
+
+            case WorkDelay workDelay:
+                WorkSettingView = new WorkDelaySettingsView(workDelay);
+                break;
+
+            case SingleAxisMotion axisMotion:
+                WorkSettingView = new SingleAxisMotionSettingView(axisMotion);
+                break;
+
+            default:
+                break;
+        }
+    }
+
 
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
 
     public NodifyObservableCollection<Connection> Connections { get; } = [];
-
 
 
     public PendingConnection PendingConnection { get; set; } = new PendingConnection();
@@ -56,19 +76,22 @@ public class WorkFlowEngine : WorkBase
 
     public UserControl WorkSettingView { get; private set; }
 
+    public override WorkSettingsBase Settings { get; set; }
+
     #endregion
 
     #region 命令申明
 
-    public DelegateCommand<ConnectorViewModelBase> StartConnectionCommand { get; private set; }
+    public DelegateCommand<ConnectorViewModel> StartConnectionCommand { get; private set; }
 
     public DelegateCommand CreateConnectionCommand { get; private set; }
 
-    public DelegateCommand<ConnectorViewModelBase> DisconnectConnectorCommand { get; private set; }
+    public DelegateCommand<ConnectorViewModel> DisconnectConnectorCommand { get; private set; }
 
     public DelegateCommand DeleteSelectionCommand { get; private set; }
 
     public DelegateCommand<string> ToolsAlignCommand { get; private set; }
+
 
 
     #endregion
@@ -83,9 +106,9 @@ public class WorkFlowEngine : WorkBase
 
     protected override void InitCommands()
     {
-        StartConnectionCommand = new DelegateCommand<ConnectorViewModelBase>(StartConnection, CanStartConnection);
+        StartConnectionCommand = new DelegateCommand<ConnectorViewModel>(StartConnection, CanStartConnection);
         CreateConnectionCommand = new DelegateCommand(CreateConnection, CanCreateConnection);
-        DisconnectConnectorCommand = new DelegateCommand<ConnectorViewModelBase>(DisconnectConnector);
+        DisconnectConnectorCommand = new DelegateCommand<ConnectorViewModel>(DisconnectConnector);
         DeleteSelectionCommand = new DelegateCommand(DeleteSelection, CanDeleteSelection);
 
         ToolsAlignCommand = new DelegateCommand<string>(ToolsAlign, CanOperateTools)
@@ -142,7 +165,7 @@ public class WorkFlowEngine : WorkBase
         });
     }
 
-    private void RemoveConnectionsForConnector(ConnectorViewModelBase connector)
+    private void RemoveConnectionsForConnector(ConnectorViewModel connector)
     {
         var connectionsToRemove = Connections.Where(con => con.Input == connector || con.Output == connector).ToList();
         connectionsToRemove.ForEach(con => Connections.Remove(con));
@@ -154,6 +177,7 @@ public class WorkFlowEngine : WorkBase
 
     #region 方法实现
 
+
     #region 工作流设计
 
 
@@ -162,7 +186,7 @@ public class WorkFlowEngine : WorkBase
         return CanCreateConnection(PendingConnection.Source, PendingConnection.Target);
     }
 
-    internal bool CanCreateConnection(ConnectorViewModelBase source, ConnectorViewModelBase target)
+    private static bool CanCreateConnection(ConnectorViewModel source, ConnectorViewModel target)
     {
         if (source == null || target == null)
         {
@@ -198,7 +222,7 @@ public class WorkFlowEngine : WorkBase
         return true;
     }
 
-    private bool CanStartConnection(ConnectorViewModelBase model)
+    private bool CanStartConnection(ConnectorViewModel model)
     {
         if (IsWorkRunning)
         {
@@ -255,15 +279,15 @@ public class WorkFlowEngine : WorkBase
     }
 
 
-    internal void CreateConnection(ConnectorViewModelBase source, ConnectorViewModelBase target)
+    internal void CreateConnection(ConnectorViewModel source, ConnectorViewModel target)
     {
         if (target == null || source == null)
         {
             return;
         }
 
-        ConnectorViewModelBase input = source.IsInput ? source : target;
-        ConnectorViewModelBase output = target.IsInput ? source : target;
+        ConnectorViewModel input = source.IsInput ? source : target;
+        ConnectorViewModel output = target.IsInput ? source : target;
 
         PendingConnection.IsVisible = false;
 
@@ -273,12 +297,12 @@ public class WorkFlowEngine : WorkBase
     }
 
 
-    private void StartConnection(ConnectorViewModelBase model)
+    private void StartConnection(ConnectorViewModel model)
     {
         PendingConnection.IsVisible = true;
     }
 
-    private void DisconnectConnector(ConnectorViewModelBase connector)
+    private void DisconnectConnector(ConnectorViewModel connector)
     {
         var connections = Connections.Where(c => c.Input == connector || c.Output == connector).ToList();
         connections.ForEach(c => Connections.Remove(c));
@@ -295,7 +319,7 @@ public class WorkFlowEngine : WorkBase
                 NoticeBoxService.ShowInfos("程序入口不可删除！");
                 continue;
             }
-            if (tool is WorkGroupInput  )
+            if (tool is WorkGroupInput)
             {
                 NoticeBoxService.ShowInfos("工作组输入模块不可删除！");
                 continue;
@@ -475,7 +499,7 @@ public class WorkFlowEngine : WorkBase
     {
         IsWorkRunning = true;
         var tasks = Children.Select(x => x.StartRunAsync());
-        var result = await ProcessTasks(tasks, WorkStates.Running);
+        var result = await ProcessTasksAsync(tasks, WorkStates.Running);
         return result;
     }
 
@@ -483,7 +507,7 @@ public class WorkFlowEngine : WorkBase
     public override async Task<OperateResult> PauseRunAsync()
     {
         var tasks = Children.Select(x => x.PauseRunAsync());
-        var result = await ProcessTasks(tasks, WorkStates.Paused);
+        var result = await ProcessTasksAsync(tasks, WorkStates.Paused);
         IsWorkPaused = true;
         return result;
     }
@@ -509,7 +533,7 @@ public class WorkFlowEngine : WorkBase
     public override async Task<OperateResult> StopRunAsync()
     {
         var tasks = Children.Select(x => x.StopRunAsync());
-        var result = await ProcessTasks(tasks, WorkStates.Stopped);
+        var result = await ProcessTasksAsync(tasks, WorkStates.Stopped);
         IsWorkRunning = false;
         if (IsWorkPaused)
         {
@@ -518,7 +542,7 @@ public class WorkFlowEngine : WorkBase
         return result;
     }
 
-    private async Task<OperateResult> ProcessTasks(IEnumerable<Task<OperateResult>> tasks, WorkStates successState)
+    private async Task<OperateResult> ProcessTasksAsync(IEnumerable<Task<OperateResult>> tasks, WorkStates successState)
     {
         var results = await Task.WhenAll(tasks);
         if (results.Any(r => !r.IsSuccess))
@@ -538,11 +562,6 @@ public class WorkFlowEngine : WorkBase
 
     #endregion
 
-
-    internal void ClearChildren()
-    {
-        Children.Clear();
-    }
 
     internal void AddWork(WorkBase job)
     {

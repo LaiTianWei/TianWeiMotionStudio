@@ -289,7 +289,7 @@
                 </Setter>
             </Style>
 
-            <DataTemplate x:Key="InputConnectorDataTemplate" DataType="vms:ConnectorViewModelBase">
+            <DataTemplate x:Key="InputConnectorDataTemplate" DataType="vms:ConnectorViewModel">
                 <UniformGrid Rows="1">
                     <UniformGrid.Resources>
 
@@ -310,25 +310,28 @@
                     </UniformGrid.Resources>
                     <DockPanel>
                         <TextBlock Text="名称" />
-                        <TextBox Text="{Binding ParaName, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBox Text="{Binding ParaName, Mode=OneWay}" />
                     </DockPanel>
                     <DockPanel>
                         <TextBlock Text="类型" />
-                        <TextBox Text="{Binding ParaType, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBox Text="{Binding ParaType, Mode=OneWay}" IsEnabled="False" />
                     </DockPanel>
                     <DockPanel x:Name="PART_ParaValue">
                         <TextBlock Text="值" />
-                        <TextBox Text="{Binding ValueAsObject, Mode=TwoWay}" />
+                        <TextBox x:Name="ValueTextBox" Text="{Binding ValueAsObject, Mode=TwoWay}" />
                     </DockPanel>
                 </UniformGrid>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding ParaType}" Value="None">
                         <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                        <Setter TargetName="ValueTextBox" Property="IsEnabled" Value="False" />
+                    </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>
 
-            <DataTemplate x:Key="OutputConnectorDataTemplate" DataType="vms:ConnectorViewModelBase">
+            <DataTemplate x:Key="OutputConnectorDataTemplate" DataType="vms:ConnectorViewModel">
                 <UniformGrid Rows="1">
                     <UniformGrid.Resources>
 
@@ -349,20 +352,25 @@
                     </UniformGrid.Resources>
                     <DockPanel>
                         <TextBlock Text="名称" />
-                        <TextBox Text="{Binding ParaName, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBox Text="{Binding ParaName, Mode=OneWay}" />
                     </DockPanel>
                     <DockPanel>
                         <TextBlock Text="类型" />
-                        <TextBox Text="{Binding ParaType, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBox Text="{Binding ParaType, Mode=OneWay}" IsEnabled="False" />
                     </DockPanel>
                     <DockPanel x:Name="PART_ParaValue">
                         <TextBlock Text="值" />
-                        <TextBox Text="{Binding ValueAsObject, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBox x:Name="ValueTextBox"
+                                 Text="{Binding ValueAsObject, Mode=OneWay}"
+                                 IsReadOnly="True" />
                     </DockPanel>
                 </UniformGrid>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding ParaType}" Value="None">
                         <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                        <Setter TargetName="ValueTextBox" Property="IsEnabled" Value="False" />
                     </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>

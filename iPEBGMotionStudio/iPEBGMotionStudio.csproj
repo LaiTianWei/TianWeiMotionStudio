@@ -26,6 +26,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="EPPlus" Version="8.1.0" />
+		<PackageReference Include="Microsoft.VisualStudio.Threading" Version="17.14.15" />
 		<PackageReference Include="PropertyChanged.Fody" PrivateAssets="all" Version="4.1.0" />
 		<PackageReference Include="Nanoid" Version="3.1.0" />
 		<PackageReference Include="Nodify" Version="7.1.0" />
@@ -43,6 +44,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Views\WorkConditionSettingsView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\WorkDelaySettingsView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
 	  <Compile Update="Views\SingleAxisMotionSettingView.xaml.cs">
 	    <SubType>Code</SubType>
 	  </Compile>

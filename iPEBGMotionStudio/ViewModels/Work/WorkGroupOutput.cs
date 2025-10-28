@@ -3,17 +3,21 @@ using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
-public class WorkGroupInput : WorkBase
+public class WorkGroupOutput : WorkBase
 {
     public override string WorkName { get; set; }
 
     public override WorkTypes ToolType => WorkTypes.WorkEngineOutput;
 
+    public override WorkSettingsBase Settings { get; set; }
+
 
     #region 命令申明
 
-    public DelegateCommand AddInputCommand { get; private set; }
-    public DelegateCommand RemoveInputCommand { get; private set; }
+    public DelegateCommand AddOutputCommand { get; private set; }
+
+    public DelegateCommand RemoveOutputCommand { get; private set; }
+
 
 
     #endregion
@@ -21,7 +25,7 @@ public class WorkGroupInput : WorkBase
     #region 构造初始化
 
 
-    public WorkGroupInput()
+    public WorkGroupOutput()
     {
 
     }
@@ -29,34 +33,34 @@ public class WorkGroupInput : WorkBase
 
     protected override void InitCommands()
     {
-        AddInputCommand = new DelegateCommand(AddInput);
-        RemoveInputCommand = new DelegateCommand(RemoveInput);
+        AddOutputCommand = new DelegateCommand(AddOutput);
+        RemoveOutputCommand = new DelegateCommand(RemoveOutput);
     }
 
     #endregion
 
     #region 方法实现
 
-    private void AddInput()
+    private void AddOutput()
     {
-        if (Outputs.Count>15)
+        if (Inputs.Count > 15)
         {
-            LogServices.LogWarning("输入参数不能超过16个");
+            LogServices.LogWarning("最多只能添加16个输出参数！");
             return;
         }
-        var output = new ConnectorViewModel($"输入{Outputs.Count + 1}", Id, false);
-        Outputs.Add(output);
+        var output = new ConnectorViewModel($"输出{Inputs.Count + 1}", ParaTypes.Double, Id, true);
+        Inputs.Add(output);
     }
 
 
-    private void RemoveInput()
+    private void RemoveOutput()
     {
-        if (Outputs.Count < 1)
+        if (Inputs.Count < 1)
         {
-            LogServices.LogWarning("没有可删除的输入参数！");
+            LogServices.LogWarning("没有可删除的输出参数！");
             return;
         }
-        Outputs.RemoveAt(Outputs.Count - 1);
+        Inputs.RemoveAt(Inputs.Count - 1);
     }
 
 

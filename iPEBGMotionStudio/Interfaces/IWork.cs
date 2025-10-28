@@ -3,7 +3,7 @@
 namespace iPEBGMotionStudio.Interfaces;
 
 
-public interface IJob
+public interface IWork
 {
     Task<OperateResult> StartRunAsync();
     Task<OperateResult> PauseRunAsync();

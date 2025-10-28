@@ -76,6 +76,7 @@ public partial class WorkFlowEditView : UserControlBase
     protected override void InitProperties()
     {
         WorkFlowEngine = new WorkFlowEngine();
+        WorkFlowEngine.AddWork(new WorkRoot());
         logsRegistry[LogTypes.Infos] = (NormalLogs, new object());
         logsRegistry[LogTypes.Debug] = (DebugLogs, new object());
         logsRegistry[LogTypes.Warnning] = (WarnningLogs, new object());

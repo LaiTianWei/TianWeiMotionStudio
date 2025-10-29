@@ -3,11 +3,7 @@ using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
-/// <summary>
-/// 条件判断工作：根据 Settings 的比较运算计算布尔结果。
-/// 输入：左值/右值（object，占位以便连线）
-/// 输出：为真/为假（object，占位输出）
-/// </summary>
+/// <summary> 条件判断工作：根据 Settings 的比较运算计算布尔结果。 </summary>
 public class WorkCondition : WorkBase
 {
     public override string WorkName { get; set; } = "条件判断";
@@ -43,7 +39,7 @@ public class WorkCondition : WorkBase
 
             LogServices.LogNormal($"{WorkName}：条件结果 = {result}");
 
-            Outputs[0].Value = result;
+            Outputs[0].ParaValue = result;
 
             WorkState = WorkStates.Completed;
             return OperateResult.Success($"{WorkName}已完成，条件结果={result}");
@@ -75,6 +71,7 @@ public class WorkCondition : WorkBase
         return Task.FromResult(OperateResult.Success());
     }
 
+
     private bool Evaluate(WorkConditionSettings setting)
     {
         switch (setting.Condition)
@@ -85,28 +82,57 @@ public class WorkCondition : WorkBase
 
         var input1 = Inputs[0];
         var input2 = Inputs[1];
-        var v1 = input1?.Value;
-        var v2 = input2?.Value;
-        if ((v1 is ValueType) && (v2 is ValueType))
-        {  // 优先尝试数值比较
-            if (double.TryParse(v1.ToString(), out var doubleV1) && double.TryParse(v2.ToString(), out var doubleV2))
-            {
-                return setting.Condition switch
-                {
-                    Conditions.Equal => doubleV1 == doubleV2,
-                    Conditions.NotEqual => doubleV1 != doubleV2,
-                    Conditions.Greater => doubleV1 > doubleV2,
-                    Conditions.GreaterOrEqual => doubleV1 >= doubleV2,
-                    Conditions.Less => doubleV1 < doubleV2,
-                    Conditions.LessOrEqual => doubleV1 <= doubleV2,
-                    _ => false
-                };
-            }
+
+        if (input1.ParaType != input2.ParaType)
+        {
+            return false; // 类型不匹配时视为不相等
+        }
+
+        var v1 = input1?.ParaValue;
+        var v2 = input2?.ParaValue;
+
+        switch (input1.ParaType)
+        {
+            case ParaTypes.None:
+                break;
+            case ParaTypes.Bool:
+                return BoolEvaluate(setting.Condition, v1, v2);
+
+            case ParaTypes.Byte:
+            case ParaTypes.Short:
+            case ParaTypes.Int:
+            case ParaTypes.Float:
+            case ParaTypes.Double:
+                return NumberEvaluate(setting.Condition, v1, v2);
+
+            case ParaTypes.BoolList:
+            case ParaTypes.ByteList:
+            case ParaTypes.ShortList:
+            case ParaTypes.IntList:
+            case ParaTypes.FloatList:
+            case ParaTypes.DoubleList:
+                break;
+
+
+            case ParaTypes.String:
+                break;
+            case ParaTypes.StringList:
+                break;
+            case ParaTypes.Point:
+                break;
+            case ParaTypes.PointList:
+                break;
+            case ParaTypes.Point3d:
+                break;
+            case ParaTypes.Point3dList:
+                break;
+            default:
+                break;
         }
 
 
-        var str1 = input1?.Value?.ToString();
-        var str2 = input2?.Value?.ToString();
+        var str1 = input1?.ParaValue?.ToString();
+        var str2 = input2?.ParaValue?.ToString();
         // 退化为字符串比较（大小写敏感，按需要可调整）
         int cmp = string.CompareOrdinal(str1, str2);
         return setting.Condition switch
@@ -116,5 +142,36 @@ public class WorkCondition : WorkBase
             // 其余操作在非数字场景下视为 false
             _ => false
         };
+    }
+
+    private static bool BoolEvaluate(Conditions condition, object v1, object v2)
+    {
+        return condition switch
+        {
+            Conditions.Equal => v1 == v2,
+            Conditions.NotEqual => v1 != v2,
+            _ => false
+        };
+    }
+
+    /// <summary> 数字比较 </summary>
+    private static bool NumberEvaluate(Conditions condition, object v1, object v2)
+    {
+        if (!double.TryParse(v1.ToString(), out var doubleV1) || !double.TryParse(v2.ToString(), out var doubleV2))
+        {
+            return false; // 无法转换为数字时视为不相等
+        }
+
+        return condition switch
+        {
+            Conditions.Equal => doubleV1 == doubleV2,
+            Conditions.NotEqual => doubleV1 != doubleV2,
+            Conditions.Greater => doubleV1 > doubleV2,
+            Conditions.GreaterOrEqual => doubleV1 >= doubleV2,
+            Conditions.Less => doubleV1 < doubleV2,
+            Conditions.LessOrEqual => doubleV1 <= doubleV2,
+            _ => false
+        };
+
     }
 }

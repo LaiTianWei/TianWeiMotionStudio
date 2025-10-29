@@ -224,11 +224,11 @@
                         <Grid x:Name="PART_MenuRoot" Grid.Row="1">
                             <Grid.Height>
                                 <MultiBinding Converter="{x:Static twcs:MultiConverter.Instance}">
-                                    <Binding ElementName="PART_MenuContainer" Path="DesiredSize.Height" />
+                                    <Binding ElementName="ItemsHost" Path="DesiredSize.Height" />
                                     <Binding Path="AnimationFactor" RelativeSource="{RelativeSource Mode=TemplatedParent}" />
                                 </MultiBinding>
                             </Grid.Height>
-                            <ItemsPresenter x:Name="PART_MenuContainer" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                            <ItemsPresenter Name="ItemsHost" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
                         </Grid>
 
                     </Grid>

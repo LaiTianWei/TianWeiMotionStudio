@@ -45,9 +45,9 @@ public abstract class WorkBase : BindableBase, IWork
 
     public WorkStates WorkState { get; set; } = WorkStates.Idle;
 
-    public Connectors Inputs { get; } = [];
+    public NodifyObservableCollection<ConnectorViewModel> Inputs { get; set; } = [];
 
-    public Connectors Outputs { get; } = [];
+    public NodifyObservableCollection<ConnectorViewModel> Outputs { get; set; } = [];
 
     public bool IsNoInputOrOutput => !(Inputs.Any() && Outputs.Any());
 

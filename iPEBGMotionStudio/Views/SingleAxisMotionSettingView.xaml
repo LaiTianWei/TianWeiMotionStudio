@@ -54,11 +54,13 @@
 
             </TreeView.Resources>
 
-            <twc:TreeViewItemEx Header="输入"
+            <twc:TreeViewItemEx Padding="0,0,0,10" Header="输入"
+                                ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                 ItemTemplate="{DynamicResource InputConnectorDataTemplate}"
                                 ItemsSource="{Binding ViewModel.Inputs}" />
 
-            <twc:TreeViewItemEx Header="输出"
+            <twc:TreeViewItemEx Padding="0,0,0,10" Header="输出"
+                                ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                 ItemTemplate="{DynamicResource OutputConnectorDataTemplate}"
                                 ItemsSource="{Binding ViewModel.Outputs}" />
 

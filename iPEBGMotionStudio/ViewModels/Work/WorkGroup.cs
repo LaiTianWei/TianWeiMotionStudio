@@ -1,4 +1,5 @@
-﻿using TianWeiToolsPro.Common.Extensions;
+﻿using Microsoft.VisualStudio.TestPlatform.Utilities;
+using TianWeiToolsPro.Common.Extensions;
 using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
@@ -30,37 +31,7 @@ public class WorkGroup : WorkBase
 
     public bool IsParallel { get; set; }
 
-    private Size prevSize;
     public Size DesiredSize { get; set; }
-
-
-    private bool isExpanded = true;
-    public bool IsExpanded
-    {
-        get => isExpanded;
-        set
-        {
-            if (isExpanded == value)
-            {
-                return;
-            }
-            isExpanded = value;
-            if (isExpanded)
-            {
-                if (prevSize.IsZero())
-                {
-                    prevSize = new Size(double.NaN, double.NaN);
-                }
-                DesiredSize = prevSize;
-            }
-            else
-            {
-                prevSize = DesiredSize;
-                DesiredSize = new Size(double.NaN, double.NaN);
-            }
-        }
-    }
-
 
     public override WorkTypes ToolType => WorkTypes.WorkGroup;
 
@@ -84,30 +55,19 @@ public class WorkGroup : WorkBase
 
         InnerInput.Outputs.ForEach(x =>
         {
-            Type type = x.GetType();
-            var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModel input)
-            {
-                input.ParentId = Id;
-                input.ParaName = x.ParaName;
-                input.IsInput = true;
-                input.Observers.Add(x);
-                Inputs.Add(input);
-            }
+            ConnectorViewModel input = new(x.ParaName, x.ParaType, Id, true);
+            x.ParaTypeObservers.Add(input);
+            input.Observers.Add(x);
+            Inputs.Add(input);
+
         });
 
         InnerInput.Outputs.WhenAdded(x =>
         {
-            Type type = x.GetType();
-            var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModel input)
-            {
-                input.ParentId = Id;
-                input.ParaName = x.ParaName;
-                input.IsInput = true;
-                input.Observers.Add(x);
-                Inputs.Add(input);
-            }
+            ConnectorViewModel input = new(x.ParaName, x.ParaType, Id, true);
+            x.ParaTypeObservers.Add(input);
+            input.Observers.Add(x);
+            Inputs.Add(input);
         });
 
         InnerInput.Outputs.WhenRemoved(x =>
@@ -115,6 +75,7 @@ public class WorkGroup : WorkBase
             var toRemove = Inputs.FirstOrDefault(i => i.ParaName == x.ParaName);
             if (toRemove != null)
             {
+                x.ParaTypeObservers.Remove(toRemove);
                 toRemove.Observers.Remove(x);
                 Inputs.Remove(toRemove);
             }
@@ -128,31 +89,19 @@ public class WorkGroup : WorkBase
 
         InnerOutput.Inputs.ForEach(x =>
         {
-            Type type = x.GetType();
-            var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModel output)
-            {
-                x.Observers.Add(output);
-                output.ParentId = Id;
-                output.ParaName = x.ParaName;
-                output.IsInput = false;
-                Outputs.Add(output);
-            }
+            ConnectorViewModel output = new(x.ParaName, x.ParaType, Id, false);
+            x.ParaTypeObservers.Add(output);
+            x.Observers.Add(output);
+            Outputs.Add(output);
         });
 
 
         InnerOutput.Inputs.WhenAdded(x =>
         {
-            Type type = x.GetType();
-            var instancse = Activator.CreateInstance(type);
-            if (instancse is ConnectorViewModel output)
-            {
-                x.Observers.Add(output);
-                output.ParentId = Id;
-                output.ParaName = x.ParaName;
-                output.IsInput = false;
-                Outputs.Add(output);
-            }
+            ConnectorViewModel output = new(x.ParaName, x.ParaType, Id, false);
+            x.ParaTypeObservers.Add(output);
+            x.Observers.Add(output);
+            Outputs.Add(output);
         });
 
 
@@ -161,6 +110,7 @@ public class WorkGroup : WorkBase
             var toRemove = Outputs.FirstOrDefault(o => o.ParaName == x.ParaName);
             if (toRemove != null)
             {
+                x.ParaTypeObservers.Remove(toRemove);
                 x.Observers.Remove(toRemove);
                 Outputs.Remove(toRemove);
             }
@@ -169,10 +119,10 @@ public class WorkGroup : WorkBase
         #endregion
 
 
-        ConnectorViewModel firstInput = new($"输入01", ParaTypes.None, InnerInput.Id, false);
+        ConnectorViewModel firstInput = new($"输入1", ParaTypes.None, InnerInput.Id, false);
         InnerInput.Outputs.Add(firstInput);//默认添加一个输出参数
 
-        ConnectorViewModel firstOutput = new($"输出01", ParaTypes.None, InnerOutput.Id, true);
+        ConnectorViewModel firstOutput = new($"输出1", ParaTypes.None, InnerOutput.Id, true);
         InnerOutput.Inputs.Add(firstOutput);//默认添加一个输入参数
     }
 

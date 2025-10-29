@@ -53,6 +53,12 @@
 	  <Compile Update="Views\SingleAxisMotionSettingView.xaml.cs">
 	    <SubType>Code</SubType>
 	  </Compile>
+	  <Compile Update="Views\WorkGroupOutputSettingView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Update="Views\WorkGroupInputSettingView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
 	</ItemGroup>
 
 </Project>

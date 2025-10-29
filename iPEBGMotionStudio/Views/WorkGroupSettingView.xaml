@@ -36,13 +36,9 @@
                       Content="子工作并行"
                       IsChecked="{Binding ViewModel.IsParallel}" />
 
-            <CheckBox Margin="5" HorizontalAlignment="Center"
-                      Content="是否展开"
-                      IsChecked="{Binding ViewModel.IsExpanded}" />
-
         </UniformGrid>
 
-        <TreeView Grid.Row="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <TreeView Grid.Row="2">
             <TreeView.Resources>
 
                 <Style TargetType="{x:Type twc:TreeViewItemEx}" BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase2}">
@@ -61,25 +57,89 @@
                     </Setter>
                 </Style>
 
-                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
-                    <Setter Property="Padding" Value="10,5" />
-                    <Setter Property="VerticalContentAlignment" Value="Center" />
-                </Style>
 
-                <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
-                    <Setter Property="Margin" Value="10,5" />
-                    <Setter Property="VerticalAlignment" Value="Center" />
-                </Style>
 
             </TreeView.Resources>
 
-            <twc:TreeViewItemEx Header="输入"
-                                ItemTemplate="{DynamicResource InputConnectorDataTemplate}"
-                                ItemsSource="{Binding ViewModel.Inputs}" />
+            <twc:TreeViewItemEx Header="输入" ItemsSource="{Binding ViewModel.Inputs}">
+                <twc:TreeViewItemEx.ItemTemplate>
+                    <DataTemplate DataType="vms:ConnectorViewModel">
+                        <StackPanel Margin="1" Orientation="Horizontal">
+                            <StackPanel.Resources>
 
-            <twc:TreeViewItemEx Header="输出"
-                                ItemTemplate="{DynamicResource OutputConnectorDataTemplate}"
-                                ItemsSource="{Binding ViewModel.Outputs}" />
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Margin" Value="5,0" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+
+                                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+                                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    <Setter Property="Padding" Value="5" />
+                                </Style>
+                            </StackPanel.Resources>
+
+                            <TextBlock Text="名称" />
+                            <TextBox Text="{Binding ParaName, Mode=OneWay}" />
+
+                            <TextBlock Text="类型" />
+                            <TextBox Text="{Binding ParaType, Mode=OneWay}" IsEnabled="False" />
+
+                            <DockPanel x:Name="PART_ParaValue">
+                                <TextBlock Text="值" />
+                                <TextBox MinWidth="60"
+                                         Text="{Binding ParaValue, Mode=OneWay}"
+                                         IsEnabled="False" />
+                            </DockPanel>
+
+                        </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding ParaType}" Value="None">
+                                <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </twc:TreeViewItemEx.ItemTemplate>
+            </twc:TreeViewItemEx>
+
+            <twc:TreeViewItemEx Header="输出" ItemsSource="{Binding ViewModel.Outputs}">
+                <twc:TreeViewItemEx.ItemTemplate>
+                    <DataTemplate DataType="vms:ConnectorViewModel">
+                        <StackPanel Margin="1" Orientation="Horizontal">
+                            <StackPanel.Resources>
+
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Margin" Value="5,0" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+
+                                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+                                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    <Setter Property="Padding" Value="5" />
+                                </Style>
+                            </StackPanel.Resources>
+
+                            <TextBlock Text="名称" />
+                            <TextBox Text="{Binding ParaName, Mode=OneWay}" />
+
+                            <TextBlock Text="类型" />
+                            <TextBox Text="{Binding ParaType, Mode=OneWay}" IsEnabled="False" />
+
+                            <DockPanel x:Name="PART_ParaValue">
+                                <TextBlock Text="值" />
+                                <TextBox MinWidth="60"
+                                         Text="{Binding ParaValue, Mode=OneWay}"
+                                         IsEnabled="False" />
+                            </DockPanel>
+
+                        </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding ParaType}" Value="None">
+                                <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </twc:TreeViewItemEx.ItemTemplate>
+            </twc:TreeViewItemEx>
 
         </TreeView>
 

@@ -21,20 +21,6 @@ public struct Point4d(double x, double y, double z, double a)
     /// <summary>角度 </summary>
     public double A { get; set; } = a;
 
-    public override readonly string ToString() => $"{X},{Y},{Z},{A}°";
+    public override readonly string ToString() => $"({X},{Y},{Z},{A}°)";
 
-}
-
-[Serializable]
-public class Point4dList : List<Point4d>
-{
-    public override string ToString()
-    {
-        string str = null;
-        foreach (Point4d point in this)
-        {
-            str += $"{point.X},{point.Y}\n";
-        }
-        return str?.TrimEnd('\n');
-    }
 }

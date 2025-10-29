@@ -45,6 +45,14 @@ public class WorkFlowEngine : WorkBase
                 WorkSettingView = new WorkConditionSettingsView(workCondition);
                 break;
 
+            case WorkGroupInput workGroupInput:
+                WorkSettingView = new WorkGroupInputSettingView(workGroupInput);
+                break;
+
+            case WorkGroupOutput workGroupOutput:
+                WorkSettingView = new WorkGroupOutputSettingView(workGroupOutput);
+                break;
+
             case WorkGroup group:
                 WorkSettingView = new WorkGroupSettingView(group);
                 break;
@@ -293,7 +301,24 @@ public class WorkFlowEngine : WorkBase
 
         DisconnectConnector(input);
 
+        input.OnParaTypeChanged += Output_OnParaTypeChanged;
+        output.OnParaTypeChanged += Output_OnParaTypeChanged;
         Connections.Add(new Connection(input, output));
+    }
+
+
+    private void Output_OnParaTypeChanged(object sender, ConnectorViewModel e)
+    {
+        if (e == null)
+        {
+            return;
+        }
+        if (e.IsInput)
+        {
+            e.IsConnected = false;
+        }
+        e.OnParaTypeChanged -= Output_OnParaTypeChanged;
+        DisconnectConnector(e);
     }
 
 

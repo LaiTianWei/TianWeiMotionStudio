@@ -14,31 +14,23 @@
                 <ControlTemplate TargetType="CheckBox">
                     <BulletDecorator Background="Transparent">
                         <BulletDecorator.Bullet>
-                            <Border x:Name="Border"
-                                    Width="16"
+                            <Border x:Name="Border" Width="16"
                                     Height="16"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
                                     ClipToBounds="True">
-                                <Path x:Name="PART_CheckMark"
-                                      Width="7"
-                                      Height="7"
-                                      HorizontalAlignment="Center"
+                                <Path x:Name="PART_CheckMark" Width="7"
+                                      Height="7" HorizontalAlignment="Center"
                                       VerticalAlignment="Center"
                                       Stroke="{TemplateBinding Foreground}"
-                                      Stretch="Fill"
-                                      SnapsToDevicePixels="False"
-                                      StrokeThickness="2"
-                                      StrokeEndLineCap="Round"
-                                      StrokeStartLineCap="Round"
-                                      Data="M 30,100 L 80,140 L 160,60" />
+                                      Stretch="Fill" SnapsToDevicePixels="False"
+                                      StrokeThickness="2" StrokeEndLineCap="Round"
+                                      StrokeStartLineCap="Round" Data="M 30,100 L 80,140 L 160,60" />
                             </Border>
                         </BulletDecorator.Bullet>
-                        <ContentPresenter Margin="4,0,0,0"
-                                          HorizontalAlignment="Left"
-                                          VerticalAlignment="Center"
-                                          RecognizesAccessKey="True" />
+                        <ContentPresenter Margin="4,0,0,0" HorizontalAlignment="Left"
+                                          VerticalAlignment="Center" RecognizesAccessKey="True" />
                     </BulletDecorator>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -85,14 +77,12 @@
                             <ColumnDefinition Width="20" />
                         </Grid.ColumnDefinitions>
 
-                        <Border x:Name="PART_Border"
-                                Grid.ColumnSpan="2"
+                        <Border x:Name="PART_Border" Grid.ColumnSpan="2"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" />
 
-                        <Path Grid.Column="1"
-                              HorizontalAlignment="Center"
+                        <Path Grid.Column="1" HorizontalAlignment="Center"
                               VerticalAlignment="Center"
                               Fill="{TemplateBinding Foreground}"
                               Data="M0,0 L0,2 L4,6 L8,2 L8,0 L4,4 z" />
@@ -121,25 +111,20 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ComboBox}">
                     <Grid>
-                        <ToggleButton Focusable="False"
-                                      IsThreeState="False"
+                        <ToggleButton Focusable="False" IsThreeState="False"
                                       IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                       IsEnabled="{TemplateBinding IsEnabled}"
                                       ClickMode="Press" />
 
-                        <ContentPresenter x:Name="PART_Content"
-                                          Margin="4,2,24,2"
-                                          HorizontalAlignment="Left"
-                                          VerticalAlignment="Center"
+                        <ContentPresenter x:Name="PART_Content" Margin="4,2,24,2"
+                                          HorizontalAlignment="Left" VerticalAlignment="Center"
                                           IsHitTestVisible="False"
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
 
-                        <TextBox x:Name="PART_EditableTextBox"
-                                 Margin="4,2,24,2"
-                                 HorizontalAlignment="Left"
-                                 VerticalAlignment="Center"
+                        <TextBox x:Name="PART_EditableTextBox" Margin="4,2,24,2"
+                                 HorizontalAlignment="Left" VerticalAlignment="Center"
                                  Focusable="True"
                                  BorderBrush="{TemplateBinding BorderBrush}"
                                  BorderThickness="{TemplateBinding BorderThickness}"
@@ -150,14 +135,12 @@
 
                         <Popup Placement="Bottom"
                                IsOpen="{TemplateBinding IsDropDownOpen}"
-                               Focusable="False"
-                               AllowsTransparency="True"
+                               Focusable="False" AllowsTransparency="True"
                                PopupAnimation="Slide">
                             <Grid MinWidth="{TemplateBinding ActualWidth}"
                                   MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                   SnapsToDevicePixels="True">
-                                <Border x:Name="PART_DropDown"
-                                        MinHeight="15"
+                                <Border x:Name="PART_DropDown" MinHeight="15"
                                         Margin="0,2,0,0"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
@@ -192,8 +175,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ComboBoxItem}">
-                    <Border Name="Border"
-                            Padding="4,2"
+                    <Border Name="Border" Padding="4,2"
                             SnapsToDevicePixels="True">
                         <ContentPresenter />
                     </Border>
@@ -226,19 +208,15 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}" ContentSource="Content" />
-                        <ScrollBar x:Name="PART_VerticalScrollBar"
-                                   Grid.Row="0"
-                                   Grid.Column="1"
-                                   Width="7"
+                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="0"
+                                   Grid.Column="1" Width="7"
                                    Maximum="{TemplateBinding ScrollableHeight}"
                                    ViewportSize="{TemplateBinding ViewportHeight}"
                                    Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
                                    Orientation="Vertical"
                                    Value="{TemplateBinding VerticalOffset}" />
-                        <ScrollBar x:Name="PART_HorizontalScrollBar"
-                                   Grid.Row="1"
-                                   Grid.Column="0"
-                                   Height="7"
+                        <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1"
+                                   Grid.Column="0" Height="7"
                                    Maximum="{TemplateBinding ScrollableWidth}"
                                    ViewportSize="{TemplateBinding ViewportWidth}"
                                    Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
@@ -275,8 +253,7 @@
                     <Grid x:Name="PART_Content"
                           Width="{TemplateBinding Width}"
                           Height="{TemplateBinding Height}"
-                          Margin="0,5,0,5"
-                          SnapsToDevicePixels="True">
+                          Margin="0,5,0,5" SnapsToDevicePixels="True">
                         <Border Background="{TemplateBinding Background}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 BorderBrush="{TemplateBinding BorderBrush}" />
@@ -300,8 +277,7 @@
                             <Grid x:Name="PART_Content"
                                   Width="{TemplateBinding Width}"
                                   Height="{TemplateBinding Height}"
-                                  Margin="5,0,5,0"
-                                  SnapsToDevicePixels="True">
+                                  Margin="5,0,5,0" SnapsToDevicePixels="True">
                                 <Border Background="{TemplateBinding Background}"
                                         BorderThickness="{TemplateBinding BorderThickness}"
                                         BorderBrush="{TemplateBinding BorderBrush}" />
@@ -357,8 +333,7 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             Background="{TemplateBinding Background}"
                             SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="Left"
-                                          VerticalAlignment="Center"
+                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"
                                           SnapsToDevicePixels="True" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -380,7 +355,7 @@
     <Style x:Key="IconButton"
            TargetType="{x:Type Button}"
            BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Padding" Value="1,2" />
+        <Setter Property="Padding" Value="3" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Background" Value="Transparent" />
@@ -466,50 +441,37 @@
                             BorderThickness="{TemplateBinding BorderThickness}">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"
-                                                  MinWidth="17"
+                                <ColumnDefinition Width="Auto" MinWidth="17"
                                                   SharedSizeGroup="MenuItemIcon" />
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemText" />
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemGesture" />
                                 <ColumnDefinition Width="14" />
                             </Grid.ColumnDefinitions>
 
-                            <ContentPresenter x:Name="Icon"
-                                              Margin="4,0,6,0"
-                                              VerticalAlignment="Center"
-                                              ContentSource="Icon"
+                            <ContentPresenter x:Name="Icon" Margin="4,0,6,0"
+                                              VerticalAlignment="Center" ContentSource="Icon"
                                               Visibility="Visible" />
 
-                            <ContentPresenter x:Name="Header"
-                                              Grid.Column="1"
+                            <ContentPresenter x:Name="Header" Grid.Column="1"
                                               Margin="{TemplateBinding Padding}"
-                                              RecognizesAccessKey="True"
-                                              ContentSource="Header"
+                                              RecognizesAccessKey="True" ContentSource="Header"
                                               Visibility="Visible" />
 
-                            <ContentPresenter x:Name="InputGestureText"
-                                              Grid.Column="2"
-                                              Margin="32,1,8,1"
-                                              VerticalAlignment="Center"
-                                              ContentSource="InputGestureText"
-                                              Visibility="Visible" />
+                            <ContentPresenter x:Name="InputGestureText" Grid.Column="2"
+                                              Margin="32,1,8,1" VerticalAlignment="Center"
+                                              ContentSource="InputGestureText" Visibility="Visible" />
 
-                            <Grid x:Name="ArrowPanel"
-                                  Grid.Column="3"
-                                  Margin="4,0,6,0"
-                                  VerticalAlignment="Center">
-                                <Path x:Name="ArrowPanelPath"
-                                      HorizontalAlignment="Right"
+                            <Grid x:Name="ArrowPanel" Grid.Column="3"
+                                  Margin="4,0,6,0" VerticalAlignment="Center">
+                                <Path x:Name="ArrowPanelPath" HorizontalAlignment="Right"
                                       VerticalAlignment="Center"
                                       Fill="{TemplateBinding Foreground}"
                                       Data="M0,0 L0,8 L4,4 z" />
                             </Grid>
 
-                            <Popup x:Name="PART_Popup"
-                                   AllowsTransparency="True"
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True"
                                    IsOpen="{Binding Path=IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Placement="Right"
-                                   Focusable="False"
+                                   Placement="Right" Focusable="False"
                                    PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}">
                                 <Border Margin="0,0,5,5"
                                         Background="{Binding Path=Background, RelativeSource={RelativeSource AncestorType={x:Type ContextMenu}}}"
@@ -519,8 +481,7 @@
                                         <DropShadowEffect BlurRadius="5" Opacity="0.5" />
                                     </Border.Effect>
                                     <Grid Grid.IsSharedSizeScope="True">
-                                        <ItemsPresenter x:Name="ItemsPresenter"
-                                                        KeyboardNavigation.DirectionalNavigation="Cycle"
+                                        <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Cycle"
                                                         Grid.IsSharedSizeScope="True"
                                                         SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
                                                         KeyboardNavigation.TabNavigation="Cycle" />
@@ -575,8 +536,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContextMenu}">
-                    <Border Margin="0,0,5,5"
-                            SnapsToDevicePixels="True"
+                    <Border Margin="0,0,5,5" SnapsToDevicePixels="True"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             Background="{TemplateBinding Background}">
@@ -637,8 +597,7 @@
                             </CheckBox>
                             <ContentPresenter x:Name="PART_Content"
                                               Margin="{TemplateBinding Padding}"
-                                              Focusable="False"
-                                              Visibility="Collapsed" />
+                                              Focusable="False" Visibility="Collapsed" />
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>

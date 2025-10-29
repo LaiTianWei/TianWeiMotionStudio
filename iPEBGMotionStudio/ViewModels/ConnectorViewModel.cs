@@ -1,30 +1,51 @@
 ﻿using iPEBGMotionStudio.Services;
 using PropertyChanged;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace iPEBGMotionStudio.ViewModels;
 
+[AddINotifyPropertyChangedInterface]
 public class ConnectorViewModel
 {
+    private static readonly Dictionary<ParaTypes, Type> dataTypeMap = new()
+    {
+        { ParaTypes.Bool, typeof(bool) },
+        { ParaTypes.Byte, typeof(byte) },
+        { ParaTypes.Short, typeof(short) },
+        { ParaTypes.Int, typeof(int) },
+        { ParaTypes.Float, typeof(float) },
+        { ParaTypes.Double, typeof(double) },
+        { ParaTypes.String, typeof(string) },
+        { ParaTypes.Point, typeof(Point2d) },
+        { ParaTypes.Point3d, typeof(Point3d) },
+        { ParaTypes.BoolList, typeof(ListEx<bool>) },
+        { ParaTypes.ByteList, typeof(ListEx<byte>) },
+        { ParaTypes.ShortList, typeof(ListEx<short>) },
+        { ParaTypes.IntList, typeof(ListEx<int>) },
+        { ParaTypes.FloatList, typeof(ListEx<float>) },
+        { ParaTypes.DoubleList, typeof(ListEx<double>) },
+        { ParaTypes.StringList, typeof(ListEx<string>) },
+        { ParaTypes.PointList, typeof(ListEx<Point2d>) },
+        { ParaTypes.Point3dList, typeof(ListEx<Point3d>) },
+    };
+
+    public event EventHandler<ConnectorViewModel> OnParaTypeChanged;
 
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid SourceId { get; set; }
     public Guid ParentId { get; set; }
 
-
-    public static ParaTypes[] ParaTypesSource { get; set; } = (ParaTypes[])Enum.GetValues(typeof(ParaTypes));
-
-
     public bool IsInput { get; set; }
     public bool IsConnected { get; set; }
     public Point Anchor { get; set; }
 
-
     public NodifyObservableCollection<ConnectorViewModel> Observers { get; } = [];
 
+    public List<ConnectorViewModel> ParaTypeObservers { get; } = [];
+
     public string ParaName { get; set; }
+
+    public static ParaTypes[] ParaTypesSource => (ParaTypes[])Enum.GetValues(typeof(ParaTypes));
 
     private ParaTypes paraType = ParaTypes.None;
     public ParaTypes ParaType
@@ -36,36 +57,36 @@ public class ConnectorViewModel
             {
                 return;
             }
-            foreach (var observer in Observers.Where(observer => observer.paraType == paraType))
-            {
-                // 类型不兼容时，断开连接
-                Observers.Remove(observer);
-            }
+            // 类型变更时，清空所有观察者，避免类型不匹配
             paraType = value;
             SetDefaultValue();
+            foreach (var observer in ParaTypeObservers)
+            {
+                observer.ParaType = paraType;
+            }
+            OnParaTypeChanged?.Invoke(null, this);
         }
     }
 
+    private object paraValue;
 
-    private object innerValue;
-
-    public object Value
+    public object ParaValue
     {
-        get => innerValue;
+        get => paraValue;
         set
         {
             try
             {
                 var convedValue = ConvertToParaType(value, ParaType);
-                if (convedValue == null || convedValue.Equals(innerValue))
+                if (convedValue == null || convedValue.Equals(paraValue))
                 {
                     return;
                 }
-                innerValue = convedValue;
+                paraValue = convedValue;
                 foreach (var observer in Observers.Where(observer => observer.paraType == paraType))
                 {
                     // 将新值传播给所有类型兼容的观察者
-                    observer.Value = innerValue;
+                    observer.ParaValue = paraValue;
                 }
             }
             catch (Exception)
@@ -75,15 +96,13 @@ public class ConnectorViewModel
         }
     }
 
-
-
     public ConnectorViewModel()
     {
         Observers.WhenAdded(connector =>
         {
             if (connector.paraType == paraType)
             {
-                connector.Value = Value;
+                connector.ParaValue = ParaValue;
             }
         });
     }
@@ -99,111 +118,108 @@ public class ConnectorViewModel
         SetDefaultValue();
     }
 
-    /// <summary> 将值重置为其类型的默认值。 </summary>
+    /// <summary> 将值重置为其类型的默认值（由 dataTypeMap 驱动）。 </summary>
     private void SetDefaultValue()
     {
-        switch (paraType)
-        {
-            case ParaTypes.Bool:
-                Value = false;
-                break;
-            case ParaTypes.BoolList:
-                Value = new List<bool>();
-                break;
-            case ParaTypes.Byte:
-                Value = (byte)0;
-                break;
-            case ParaTypes.ByteList:
-                Value = new List<byte>();
-                break;              
-            case ParaTypes.Short:
-                Value = (short)0;
-                break;
-            case ParaTypes.ShortList:
-                Value = new List<short>();
-                break;
-            case ParaTypes.Int:
-                Value = 0;
-                break;
-            case ParaTypes.IntList:
-                Value = new List<int>();
-                break;
-            case ParaTypes.Float:
-                Value = 0f;
-                break;
-            case ParaTypes.FloatList:
-                Value = new List<float>();
-                break;
-            case ParaTypes.Double:
-                Value = 0.0;
-                break;
-            case ParaTypes.DoubleList:
-                Value = new List<double>();
-                break;
-            case ParaTypes.String:
-                 Value = string.Empty;
-                break;
-            case ParaTypes.StringList:
-                Value = new List<string>();
-                break;
-            case ParaTypes.Point:
-                Value = new Point2d();
-                break;
-            case ParaTypes.PointList:
-                Value = new List<Point2d>();
-                break;
-            case ParaTypes.Point3d:
-                Value = new Point3d();
-                break;
-            case ParaTypes.Point3dList:
-                innerValue = new Point3dList();
-                break;
-            default:
-                innerValue = null;
-                break;
-        }
+        ParaValue = CreateDefaultFor(paraType, 3);
     }
+
+
+    private static bool IsListExType(Type t)
+    {
+        return t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ListEx<>);
+    }
+
+
+    private static object CreateDefaultFor(ParaTypes kind, int initCapacity)
+    {
+        // None 或未映射：返回 null
+        if (!dataTypeMap.TryGetValue(kind, out var targetType))
+        {
+            return null;
+        }
+
+        // string => 非 null 默认
+        if (targetType == typeof(string))
+        {
+            return string.Empty;
+        }
+
+        // ListEx<T>：Point/Point3d 列表保持空表，其它列表按容量初始化
+        if (IsListExType(targetType))
+        {
+            var instance = Activator.CreateInstance(targetType, initCapacity);
+            return instance;
+        }
+
+        // 值类型（bool/数值/结构体）=> default(T)
+        if (targetType.IsValueType)
+        {
+            var instance = Activator.CreateInstance(targetType);
+            return instance;
+        }
+
+        // 其它引用类型（当前只有 string 被支持）=> null
+        return null;
+    }
+
 
     private static object ConvertToParaType(object value, ParaTypes target)
     {
-        // 先处理列表类型
-        return target switch
+        // 未映射类型：直接返回
+        if (!dataTypeMap.TryGetValue(target, out var targetType))
         {
-            ParaTypes.BoolList => ToList<bool>(value),
-            ParaTypes.ByteList => ToList<byte>(value),
-            ParaTypes.ShortList => ToList<short>(value),
-            ParaTypes.IntList => ToList<int>(value),
-            ParaTypes.FloatList => ToList<float>(value),
-            ParaTypes.DoubleList => ToList<double>(value),
-            ParaTypes.StringList => ToList<string>(value),
+            return value;
+        }
 
-            // 标量基础类型
-            ParaTypes.Bool => Convert.ToBoolean(value),
-            ParaTypes.Byte => Convert.ToByte(value),
-            ParaTypes.Short => Convert.ToInt16(value),
-            ParaTypes.Int => Convert.ToInt32(value),
-            ParaTypes.Float => Convert.ToSingle(value),
-            ParaTypes.Double => Convert.ToDouble(value),
-            ParaTypes.String => value?.ToString() ?? string.Empty,
+        // ListEx<T>
+        if (IsListExType(targetType))
+        {
+            var elemType = targetType.GetGenericArguments()[0];
+            return InvokeToListGeneric(elemType, value);
+        }
 
-            // 自定义结构/列表：仅在类型匹配时接受，避免不明确的解析
-            ParaTypes.Point => value is Point2d p2 ? p2 : ThrowIncompatible(value, target),
-            ParaTypes.PointList => value is Point2dList p2l ? p2l : ThrowIncompatible(value, target),
-            ParaTypes.Point3d => value is Point3d p3 ? p3 : ThrowIncompatible(value, target),
-            ParaTypes.Point3dList => value is Point3dList p3l ? p3l : ThrowIncompatible(value, target),
+        // string
+        if (targetType == typeof(string))
+        {
+            return value?.ToString() ?? string.Empty;
+        }
 
-            // 未知类型：直接返回
-            _ => value
-        };
+        // 自定义结构体：仅接受类型匹配
+        if (targetType == typeof(Point2d) || targetType == typeof(Point3d))
+        {
+            return targetType.IsInstanceOfType(value)
+                ? value
+                : ThrowIncompatible(value, target);
+        }
+
+        // 其他标量（bool/byte/short/int/float/double）
+        return Convert.ChangeType(value, targetType);
     }
 
-    private static List<T> ToList<T>(object value)
+
+    // 反射入口：调用泛型 ToList<T>(object)
+    private static object InvokeToListGeneric(Type elementType, object value)
     {
-        if (value is List<T> list) return list;
+        var method = typeof(ConnectorViewModel).GetMethod(
+            nameof(ToListGeneric),
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        var generic = method!.MakeGenericMethod(elementType);
+        return generic.Invoke(null, [value])!;
+    }
+
+
+    // 仅供反射调用的桥接方法
+    private static ListEx<T> ToListGeneric<T>(object value)
+    {
+        if (value is ListEx<T> list)
+        {
+            return list;
+        }
 
         if (value is IEnumerable enumerable && value is not string)
         {
-            var result = new List<T>();
+            var result = new ListEx<T>();
             foreach (var item in enumerable)
             {
                 if (item is T ok)
@@ -230,6 +246,9 @@ public class ConnectorViewModel
         return [singleConverted];
     }
 
+
     private static object ThrowIncompatible(object value, ParaTypes target)
-        => throw new InvalidCastException($"无法将类型 {value?.GetType().FullName ?? "null"} 转换为目标参数类型 {target}。");
+    {
+        throw new InvalidCastException($"无法将类型 {value?.GetType().FullName ?? "null"} 转换为目标参数类型 {target}。");
+    }
 }

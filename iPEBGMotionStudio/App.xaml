@@ -290,8 +290,8 @@
             </Style>
 
             <DataTemplate x:Key="InputConnectorDataTemplate" DataType="vms:ConnectorViewModel">
-                <UniformGrid Rows="1">
-                    <UniformGrid.Resources>
+                <Grid>
+                    <Grid.Resources>
 
                         <Style TargetType="{x:Type DockPanel}">
                             <Setter Property="Margin" Value="1" />
@@ -307,20 +307,29 @@
                             <Setter Property="Padding" Value="5" />
                         </Style>
 
-                    </UniformGrid.Resources>
+                    </Grid.Resources>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="auto" />
+                    </Grid.ColumnDefinitions>
+
                     <DockPanel>
                         <TextBlock Text="名称" />
                         <TextBox Text="{Binding ParaName, Mode=OneWay}" />
                     </DockPanel>
-                    <DockPanel>
+
+                    <DockPanel Grid.Column="1">
                         <TextBlock Text="类型" />
-                        <TextBox Text="{Binding ParaType, Mode=OneWay}" IsEnabled="False" />
+                        <ComboBox ItemsSource="{Binding ParaTypesSource}" SelectedItem="{Binding ParaType, Mode=TwoWay, NotifyOnSourceUpdated=True}" />
                     </DockPanel>
-                    <DockPanel x:Name="PART_ParaValue">
+
+                    <DockPanel x:Name="PART_ParaValue" Grid.Column="2">
                         <TextBlock Text="值" />
-                        <TextBox x:Name="ValueTextBox" Text="{Binding ValueAsObject, Mode=TwoWay}" />
+                        <TextBox x:Name="ValueTextBox" MinWidth="60"
+                                 Text="{Binding ParaValue, Mode=TwoWay}" />
                     </DockPanel>
-                </UniformGrid>
+                </Grid>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding ParaType}" Value="None">
                         <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />
@@ -332,8 +341,8 @@
             </DataTemplate>
 
             <DataTemplate x:Key="OutputConnectorDataTemplate" DataType="vms:ConnectorViewModel">
-                <UniformGrid Rows="1">
-                    <UniformGrid.Resources>
+                <Grid>
+                    <Grid.Resources>
 
                         <Style TargetType="{x:Type DockPanel}">
                             <Setter Property="Margin" Value="1" />
@@ -349,22 +358,29 @@
                             <Setter Property="Padding" Value="5" />
                         </Style>
 
-                    </UniformGrid.Resources>
+                    </Grid.Resources>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="auto" />
+                    </Grid.ColumnDefinitions>
                     <DockPanel>
                         <TextBlock Text="名称" />
                         <TextBox Text="{Binding ParaName, Mode=OneWay}" />
                     </DockPanel>
-                    <DockPanel>
+
+                    <DockPanel Grid.Column="1">
                         <TextBlock Text="类型" />
-                        <TextBox Text="{Binding ParaType, Mode=OneWay}" IsEnabled="False" />
+                        <ComboBox ItemsSource="{Binding ParaTypesSource}" SelectedItem="{Binding ParaType, Mode=TwoWay, NotifyOnSourceUpdated=True}" />
                     </DockPanel>
-                    <DockPanel x:Name="PART_ParaValue">
+
+                    <DockPanel x:Name="PART_ParaValue" Grid.Column="2">
                         <TextBlock Text="值" />
-                        <TextBox x:Name="ValueTextBox"
-                                 Text="{Binding ValueAsObject, Mode=OneWay}"
+                        <TextBox x:Name="ValueTextBox" MinWidth="60"
+                                 Text="{Binding ParaValue, Mode=OneWay}"
                                  IsReadOnly="True" />
                     </DockPanel>
-                </UniformGrid>
+                </Grid>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding ParaType}" Value="None">
                         <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />

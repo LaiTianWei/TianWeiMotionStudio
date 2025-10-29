@@ -119,10 +119,10 @@ public class WorkGroup : WorkBase
         #endregion
 
 
-        ConnectorViewModel firstInput = new($"输入1", ParaTypes.None, InnerInput.Id, false);
+        ConnectorViewModel firstInput = new($"输入1", ParaTypes.Double, InnerInput.Id, false);
         InnerInput.Outputs.Add(firstInput);//默认添加一个输出参数
 
-        ConnectorViewModel firstOutput = new($"输出1", ParaTypes.None, InnerOutput.Id, true);
+        ConnectorViewModel firstOutput = new($"输出1", ParaTypes.Double, InnerOutput.Id, true);
         InnerOutput.Inputs.Add(firstOutput);//默认添加一个输入参数
     }
 

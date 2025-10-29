@@ -28,14 +28,9 @@
 
         <TreeView Grid.Row="1">
             <TreeView.Resources>
-
-                <Style TargetType="{x:Type twc:TreeViewItemEx}" BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase2}">
-                    <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
-                </Style>
-
                 <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-
-                    <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
+                    <Setter Property="Margin" Value="1" />
+                    <Setter Property="Padding" Value="6" />
                     <Setter Property="ItemsPanel">
                         <Setter.Value>
                             <ItemsPanelTemplate>
@@ -44,24 +39,10 @@
                         </Setter.Value>
                     </Setter>
                 </Style>
-
-                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
-                    <Setter Property="Padding" Value="10,5" />
-                    <Setter Property="VerticalContentAlignment" Value="Center" />
-                </Style>
-
-                <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
-                    <Setter Property="Margin" Value="10,5" />
-                    <Setter Property="VerticalAlignment" Value="Center" />
-                </Style>
-
             </TreeView.Resources>
 
-            <TreeViewItem IsExpanded="True" ItemsSource="{Binding ViewModel.Outputs}">
-                <TreeViewItem.Header>
-                    <TextBlock Margin="5,3" Text="参数列表"
-                               FontWeight="Bold" />
-                </TreeViewItem.Header>
+            <TreeViewItem IsExpanded="True" Header="参数列表"
+                          ItemsSource="{Binding ViewModel.Outputs}">
                 <TreeViewItem.ItemTemplate>
                     <DataTemplate DataType="vms:ConnectorViewModel">
                         <Grid>

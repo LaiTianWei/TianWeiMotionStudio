@@ -45,7 +45,7 @@ public class WorkGroupInput : WorkBase
             LogServices.LogWarning("输入参数不能超过16个");
             return;
         }
-        var output = new ConnectorViewModel($"输入{Outputs.Count + 1}", ParaTypes.None, Id, false);
+        var output = new ConnectorViewModel($"输入{Outputs.Count + 1}", ParaTypes.Double, Id, false);
         Outputs.Add(output);
     }
 

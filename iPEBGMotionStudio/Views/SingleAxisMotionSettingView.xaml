@@ -15,6 +15,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
             <RowDefinition />
         </Grid.RowDefinitions>
 
@@ -24,15 +25,54 @@
             <TextBox Margin="5,0" Text="{Binding ViewModel.WorkName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </DockPanel>
 
-        <TreeView Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <TreeView.Resources>
-
-                <Style TargetType="{x:Type twc:TreeViewItemEx}" BasedOn="{StaticResource TianWeiToolsPro.Controls.TreeViewItemExBase2}">
-                    <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
+        <UniformGrid Grid.Row="1" Margin="5"
+                     Columns="2">
+            <UniformGrid.Resources>
+                <Style TargetType="{x:Type DockPanel}">
+                    <Setter Property="Margin" Value="3" />
                 </Style>
+                <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="Foreground" Value="{DynamicResource ThemeForeground}" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="Margin" Value="5" />
+                </Style>
+                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                    <Setter Property="Padding" Value="5" />
+                </Style>
+            </UniformGrid.Resources>
+            <DockPanel>
+                <TextBlock Text="运动卡号" />
+                <TextBox Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
+            </DockPanel>
 
+            <DockPanel>
+                <TextBlock Text="轴号" />
+                <TextBox Grid.Column="1" Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
+            </DockPanel>
+
+            <DockPanel>
+                <TextBlock Text="加速度" />
+                <TextBox Text="{Binding ViewModel.AxisSetting.Acceleration, Mode=TwoWay}" />
+            </DockPanel>
+
+            <DockPanel>
+                <TextBlock Text="减速度" />
+                <TextBox Text="{Binding ViewModel.AxisSetting.Deceleration, Mode=TwoWay}" />
+
+            </DockPanel>
+
+            <DockPanel>
+                <TextBlock Text="最大速度" />
+                <TextBox Text="{Binding ViewModel.AxisSetting.MaxSpeed, Mode=TwoWay}" />
+            </DockPanel>
+        </UniformGrid>
+
+        <TreeView Grid.Row="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <TreeView.Resources>
                 <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                    <Setter Property="ItemContainerStyle" Value="{DynamicResource TreeViewItemContainerStyle}" />
+                    <Setter Property="Margin" Value="1" />
+                    <Setter Property="Padding" Value="6" />
                     <Setter Property="ItemsPanel">
                         <Setter.Value>
                             <ItemsPanelTemplate>
@@ -41,63 +81,17 @@
                         </Setter.Value>
                     </Setter>
                 </Style>
-
-                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
-                    <Setter Property="Padding" Value="10,5" />
-                    <Setter Property="VerticalContentAlignment" Value="Center" />
-                </Style>
-
-                <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
-                    <Setter Property="Margin" Value="10,5" />
-                    <Setter Property="VerticalAlignment" Value="Center" />
-                </Style>
-
             </TreeView.Resources>
 
-            <twc:TreeViewItemEx Padding="0,0,0,10" Header="输入"
-                                ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                ItemTemplate="{DynamicResource InputConnectorDataTemplate}"
-                                ItemsSource="{Binding ViewModel.Inputs}" />
+            <TreeViewItem Header="输入" IsExpanded="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ItemTemplate="{DynamicResource InputConnectorDataTemplate}"
+                          ItemsSource="{Binding ViewModel.Inputs}" />
 
-            <twc:TreeViewItemEx Padding="0,0,0,10" Header="输出"
-                                ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                ItemTemplate="{DynamicResource OutputConnectorDataTemplate}"
-                                ItemsSource="{Binding ViewModel.Outputs}" />
-
-            <twc:TreeViewItemEx Header="轴运动参数设置">
-                <UniformGrid Columns="2">
-                    <UniformGrid.Resources>
-                        <Style TargetType="{x:Type DockPanel}">
-                            <Setter Property="Margin" Value="3" />
-                        </Style>
-                    </UniformGrid.Resources>
-                    <DockPanel>
-                        <TextBlock Text="运动卡号" />
-                        <TextBox Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
-                    </DockPanel>
-
-                    <DockPanel>
-                        <TextBlock Text="轴号" />
-                        <TextBox Grid.Column="1" Text="{Binding ViewModel.AxisSetting.AxisNumber, Mode=TwoWay}" />
-                    </DockPanel>
-
-                    <DockPanel>
-                        <TextBlock Text="加速度" />
-                        <TextBox Text="{Binding ViewModel.AxisSetting.Acceleration, Mode=TwoWay}" />
-                    </DockPanel>
-
-                    <DockPanel>
-                        <TextBlock Text="减速度" />
-                        <TextBox Text="{Binding ViewModel.AxisSetting.Deceleration, Mode=TwoWay}" />
-
-                    </DockPanel>
-
-                    <DockPanel>
-                        <TextBlock Text="最大速度" />
-                        <TextBox Text="{Binding ViewModel.AxisSetting.MaxSpeed, Mode=TwoWay}" />
-                    </DockPanel>
-                </UniformGrid>
-            </twc:TreeViewItemEx>
+            <TreeViewItem Header="输出" IsExpanded="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ItemTemplate="{DynamicResource OutputConnectorDataTemplate}"
+                          ItemsSource="{Binding ViewModel.Outputs}" />
 
         </TreeView>
 

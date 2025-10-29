@@ -118,9 +118,9 @@ public class WorkCondition : WorkBase
                 break;
             case ParaTypes.StringList:
                 break;
-            case ParaTypes.Point:
+            case ParaTypes.Point2d:
                 break;
-            case ParaTypes.PointList:
+            case ParaTypes.Point2dList:
                 break;
             case ParaTypes.Point3d:
                 break;

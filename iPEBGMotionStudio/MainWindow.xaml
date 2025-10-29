@@ -43,8 +43,6 @@
 
         <Style BasedOn="{StaticResource MainViewButtonBase}" TargetType="{x:Type twc:FilletButton}" />
 
-
-
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>

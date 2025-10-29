@@ -16,7 +16,7 @@ public class ConnectorViewModel
         { ParaTypes.Float, typeof(float) },
         { ParaTypes.Double, typeof(double) },
         { ParaTypes.String, typeof(string) },
-        { ParaTypes.Point, typeof(Point2d) },
+        { ParaTypes.Point2d, typeof(Point2d) },
         { ParaTypes.Point3d, typeof(Point3d) },
         { ParaTypes.BoolList, typeof(ListEx<bool>) },
         { ParaTypes.ByteList, typeof(ListEx<byte>) },
@@ -25,7 +25,7 @@ public class ConnectorViewModel
         { ParaTypes.FloatList, typeof(ListEx<float>) },
         { ParaTypes.DoubleList, typeof(ListEx<double>) },
         { ParaTypes.StringList, typeof(ListEx<string>) },
-        { ParaTypes.PointList, typeof(ListEx<Point2d>) },
+        { ParaTypes.Point2dList, typeof(ListEx<Point2d>) },
         { ParaTypes.Point3dList, typeof(ListEx<Point3d>) },
     };
 

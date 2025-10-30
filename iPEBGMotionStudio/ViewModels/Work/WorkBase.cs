@@ -12,10 +12,10 @@ public abstract class WorkBase : BindableBase, IWork
 {
     #region 字段
 
-    protected CancellationTokenSource Cts = new();
+    protected CancellationTokenSource cts = new();
 
     // 异步暂停门闩：Set=运行，Reset=暂停
-    protected readonly AsyncManualResetEvent PauseGate = new(initialState: true);
+    protected readonly AsyncManualResetEvent pauseGate = new(initialState: true);
 
     #endregion
 
@@ -45,11 +45,16 @@ public abstract class WorkBase : BindableBase, IWork
 
     public WorkStates WorkState { get; set; } = WorkStates.Idle;
 
-    public NodifyObservableCollection<ConnectorViewModel> Inputs { get; set; } = [];
+    public NodifyObservableCollection<ValueInputOutput> ValueInputs { get; set; } = [];
 
-    public NodifyObservableCollection<ConnectorViewModel> Outputs { get; set; } = [];
+    public NodifyObservableCollection<ValueInputOutput> ValueOutputs { get; set; } = [];
 
-    public bool IsNoInputOrOutput => !(Inputs.Any() && Outputs.Any());
+    public NodifyObservableCollection<FlowInput> FlowInputs { get; set; } = [];
+
+    public NodifyObservableCollection<FlowOutput> FlowOutputs { get; set; } = [];
+
+    public bool IsNoInputOrOutput => !(ValueInputs.Any() && ValueOutputs.Any());
+
 
     #endregion
 
@@ -84,7 +89,10 @@ public abstract class WorkBase : BindableBase, IWork
 
     protected virtual void InitFields() { }
 
-    protected virtual void InitProperties() { }
+    protected virtual void InitProperties()
+    {
+
+    }
 
     protected virtual void InitCommands()
     {
@@ -101,8 +109,8 @@ public abstract class WorkBase : BindableBase, IWork
     // 1. 将公共方法变为非抽象，并包含通用逻辑
     public Task<OperateResult> StartRunAsync()
     {
-        Cts?.Dispose();
-        Cts = new CancellationTokenSource();
+        cts?.Dispose();
+        cts = new CancellationTokenSource();
         // 2. 调用新的抽象方法，让子类提供具体实现
         return DoStartRunAsync();
     }
@@ -131,12 +139,12 @@ public abstract class WorkBase : BindableBase, IWork
             WorkType = ToolType,
         };
 
-        foreach (ConnectorViewModel input in Inputs)
+        foreach (ValueInputOutput input in ValueInputs)
         {
             toolInfo.Input.Add(input.ParaName);
         }
 
-        foreach (ConnectorViewModel output in Outputs)
+        foreach (ValueInputOutput output in ValueOutputs)
         {
             toolInfo.Output.Add(output.ParaName);
         }

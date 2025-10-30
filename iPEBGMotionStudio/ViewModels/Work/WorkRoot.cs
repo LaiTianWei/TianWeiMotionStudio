@@ -10,12 +10,11 @@ public class WorkRoot : WorkBase
 
     public override WorkTypes ToolType => WorkTypes.WorkRoot;
 
-    public override WorkSettingsBase Settings { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public override WorkSettingsBase Settings { get; set; }
 
     public WorkRoot()
     {
-        ConnectorViewModel defaultOutput = new(null, ParaTypes.None, Id);
-        Outputs.Add(defaultOutput);
+        FlowOutputs.Add(new FlowOutput(Id));
     }
 
     protected override async Task<OperateResult> DoStartRunAsync()

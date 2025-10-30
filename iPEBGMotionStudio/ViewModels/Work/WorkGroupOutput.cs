@@ -43,24 +43,24 @@ public class WorkGroupOutput : WorkBase
 
     private void AddOutput()
     {
-        if (Inputs.Count > 15)
+        if (ValueInputs.Count > 15)
         {
             LogServices.LogWarning("最多只能添加16个输出参数！");
             return;
         }
-        var output = new ConnectorViewModel($"输出{Inputs.Count + 1}", ParaTypes.Double, Id, true);
-        Inputs.Add(output);
+        var output = new ValueInput($"输出{ValueInputs.Count + 1}", ParaTypes.Double, Id);
+        ValueInputs.Add(output);
     }
 
 
     private void RemoveOutput()
     {
-        if (Inputs.Count < 1)
+        if (ValueInputs.Count < 1)
         {
             LogServices.LogWarning("没有可删除的输出参数！");
             return;
         }
-        Inputs.RemoveAt(Inputs.Count - 1);
+        ValueInputs.RemoveAt(ValueInputs.Count - 1);
     }
 
 

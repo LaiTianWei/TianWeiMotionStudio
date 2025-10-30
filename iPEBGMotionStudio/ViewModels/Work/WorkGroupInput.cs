@@ -40,24 +40,24 @@ public class WorkGroupInput : WorkBase
 
     private void AddInput()
     {
-        if (Outputs.Count>15)
+        if (ValueOutputs.Count>15)
         {
             LogServices.LogWarning("输入参数不能超过16个");
             return;
         }
-        var output = new ConnectorViewModel($"输入{Outputs.Count + 1}", ParaTypes.Double, Id, false);
-        Outputs.Add(output);
+        var output = new ValueOutput($"输入{ValueOutputs.Count + 1}", ParaTypes.Double, Id);
+        ValueOutputs.Add(output);
     }
 
 
     private void RemoveInput()
     {
-        if (Outputs.Count < 1)
+        if (ValueOutputs.Count < 1)
         {
             LogServices.LogWarning("没有可删除的输入参数！");
             return;
         }
-        Outputs.RemoveAt(Outputs.Count - 1);
+        ValueOutputs.RemoveAt(ValueOutputs.Count - 1);
     }
 
 

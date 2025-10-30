@@ -144,38 +144,45 @@ public class WorkFlowEngine : WorkBase
 
         Connections.WhenAdded(c =>
         {
-            c.Input.IsConnected = true;
-            c.Output.IsConnected = true;
-            c.Output.Observers.Add(c.Input);
+            c.Source.IsConnected = true;
+            c.Target.IsConnected = true;
+            if (c.Target is ValueInputOutput valueInput && c.Source is ValueInputOutput valueOutput)
+            {
+                valueOutput.Observers.Add(valueInput);
+            }
         });
 
         Connections.WhenRemoved(c =>
         {
-            if (!Connections.Any(con => con.Output == c.Output))
+            //假如没有其他连接使用该源连接器，则将其设为未连接状态
+            if (!Connections.Any(con => con.Source == c.Source))
             {
-                c.Output.IsConnected = false;
+                c.Source.IsConnected = false;
             }
-            c.Input.IsConnected = false;
-            c.Output.Observers.Remove(c.Input);
+            c.Target.IsConnected = false;
+            if (c.Source is ValueInputOutput valueOutput && c.Target is ValueInputOutput valueInput)
+            {
+                valueOutput.Observers.Remove(valueInput);
+            }
         });
 
         Children.WhenAdded(child =>
         {
-            child.Inputs.WhenRemoved(RemoveConnectionsForConnector);
-            child.Outputs.WhenRemoved(RemoveConnectionsForConnector);
+            child.ValueInputs.WhenRemoved(RemoveConnectionsForConnector);
+            child.ValueOutputs.WhenRemoved(RemoveConnectionsForConnector);
         });
 
         Children.WhenRemoved(child =>
         {
-            var connectors = child.Inputs.Concat(child.Outputs).ToList();
-            var connectionsToRemove = Connections.Where(c => connectors.Contains(c.Input) || connectors.Contains(c.Output)).ToList();
+            var connectors = child.ValueInputs.Concat(child.ValueOutputs).ToList();
+            var connectionsToRemove = Connections.Where(c => connectors.Contains(c.Source) || connectors.Contains(c.Target)).ToList();
             connectionsToRemove.ForEach(c => Connections.Remove(c));
         });
     }
 
     private void RemoveConnectionsForConnector(ConnectorViewModel connector)
     {
-        var connectionsToRemove = Connections.Where(con => con.Input == connector || con.Output == connector).ToList();
+        var connectionsToRemove = Connections.Where(con => con.Source == connector || con.Target == connector).ToList();
         connectionsToRemove.ForEach(con => Connections.Remove(con));
     }
 
@@ -201,30 +208,45 @@ public class WorkFlowEngine : WorkBase
             return false;
         }
 
+        //不能连接到自己
         if (source == target)
         {
             return false;
         }
 
+        //连接点类型必须相同
+        if (!source.IsSameTypeWith(target))
+        {
+            return false;
+        }
+
+
+        //不能连接同一工作下的连接器
         if (source.ParentId == target.ParentId)
         {
             return false;
         }
 
-        if (source.ParaType != target.ParaType)
+        //输入输出类型必须不同
+        if (source.IoType == target.IoType)
         {
             return false;
         }
 
-        if (source.IsInput == target.IsInput)
-        {
-            return false;
-        }
-
-        var input = source.IsInput ? source : target;
+        //输入连接点只能与一个输出连接点连接
+        var input = source.IoType == IoTypes.Input ? source : target;
         if (input.IsConnected)
         {
             return false;
+        }
+
+        //值类型连接，需保证参数类型一致
+        if (source is ValueInputOutput vo && target is ValueInputOutput vi)
+        {
+            if (vo.ParaType != vi.ParaType)
+            {
+                return false;
+            }
         }
 
         return true;
@@ -234,17 +256,30 @@ public class WorkFlowEngine : WorkBase
     {
         if (IsWorkRunning)
         {
-            LogServices.LogWarning("工作流运行中，无法创建连接！");
+            LogServices.LogError("工作流运行中，无法创建连接！");
             return false;
         }
 
         if (IsWorkPaused)
         {
-            LogServices.LogWarning("工作流暂停中，无法创建连接！");
+            LogServices.LogError("工作流暂停中，无法创建连接！");
             return false;
         }
 
-        return model != null && !(model.IsConnected && model.IsInput);
+        if (model == null)
+        {
+            LogServices.LogError("连接点为空，无法创建连接！");
+            return false;
+        }
+
+        //输入连接点只能与一个输出连接点连接
+        if (model.IoType == IoTypes.Input && model.IsConnected)
+        {
+            LogServices.LogError("当前输入连接点已连接，输入连接点只能与一个输出连接点连接，无法创建连接！");
+            return false;
+        }
+
+        return true;
     }
 
     private bool CanDeleteSelection()
@@ -287,37 +322,47 @@ public class WorkFlowEngine : WorkBase
     }
 
 
-    internal void CreateConnection(ConnectorViewModel source, ConnectorViewModel target)
+    internal void CreateConnection(ConnectorViewModel connector1, ConnectorViewModel connector2)
     {
-        if (target == null || source == null)
+        if (connector2 == null || connector1 == null)
         {
             return;
         }
 
-        ConnectorViewModel input = source.IsInput ? source : target;
-        ConnectorViewModel output = target.IsInput ? source : target;
+        ConnectorViewModel source = connector1.IoType == IoTypes.Input ? connector2 : connector1;
+        ConnectorViewModel target = connector1.IoType == IoTypes.Input ? connector1 : connector2;
 
         PendingConnection.IsVisible = false;
 
-        DisconnectConnector(input);
+        DisconnectConnector(target);
 
-        input.OnParaTypeChanged += Output_OnParaTypeChanged;
-        output.OnParaTypeChanged += Output_OnParaTypeChanged;
-        Connections.Add(new Connection(input, output));
+        if (source is ValueInputOutput output && target is ValueInputOutput input)
+        {
+            output.OnParaTypeChanged += OnParaTypeChanged;
+            input.OnParaTypeChanged += OnParaTypeChanged;
+            Connections.Add(new ValueTransition(output, input));
+            return;
+        }
+
+        if (source is FlowInputOutput fOutput && target is FlowInputOutput fInput)
+        {
+            Connections.Add(new FlowTransition(fOutput, fInput));
+        }
     }
 
 
-    private void Output_OnParaTypeChanged(object sender, ConnectorViewModel e)
+
+    private void OnParaTypeChanged(object sender, ValueInputOutput e)
     {
         if (e == null)
         {
             return;
         }
-        if (e.IsInput)
+        if (e.IoType == IoTypes.Input)
         {
             e.IsConnected = false;
         }
-        e.OnParaTypeChanged -= Output_OnParaTypeChanged;
+        e.OnParaTypeChanged -= OnParaTypeChanged;
         DisconnectConnector(e);
     }
 
@@ -329,7 +374,7 @@ public class WorkFlowEngine : WorkBase
 
     private void DisconnectConnector(ConnectorViewModel connector)
     {
-        var connections = Connections.Where(c => c.Input == connector || c.Output == connector).ToList();
+        var connections = Connections.Where(c => c.Source == connector || c.Target == connector).ToList();
         connections.ForEach(c => Connections.Remove(c));
     }
 

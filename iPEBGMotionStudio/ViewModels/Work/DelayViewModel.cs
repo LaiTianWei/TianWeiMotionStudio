@@ -16,10 +16,11 @@ public class WorkDelay : WorkBase
     public override WorkTypes ToolType => WorkTypes.WorkDelay;
 
 
+
     public WorkDelay()
     {
-        Inputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id, true));
-        Outputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id));
+        FlowInputs.Add(new FlowInput(Id));
+        FlowOutputs.Add(new FlowOutput(Id));
     }
 
     protected override async Task<OperateResult> DoStartRunAsync()
@@ -39,7 +40,7 @@ public class WorkDelay : WorkBase
             while (true)
             {
                 // 若处于暂停，则在等待前停止计时；恢复后继续计时（取消则直接抛出）
-                var waitTask = PauseGate.WaitAsync(Cts.Token);
+                var waitTask = pauseGate.WaitAsync(cts.Token);
                 if (!waitTask.IsCompleted)
                 {
                     stopwatch.Stop();
@@ -53,7 +54,7 @@ public class WorkDelay : WorkBase
                         throw;
                     }
 
-                    if (!Cts.IsCancellationRequested)
+                    if (!cts.IsCancellationRequested)
                     {
                         stopwatch.Start();
                     }
@@ -61,7 +62,7 @@ public class WorkDelay : WorkBase
                 }
 
                 // 取消优先
-                Cts.Token.ThrowIfCancellationRequested();
+                cts.Token.ThrowIfCancellationRequested();
 
                 var remaining = total - stopwatch.Elapsed;
                 var next = remaining < slice ? remaining : slice;
@@ -75,7 +76,7 @@ public class WorkDelay : WorkBase
 
 
                 // 分片延时，支持取消
-                await Task.Delay(next, Cts.Token);
+                await Task.Delay(next, cts.Token);
 
                 if (stopwatch.Elapsed > total)
                 {
@@ -97,7 +98,7 @@ public class WorkDelay : WorkBase
     {
         if (WorkState == WorkStates.Running)
         {
-            PauseGate.Reset();
+            pauseGate.Reset();
             WorkState = WorkStates.Paused;
         }
 
@@ -110,7 +111,7 @@ public class WorkDelay : WorkBase
     {
         if (WorkState == WorkStates.Paused)
         {
-            PauseGate.Set();
+            pauseGate.Set();
             WorkState = WorkStates.Running;
         }
 
@@ -122,13 +123,13 @@ public class WorkDelay : WorkBase
     public override async Task<OperateResult> StopRunAsync()
     {
         // 触发取消（幂等）
-        if (!Cts.IsCancellationRequested)
+        if (!cts.IsCancellationRequested)
         {
-            await Cts.CancelAsync();
+            await cts.CancelAsync();
         }
 
         // 若处于暂停，先唤醒以尽快响应取消
-        PauseGate.Set();
+        pauseGate.Set();
         WorkState = WorkStates.Stopped;
 
         // 不在此处重建 CTS，统一交由 WorkBase.StartRunAsync 负责

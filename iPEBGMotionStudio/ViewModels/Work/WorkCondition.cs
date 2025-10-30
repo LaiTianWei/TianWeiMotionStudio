@@ -18,11 +18,11 @@ public class WorkCondition : WorkBase
     public WorkCondition()
     {
         // 输入：左值/右值（作为参数连线占位，类型用 object 以兼容性最大化）
-        Inputs.Add(new ConnectorViewModel("左值", ParaTypes.None, Id, true));
-        Inputs.Add(new ConnectorViewModel("右值", ParaTypes.None, Id, true));
+        ValueInputs.Add(new ValueInput("左值", ParaTypes.Double, Id));
+        ValueInputs.Add(new ValueInput("右值", ParaTypes.Double, Id));
 
         // 输出：为真/为假（作为流转占位，类型用 object 以兼容性最大化）
-        Outputs.Add(new ConnectorViewModel("结果", ParaTypes.Bool, Id));
+        ValueOutputs.Add(new ValueOutput("结果", ParaTypes.Bool, Id));
     }
 
 
@@ -33,13 +33,13 @@ public class WorkCondition : WorkBase
         try
         {
             // 若被暂停，则等待恢复或取消
-            await PauseGate.WaitAsync(Cts.Token);
+            await pauseGate.WaitAsync(cts.Token);
 
             bool result = Evaluate(ConditionSettings);
 
             LogServices.LogNormal($"{WorkName}：条件结果 = {result}");
 
-            Outputs[0].ParaValue = result;
+            ValueOutputs[0].ParaValue = result;
 
             WorkState = WorkStates.Completed;
             return OperateResult.Success($"{WorkName}已完成，条件结果={result}");
@@ -80,8 +80,8 @@ public class WorkCondition : WorkBase
             case Conditions.AlwaysFalse: return false;
         }
 
-        var input1 = Inputs[0];
-        var input2 = Inputs[1];
+        var input1 = ValueInputs[0];
+        var input2 = ValueInputs[1];
 
         if (input1.ParaType != input2.ParaType)
         {

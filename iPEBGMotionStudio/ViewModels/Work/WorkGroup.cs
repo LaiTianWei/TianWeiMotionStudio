@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualStudio.TestPlatform.Utilities;
-using TianWeiToolsPro.Common.Extensions;
+﻿using TianWeiToolsPro.Common.Extensions;
 using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
@@ -53,31 +52,31 @@ public class WorkGroup : WorkBase
 
         #region 输入关联
 
-        InnerInput.Outputs.ForEach(x =>
+        InnerInput.ValueOutputs.ForEach(x =>
         {
-            ConnectorViewModel input = new(x.ParaName, x.ParaType, Id, true);
+            ValueInput input = new(x.ParaName, x.ParaType, Id);
             x.ParaTypeObservers.Add(input);
             input.Observers.Add(x);
-            Inputs.Add(input);
+            ValueInputs.Add(input);
 
         });
 
-        InnerInput.Outputs.WhenAdded(x =>
+        InnerInput.ValueOutputs.WhenAdded(x =>
         {
-            ConnectorViewModel input = new(x.ParaName, x.ParaType, Id, true);
+            ValueInput input = new(x.ParaName, x.ParaType, Id);
             x.ParaTypeObservers.Add(input);
             input.Observers.Add(x);
-            Inputs.Add(input);
+            ValueInputs.Add(input);
         });
 
-        InnerInput.Outputs.WhenRemoved(x =>
+        InnerInput.ValueOutputs.WhenRemoved(x =>
         {
-            var toRemove = Inputs.FirstOrDefault(i => i.ParaName == x.ParaName);
+            var toRemove = ValueInputs.FirstOrDefault(i => i.ParaName == x.ParaName);
             if (toRemove != null)
             {
                 x.ParaTypeObservers.Remove(toRemove);
                 toRemove.Observers.Remove(x);
-                Inputs.Remove(toRemove);
+                ValueInputs.Remove(toRemove);
             }
         });
 
@@ -87,43 +86,43 @@ public class WorkGroup : WorkBase
 
         InnerEngine.Children.Add(InnerOutput);
 
-        InnerOutput.Inputs.ForEach(x =>
+        InnerOutput.ValueInputs.ForEach(x =>
         {
-            ConnectorViewModel output = new(x.ParaName, x.ParaType, Id, false);
+            ValueOutput output = new(x.ParaName, x.ParaType, Id);
             x.ParaTypeObservers.Add(output);
             x.Observers.Add(output);
-            Outputs.Add(output);
+            ValueOutputs.Add(output);
         });
 
 
-        InnerOutput.Inputs.WhenAdded(x =>
+        InnerOutput.ValueInputs.WhenAdded(x =>
         {
-            ConnectorViewModel output = new(x.ParaName, x.ParaType, Id, false);
+            ValueOutput output = new(x.ParaName, x.ParaType, Id);
             x.ParaTypeObservers.Add(output);
             x.Observers.Add(output);
-            Outputs.Add(output);
+            ValueOutputs.Add(output);
         });
 
 
-        InnerOutput.Inputs.WhenRemoved(x =>
+        InnerOutput.ValueInputs.WhenRemoved(x =>
         {
-            var toRemove = Outputs.FirstOrDefault(o => o.ParaName == x.ParaName);
+            var toRemove = ValueOutputs.FirstOrDefault(o => o.ParaName == x.ParaName);
             if (toRemove != null)
             {
                 x.ParaTypeObservers.Remove(toRemove);
                 x.Observers.Remove(toRemove);
-                Outputs.Remove(toRemove);
+                ValueOutputs.Remove(toRemove);
             }
         });
 
         #endregion
 
 
-        ConnectorViewModel firstInput = new($"输入1", ParaTypes.Double, InnerInput.Id, false);
-        InnerInput.Outputs.Add(firstInput);//默认添加一个输出参数
+        ValueInput firstInput = new($"输入1", ParaTypes.Double, InnerInput.Id);
+        InnerInput.ValueOutputs.Add(firstInput);//默认添加一个输出参数
 
-        ConnectorViewModel firstOutput = new($"输出1", ParaTypes.Double, InnerOutput.Id, true);
-        InnerOutput.Inputs.Add(firstOutput);//默认添加一个输入参数
+        ValueOutput firstOutput = new($"输出1", ParaTypes.Double, InnerOutput.Id);
+        InnerOutput.ValueInputs.Add(firstOutput);//默认添加一个输入参数
     }
 
     #endregion

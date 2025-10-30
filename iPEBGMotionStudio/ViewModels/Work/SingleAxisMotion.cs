@@ -16,12 +16,14 @@ public class SingleAxisMotion : WorkBase
 
     private readonly static Random random = new();
 
+    public FlowInput Input { get; set; }
 
+    public FlowOutput Output { get; set; }
 
     public SingleAxisMotion()
     {
-        Inputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id, true));
-        Outputs.Add(new ConnectorViewModel(null, ParaTypes.None, Id));
+        Input = new FlowInput(Id);
+        Output = new FlowOutput(Id);
     }
 
     protected override async Task<OperateResult> DoStartRunAsync()
@@ -54,7 +56,7 @@ public class SingleAxisMotion : WorkBase
             while (sw.Elapsed < total)
             {
                 // 暂停处理：在等待前停止计时，恢复后继续
-                var waitTask = PauseGate.WaitAsync(Cts.Token);
+                var waitTask = pauseGate.WaitAsync(cts.Token);
                 if (!waitTask.IsCompleted)
                 {
                     sw.Stop();
@@ -68,7 +70,7 @@ public class SingleAxisMotion : WorkBase
                         throw;
                     }
 
-                    if (!Cts.IsCancellationRequested)
+                    if (!cts.IsCancellationRequested)
                     {
                         sw.Start();
                     }
@@ -77,7 +79,7 @@ public class SingleAxisMotion : WorkBase
                 }
 
                 // 取消优先
-                Cts.Token.ThrowIfCancellationRequested();
+                cts.Token.ThrowIfCancellationRequested();
 
                 // 本片计划时长
                 var remaining = total - sw.Elapsed;
@@ -97,7 +99,7 @@ public class SingleAxisMotion : WorkBase
                 }
 
                 // 分片延时，支持取消
-                await Task.Delay(next, Cts.Token);
+                await Task.Delay(next, cts.Token);
             }
 
             // 结束：对齐到目标位置并记录
@@ -118,7 +120,7 @@ public class SingleAxisMotion : WorkBase
     {
         if (WorkState == WorkStates.Running)
         {
-            PauseGate.Reset();
+            pauseGate.Reset();
             WorkState = WorkStates.Paused;
         }
 
@@ -131,7 +133,7 @@ public class SingleAxisMotion : WorkBase
     {
         if (WorkState == WorkStates.Paused)
         {
-            PauseGate.Set();
+            pauseGate.Set();
             WorkState = WorkStates.Running;
         }
 
@@ -143,13 +145,13 @@ public class SingleAxisMotion : WorkBase
     public override async Task<OperateResult> StopRunAsync()
     {
         // 触发取消（幂等）
-        if (!Cts.IsCancellationRequested)
+        if (!cts.IsCancellationRequested)
         {
-            await Cts.CancelAsync();
+            await cts.CancelAsync();
         }
 
         // 若处于暂停，先唤醒以尽快响应取消
-        PauseGate.Set();
+        pauseGate.Set();
         WorkState = WorkStates.Stopped;
 
         var operateResult = OperateResult.Success($"{WorkName}已停止");

@@ -1,0 +1,11 @@
+﻿namespace iPEBGMotionStudio.ViewModels;
+
+public class FlowOutput : FlowInputOutput
+{
+    public override IoTypes IoType => IoTypes.Output;
+
+    public FlowOutput(Guid id)
+    {
+        ParentId = id;
+    }
+}

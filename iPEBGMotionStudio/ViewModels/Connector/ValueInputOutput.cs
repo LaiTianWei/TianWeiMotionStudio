@@ -1,11 +1,9 @@
 ﻿using iPEBGMotionStudio.Services;
-using PropertyChanged;
 using System.Collections;
 
 namespace iPEBGMotionStudio.ViewModels;
 
-[AddINotifyPropertyChangedInterface]
-public class ConnectorViewModel
+public abstract class ValueInputOutput : ConnectorViewModel
 {
     private static readonly Dictionary<ParaTypes, Type> dataTypeMap = new()
     {
@@ -29,25 +27,15 @@ public class ConnectorViewModel
         { ParaTypes.Point3dList, typeof(ListEx<Point3d>) },
     };
 
-    public event EventHandler<ConnectorViewModel> OnParaTypeChanged;
+    public event EventHandler<ValueInputOutput> OnParaTypeChanged;
 
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid SourceId { get; set; }
-    public Guid ParentId { get; set; }
-
-    public bool IsInput { get; set; }
-    public bool IsConnected { get; set; }
-    public Point Anchor { get; set; }
-
-    public NodifyObservableCollection<ConnectorViewModel> Observers { get; } = [];
-
-    public List<ConnectorViewModel> ParaTypeObservers { get; } = [];
+    public List<ValueInputOutput> ParaTypeObservers { get; } = [];
 
     public string ParaName { get; set; }
 
     public static ParaTypes[] ParaTypesSource => (ParaTypes[])Enum.GetValues(typeof(ParaTypes));
 
-    private ParaTypes paraType = ParaTypes.None;
+    protected ParaTypes paraType = ParaTypes.None;
     public ParaTypes ParaType
     {
         get => paraType;
@@ -77,13 +65,13 @@ public class ConnectorViewModel
         {
             try
             {
-                var convedValue = ConvertToParaType(value, ParaType);
+                var convedValue = ConvertToParaType(value, paraType);
                 if (convedValue == null || convedValue.Equals(paraValue))
                 {
                     return;
                 }
                 paraValue = convedValue;
-                foreach (var observer in Observers.Where(observer => observer.paraType == paraType))
+                foreach (var observer in Observers.Where(observer => observer.ParaType == paraType))
                 {
                     // 将新值传播给所有类型兼容的观察者
                     observer.ParaValue = paraValue;
@@ -96,42 +84,24 @@ public class ConnectorViewModel
         }
     }
 
-    public ConnectorViewModel()
-    {
-        Observers.WhenAdded(connector =>
-        {
-            if (connector.paraType == paraType)
-            {
-                connector.ParaValue = ParaValue;
-            }
-        });
-    }
+
+    public NodifyObservableCollection<ValueInputOutput> Observers { get; } = [];
 
 
-    /// <summary> 构造一个新的 ConnectorViewModel。 </summary>
-    public ConnectorViewModel(string name, ParaTypes paraType, Guid parent, bool isInput = false) : this()
-    {
-        ParaName = name;
-        ParaType = paraType;
-        ParentId = parent;
-        IsInput = isInput;
-        SetDefaultValue();
-    }
 
     /// <summary> 将值重置为其类型的默认值（由 dataTypeMap 驱动）。 </summary>
-    private void SetDefaultValue()
+    protected void SetDefaultValue()
     {
         ParaValue = CreateDefaultFor(paraType, 3);
     }
 
-
-    private static bool IsListExType(Type t)
+    protected static bool IsListExType(Type t)
     {
         return t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ListEx<>);
     }
 
 
-    private static object CreateDefaultFor(ParaTypes kind, int initCapacity)
+    protected static object CreateDefaultFor(ParaTypes kind, int initCapacity)
     {
         // None 或未映射：返回 null
         if (!dataTypeMap.TryGetValue(kind, out var targetType))
@@ -164,7 +134,7 @@ public class ConnectorViewModel
     }
 
 
-    private static object ConvertToParaType(object value, ParaTypes target)
+    protected static object ConvertToParaType(object value, ParaTypes target)
     {
         // 未映射类型：直接返回
         if (!dataTypeMap.TryGetValue(target, out var targetType))
@@ -199,7 +169,7 @@ public class ConnectorViewModel
 
 
     // 反射入口：调用泛型 ToList<T>(object)
-    private static object InvokeToListGeneric(Type elementType, object value)
+    protected static object InvokeToListGeneric(Type elementType, object value)
     {
         var method = typeof(ConnectorViewModel).GetMethod(
             nameof(ToListGeneric),
@@ -210,7 +180,7 @@ public class ConnectorViewModel
 
 
     // 仅供反射调用的桥接方法
-    private static ListEx<T> ToListGeneric<T>(object value)
+    protected static ListEx<T> ToListGeneric<T>(object value)
     {
         if (value is ListEx<T> list)
         {
@@ -247,7 +217,7 @@ public class ConnectorViewModel
     }
 
 
-    private static object ThrowIncompatible(object value, ParaTypes target)
+    protected static object ThrowIncompatible(object value, ParaTypes target)
     {
         throw new InvalidCastException($"无法将类型 {value?.GetType().FullName ?? "null"} 转换为目标参数类型 {target}。");
     }

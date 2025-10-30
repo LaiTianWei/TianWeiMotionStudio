@@ -209,7 +209,7 @@ dotnet_naming_symbols.interface.applicable_accessibilities = public, internal, p
 dotnet_naming_symbols.interface.required_modifiers = 
 
 dotnet_naming_symbols.public_or_protected_field.applicable_kinds = field
-dotnet_naming_symbols.public_or_protected_field.applicable_accessibilities = public, protected
+dotnet_naming_symbols.public_or_protected_field.applicable_accessibilities = public
 dotnet_naming_symbols.public_or_protected_field.required_modifiers = 
 
 dotnet_naming_symbols.types.applicable_kinds = class, struct, interface, enum
@@ -225,7 +225,7 @@ dotnet_naming_symbols.const.applicable_accessibilities = *
 dotnet_naming_symbols.const.required_modifiers = const
 
 dotnet_naming_symbols.private_field.applicable_kinds = field
-dotnet_naming_symbols.private_field.applicable_accessibilities = private, local
+dotnet_naming_symbols.private_field.applicable_accessibilities = protected, private, local
 dotnet_naming_symbols.private_field.required_modifiers = 
 
 # 命名样式
@@ -253,8 +253,8 @@ dotnet_diagnostic.IDE0230.severity = none
 
 # AD0001: 分析器故障
 dotnet_diagnostic.AD0001.severity = warning
-csharp_style_namespace_declarations = file_scoped:suggestion
-csharp_style_prefer_method_group_conversion = true:suggestion
+csharp_style_namespace_declarations = block_scoped:silent
+csharp_style_prefer_method_group_conversion = true:silent
 csharp_style_prefer_top_level_statements = true:silent
 csharp_style_prefer_readonly_struct = true:suggestion
 csharp_style_prefer_extended_property_pattern = true:suggestion

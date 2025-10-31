@@ -49,11 +49,11 @@ public abstract class WorkBase : BindableBase, IWork
 
     public NodifyObservableCollection<ValueInputOutput> ValueOutputs { get; set; } = [];
 
-    public NodifyObservableCollection<FlowInput> FlowInputs { get; set; } = [];
+    public NodifyObservableCollection<FlowInputOutput> FlowInputs { get; set; } = [];
 
-    public NodifyObservableCollection<FlowOutput> FlowOutputs { get; set; } = [];
+    public NodifyObservableCollection<FlowInputOutput> FlowOutputs { get; set; } = [];
 
-    public List<WorkBase> WorkNexts { get; } = [];
+    public List<WorkBase> NextWorks { get; } = [];
 
     public bool IsNoInputOrOutput => !(ValueInputs.Any() && ValueOutputs.Any());
 

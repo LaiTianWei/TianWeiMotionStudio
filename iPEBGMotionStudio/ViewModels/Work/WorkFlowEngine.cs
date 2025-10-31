@@ -150,6 +150,12 @@ public class WorkFlowEngine : WorkBase
             {
                 valueOutput.Observers.Add(valueInput);
             }
+
+            // 同步 WorkNexts（仅对流程线）
+            if (c is FlowTransition ft)
+            {
+                SyncWorkNextsOnConnectionAdded(ft);
+            }
         });
 
         Connections.WhenRemoved(c =>
@@ -164,12 +170,20 @@ public class WorkFlowEngine : WorkBase
             {
                 valueOutput.Observers.Remove(valueInput);
             }
+
+            // 同步 WorkNexts（仅对流程线）
+            if (c is FlowTransition ft)
+            {
+                SyncWorkNextsOnConnectionRemoved(ft);
+            }
         });
 
         Children.WhenAdded(child =>
         {
             child.ValueInputs.WhenRemoved(RemoveConnectionsForConnector);
             child.ValueOutputs.WhenRemoved(RemoveConnectionsForConnector);
+            child.FlowInputs.WhenRemoved(RemoveConnectionsForConnector);
+            child.FlowOutputs.WhenRemoved(RemoveConnectionsForConnector);
         });
 
         Children.WhenRemoved(child =>
@@ -177,6 +191,17 @@ public class WorkFlowEngine : WorkBase
             var connectors = child.ValueInputs.Concat(child.ValueOutputs).ToList();
             var connectionsToRemove = Connections.Where(c => connectors.Contains(c.Source) || connectors.Contains(c.Target)).ToList();
             connectionsToRemove.ForEach(c => Connections.Remove(c));
+
+            var flowConnectors = child.FlowInputs.Concat(child.FlowOutputs).ToList();
+            var flowConnectionsToRemove = Connections.Where(c => flowConnectors.Contains(c.Source) || flowConnectors.Contains(c.Target)).ToList();
+            flowConnectionsToRemove.ForEach(c => Connections.Remove(c));
+
+            // 从所有节点的 WorkNexts 中移除该节点，并清空该节点的后继
+            foreach (var node in Children)
+            {
+                node.NextWorks.Remove(child);
+            }
+            child.NextWorks.Clear();
         });
     }
 
@@ -349,7 +374,6 @@ public class WorkFlowEngine : WorkBase
             Connections.Add(new FlowTransition(fOutput, fInput));
         }
     }
-
 
 
     private void OnParaTypeChanged(object sender, ValueInputOutput e)
@@ -549,19 +573,45 @@ public class WorkFlowEngine : WorkBase
     protected override async Task<OperateResult> DoStartRunAsync()
     {
         IsWorkRunning = true;
-        OperateResult result = new();
-        foreach (var work in Children)
+
+        // 若没有任何流程连线，沿用原串行执行（Children 顺序）
+        if (!Connections.Any(c => c is FlowTransition))
         {
-            var tempResult = await work.StartRunAsync();
-            if (!tempResult.IsSuccess)
+            OperateResult seqResult = new();
+            foreach (var work in Children)
             {
-                return tempResult;
+                var tempResult = await work.StartRunAsync();
+                if (!tempResult.IsSuccess)
+                {
+                    IsWorkRunning = false;
+                    WorkState = WorkStates.Error;
+                    return tempResult;
+                }
             }
+            IsWorkRunning = false;
+            WorkState = WorkStates.Completed;
+            seqResult.IsSuccess = true;
+            return seqResult;
         }
+
+        // 基于 FlowTransition 的并行拓扑调度
+        var (adj, indeg, idToWork) = BuildFlowGraph();
+        if (HasCycle(adj, indeg))
+        {
+            IsWorkRunning = false;
+            WorkState = WorkStates.Error;
+            var fail = new OperateResult
+            {
+                IsSuccess = false,
+                Message = "检测到流程中存在环路，请检查 FlowTransition 连接。"
+            };
+            LogServices.LogError(fail.Message);
+            return fail;
+        }
+
+        var runResult = await ExecuteFlowGraphAsync(adj, indeg, idToWork);
         IsWorkRunning = false;
-        WorkState = WorkStates.Completed;
-        result.IsSuccess = true;
-        return result;
+        return runResult;
     }
 
 
@@ -576,6 +626,9 @@ public class WorkFlowEngine : WorkBase
 
     public override async Task<OperateResult> PauseRunAsync()
     {
+        // 先冻结调度器，避免在暂停瞬间继续启动新节点
+        pauseGate.Reset();
+
         var tasks = Children.Select(x => x.PauseRunAsync());
         var result = await ProcessTasksAsync(tasks, WorkStates.Paused);
         IsWorkPaused = true;
@@ -593,6 +646,10 @@ public class WorkFlowEngine : WorkBase
                 return tempResult;
             }
         }
+
+        // 子节点恢复后再放开调度
+        pauseGate.Set();
+
         WorkState = WorkStates.Running;
         result.IsSuccess = true;
         IsWorkPaused = false;
@@ -630,6 +687,209 @@ public class WorkFlowEngine : WorkBase
         return new OperateResult { IsSuccess = true };
     }
 
+
+    // 基于 FlowTransition 构建图：邻接表、入度表、Id->WorkBase
+    private (Dictionary<Guid, List<Guid>> adj, Dictionary<Guid, int> indeg, Dictionary<Guid, WorkBase> idToWork) BuildFlowGraph()
+    {
+        // 先用当前 Connections 纠正一次 WorkNexts，确保一致性
+        RebuildWorkNextsFromConnections();
+
+        // 若存在 FlowTransition，则仅纳入出现在这些连接两端的工作点（排除孤立点）
+        var flowConnections = Connections.OfType<FlowTransition>().ToList();
+        var hasFlow = flowConnections.Count > 0;
+
+        HashSet<Guid> connectedWorkIds = null;
+        if (hasFlow)
+        {
+            connectedWorkIds = [.. flowConnections
+                    .SelectMany(ft => new[] { ft.Source?.ParentId ?? Guid.Empty, ft.Target?.ParentId ?? Guid.Empty })
+                    .Where(id => id != Guid.Empty)];
+        }
+
+        var filteredChildren = hasFlow
+            ? Children.Where(c => connectedWorkIds.Contains(c.Id)).ToList()
+            : Children.ToList();
+
+        var idToWork = filteredChildren.ToDictionary(c => c.Id, c => c);
+        var adj = filteredChildren.ToDictionary(c => c.Id, _ => new List<Guid>());
+        var indeg = filteredChildren.ToDictionary(c => c.Id, _ => 0);
+
+        foreach (var work in filteredChildren)
+        {
+            foreach (var next in work.NextWorks)
+            {
+                if (next == null || work == next)
+                {
+                    continue;
+                }
+
+                // 仅在两端都在过滤后的集合内时建立边
+                if (!idToWork.ContainsKey(next.Id))
+                {
+                    continue;
+                }
+
+                adj[work.Id].Add(next.Id);
+                indeg[next.Id]++;
+            }
+        }
+
+        return (adj, indeg, idToWork);
+    }
+
+    // Kahn 算法快速环检测
+    private bool HasCycle(Dictionary<Guid, List<Guid>> adj, Dictionary<Guid, int> indeg)
+    {
+        var indegCopy = indeg.ToDictionary(kv => kv.Key, kv => kv.Value);
+        var q = new Queue<Guid>(indegCopy.Where(kv => kv.Value == 0).Select(kv => kv.Key));
+        int popped = 0;
+
+        while (q.Count > 0)
+        {
+            var u = q.Dequeue();
+            popped++;
+            if (adj.TryGetValue(u, out var nexts))
+            {
+                foreach (var v in nexts)
+                {
+                    indegCopy[v]--;
+                    if (indegCopy[v] == 0)
+                    {
+                        q.Enqueue(v);
+                    }
+                }
+            }
+        }
+
+        return popped != indegCopy.Count;
+    }
+
+    // 并行拓扑调度：前驱全部完成即启动后继，任一失败则立即失败
+    private async Task<OperateResult> ExecuteFlowGraphAsync(Dictionary<Guid, List<Guid>> adj,
+                                                            Dictionary<Guid, int> indeg,
+                                                            Dictionary<Guid, WorkBase> idToWork)
+    {
+        var ready = new Queue<Guid>(indeg.Where(kv => kv.Value == 0).Select(kv => kv.Key));
+        var running = new Dictionary<Guid, Task<OperateResult>>();
+        var started = new HashSet<Guid>();
+        var completed = new HashSet<Guid>();
+
+        // 将“以该工作为目标”的所有 FlowTransition 的 IsActive 设置为指定状态
+        void SetInboundTransitionsActive(Guid workId, bool isActive)
+        {
+            foreach (var ft in Connections.OfType<FlowTransition>()
+                                          .Where(x => x.Target?.ParentId == workId))
+            {
+                ft.IsActive = isActive;
+            }
+        }
+
+        // 清空所有 FlowTransition 的激活状态
+        void ClearAllTransitionsActive()
+        {
+            foreach (var ft in Connections.OfType<FlowTransition>())
+            {
+                ft.IsActive = false;
+            }
+        }
+
+        void TryStart(Guid id)
+        {
+            if (started.Contains(id))
+            {
+                return;
+            }
+            started.Add(id);
+
+            // 目标开始运行：激活所有入边 FlowTransition
+            SetInboundTransitionsActive(id, true);
+
+            var work = idToWork[id];
+            running[id] = work.StartRunAsync();
+        }
+
+        try
+        {
+            // 主循环：在“未完成或还有就绪节点”时持续推进
+            while (running.Count > 0 || ready.Count > 0)
+            {
+                // 启动所有就绪节点；若暂停，则在此处阻塞调度
+                while (ready.Count > 0)
+                {
+                    await pauseGate.WaitAsync(cts.Token);
+                    TryStart(ready.Dequeue());
+                }
+
+                // 没有运行中的任务且没有就绪节点，跳出
+                if (running.Count == 0)
+                {
+                    break;
+                }
+
+                var finishedTask = await Task.WhenAny(running.Values);
+                var done = running.First(kv => kv.Value == finishedTask);
+                var doneId = done.Key;
+                running.Remove(doneId);
+
+                var result = await finishedTask;
+
+                // 目标运行完成：关闭所有入边 FlowTransition
+                SetInboundTransitionsActive(doneId, false);
+
+                if (!result.IsSuccess)
+                {
+                    WorkState = WorkStates.Error;
+                    // 出错时确保整体清理一次
+                    ClearAllTransitionsActive();
+                    return new OperateResult
+                    {
+                        IsSuccess = false,
+                        Message = result.Message
+                    };
+                }
+
+                completed.Add(doneId);
+
+                // 释放后继（仅入度清零进 ready，实际启动受 pauseGate 控制）
+                if (adj.TryGetValue(doneId, out var nexts))
+                {
+                    foreach (var nid in nexts)
+                    {
+                        indeg[nid]--;
+                        if (indeg[nid] == 0)
+                        {
+                            ready.Enqueue(nid);
+                        }
+                    }
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            WorkState = WorkStates.Stopped;
+            // 停止/取消时统一清空激活态
+            ClearAllTransitionsActive();
+            return OperateResult.Success("流程已停止");
+        }
+
+        if (completed.Count != idToWork.Count)
+        {
+            WorkState = WorkStates.Error;
+            // 异常兜底清理
+            ClearAllTransitionsActive();
+            return new OperateResult
+            {
+                IsSuccess = false,
+                Message = "流程执行未覆盖全部节点，可能存在无效连接。"
+            };
+        }
+
+        WorkState = WorkStates.Completed;
+        // 正常完成兜底清理
+        ClearAllTransitionsActive();
+        return OperateResult.Success();
+    }
+
     #endregion
 
 
@@ -644,6 +904,63 @@ public class WorkFlowEngine : WorkBase
         Children.Remove(job);
     }
 
+    #region WorkNexts 同步
+
+    private void SyncWorkNextsOnConnectionAdded(FlowTransition ft)
+    {
+        var srcId = ft.Source?.ParentId ?? Guid.Empty;
+        var dstId = ft.Target?.ParentId ?? Guid.Empty;
+        if (srcId == Guid.Empty || dstId == Guid.Empty || srcId == dstId)
+        {
+            return;
+        }
+
+        var from = Children.FirstOrDefault(x => x.Id == srcId);
+        var to = Children.FirstOrDefault(x => x.Id == dstId);
+        if (from == null || to == null)
+        {
+            return;
+        }
+
+        if (!from.NextWorks.Contains(to))
+        {
+            from.NextWorks.Add(to);
+        }
+    }
+
+    private void SyncWorkNextsOnConnectionRemoved(FlowTransition ft)
+    {
+        var srcId = ft.Source?.ParentId ?? Guid.Empty;
+        var dstId = ft.Target?.ParentId ?? Guid.Empty;
+        if (srcId == Guid.Empty || dstId == Guid.Empty)
+        {
+            return;
+        }
+
+        var from = Children.FirstOrDefault(x => x.Id == srcId);
+        var to = Children.FirstOrDefault(x => x.Id == dstId);
+        if (from == null || to == null)
+        {
+            return;
+        }
+
+        from.NextWorks.Remove(to);
+    }
+
+    private void RebuildWorkNextsFromConnections()
+    {
+        foreach (var n in Children)
+        {
+            n.NextWorks.Clear();
+        }
+
+        foreach (var ft in Connections.OfType<FlowTransition>())
+        {
+            SyncWorkNextsOnConnectionAdded(ft);
+        }
+    }
+
+    #endregion
 
     #endregion
 }

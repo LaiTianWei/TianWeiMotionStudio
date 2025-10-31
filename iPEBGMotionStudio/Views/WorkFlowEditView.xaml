@@ -727,23 +727,23 @@
                     <DataTrigger Binding="{Binding IsError}" Value="true">
                         <Setter Property="BorderBrush" Value="Red" />
                         <Setter Property="Margin" Value="{Binding SelectedMargin, RelativeSource={RelativeSource Self}}" />
-                        <Setter Property="BorderThickness" Value="{Binding SelectedBorderThickness, RelativeSource={RelativeSource Self}}" />
+                        <Setter Property="BorderThickness" Value="3" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding WorkState}" Value="Running">
                         <Setter Property="BorderBrush" Value="Lime" />
-                        <Setter Property="BorderThickness" Value="{Binding SelectedBorderThickness, RelativeSource={RelativeSource Self}}" />
+                        <Setter Property="BorderThickness" Value="3" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding WorkState}" Value="Paused">
                         <Setter Property="BorderBrush" Value="Yellow" />
-                        <Setter Property="BorderThickness" Value="{Binding SelectedBorderThickness, RelativeSource={RelativeSource Self}}" />
+                        <Setter Property="BorderThickness" Value="3" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding WorkState}" Value="Wanning">
                         <Setter Property="BorderBrush" Value="Orange" />
-                        <Setter Property="BorderThickness" Value="{Binding SelectedBorderThickness, RelativeSource={RelativeSource Self}}" />
+                        <Setter Property="BorderThickness" Value="3" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding WorkState}" Value="Error">
                         <Setter Property="BorderBrush" Value="OrangeRed" />
-                        <Setter Property="BorderThickness" Value="{Binding SelectedBorderThickness, RelativeSource={RelativeSource Self}}" />
+                        <Setter Property="BorderThickness" Value="3" />
                     </DataTrigger>
                 </Style.Triggers>
             </Style>

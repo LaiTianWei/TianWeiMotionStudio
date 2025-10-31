@@ -53,6 +53,8 @@ public abstract class WorkBase : BindableBase, IWork
 
     public NodifyObservableCollection<FlowOutput> FlowOutputs { get; set; } = [];
 
+    public List<WorkBase> WorkNexts { get; } = [];
+
     public bool IsNoInputOrOutput => !(ValueInputs.Any() && ValueOutputs.Any());
 
 
@@ -87,7 +89,10 @@ public abstract class WorkBase : BindableBase, IWork
         InitEvents();
     }
 
-    protected virtual void InitFields() { }
+    protected virtual void InitFields() 
+    { 
+
+    }
 
     protected virtual void InitProperties()
     {

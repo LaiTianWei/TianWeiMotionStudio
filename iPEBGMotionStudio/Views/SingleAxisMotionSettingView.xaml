@@ -86,12 +86,12 @@
             <TreeViewItem Header="输入" IsExpanded="True"
                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                           ItemTemplate="{DynamicResource InputConnectorDataTemplate}"
-                          ItemsSource="{Binding ViewModel.Inputs}" />
+                          ItemsSource="{Binding ViewModel.ValueInputs}" />
 
             <TreeViewItem Header="输出" IsExpanded="True"
                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                           ItemTemplate="{DynamicResource OutputConnectorDataTemplate}"
-                          ItemsSource="{Binding ViewModel.Outputs}" />
+                          ItemsSource="{Binding ViewModel.ValueOutputs}" />
 
         </TreeView>
 

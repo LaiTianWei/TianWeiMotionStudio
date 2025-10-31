@@ -42,7 +42,7 @@
             </TreeView.Resources>
 
             <TreeViewItem IsExpanded="True" Header="参数列表"
-                          ItemsSource="{Binding ViewModel.Outputs}">
+                          ItemsSource="{Binding ViewModel.ValueOutputs}">
                 <TreeViewItem.ItemTemplate>
                     <DataTemplate DataType="vms:ConnectorViewModel">
                         <Grid>
@@ -81,16 +81,12 @@
                             <DockPanel x:Name="PART_ParaValue" Grid.Column="2">
                                 <TextBlock Text="值" />
                                 <TextBox x:Name="ValueTextBox" MinWidth="60"
-                                         Text="{Binding ParaValue, Mode=OneWay}"
-                                         IsReadOnly="True" />
+                                         Text="{Binding ParaValue, Mode=TwoWay}" />
                             </DockPanel>
                         </Grid>
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding ParaType}" Value="None">
                                 <Setter TargetName="PART_ParaValue" Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                <Setter TargetName="ValueTextBox" Property="IsEnabled" Value="False" />
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>

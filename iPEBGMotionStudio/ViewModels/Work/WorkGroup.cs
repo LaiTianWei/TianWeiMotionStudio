@@ -124,10 +124,10 @@ public class WorkGroup : WorkBase
 
         for (int i = 1; i < 4; i++)
         {
-            ValueInput firstInput = new($"输入{i}", ParaTypes.Double, InnerInput.Id);
+            ValueOutput firstInput = new($"输入{i}", ParaTypes.Double, InnerInput.Id);
             InnerInput.ValueOutputs.Add(firstInput);//默认添加一个输出参数
 
-            ValueOutput firstOutput = new($"输出{i}", ParaTypes.Double, InnerOutput.Id);
+            ValueInput firstOutput = new($"输出{i}", ParaTypes.Double, InnerOutput.Id);
             InnerOutput.ValueInputs.Add(firstOutput);//默认添加一个输入参数
         }
       

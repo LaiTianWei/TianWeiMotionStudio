@@ -16,11 +16,13 @@ public abstract class Connection
 
     public bool IsFlowConnection => this is FlowTransition;
 
+    public bool IsActive { get; set; }
+
 
     /// <summary> Generate a random color for the connection stroke </summary>
     protected void GenerateStroke()
     {
-        
+
         Color color = Color.FromRgb(
             (byte)random.Next(100, 256),
             (byte)random.Next(100, 256),

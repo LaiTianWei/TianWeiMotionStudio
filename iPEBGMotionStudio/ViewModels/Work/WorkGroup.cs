@@ -118,11 +118,19 @@ public class WorkGroup : WorkBase
         #endregion
 
 
-        ValueInput firstInput = new($"输入1", ParaTypes.Double, InnerInput.Id);
-        InnerInput.ValueOutputs.Add(firstInput);//默认添加一个输出参数
+        FlowInputs.Add(new FlowInput(Id));
+        FlowOutputs.Add(new FlowOutput(Id));
 
-        ValueOutput firstOutput = new($"输出1", ParaTypes.Double, InnerOutput.Id);
-        InnerOutput.ValueInputs.Add(firstOutput);//默认添加一个输入参数
+
+        for (int i = 1; i < 4; i++)
+        {
+            ValueInput firstInput = new($"输入{i}", ParaTypes.Double, InnerInput.Id);
+            InnerInput.ValueOutputs.Add(firstInput);//默认添加一个输出参数
+
+            ValueOutput firstOutput = new($"输出{i}", ParaTypes.Double, InnerOutput.Id);
+            InnerOutput.ValueInputs.Add(firstOutput);//默认添加一个输入参数
+        }
+      
     }
 
     #endregion

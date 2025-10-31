@@ -62,6 +62,7 @@
 
             <ControlTemplate x:Key="SquareConnectorTemplate" TargetType="Control">
                 <Rectangle Width="14" Height="14"
+                           RadiusY="2" RadiusX="2"
                            StrokeDashCap="Round" StrokeLineJoin="Round"
                            StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                            Stroke="{TemplateBinding BorderBrush}"
@@ -246,12 +247,13 @@
 
             <Style BasedOn="{StaticResource NodeOutputStyle}" TargetType="{x:Type nodify:NodeOutput}" />
 
-            <!--  +++++++++++++++++++FlowNodeInputStyle+++++++++++++++++++  -->
-            <Style x:Key="FlowNodeInputStyle" TargetType="{x:Type nodify:NodeInput}">
+            <!--  +++++++++++++++++++ValueNodeInputStyle+++++++++++++++++++  -->
+            <Style x:Key="ValueNodeInputStyle" TargetType="{x:Type nodify:NodeInput}">
                 <Setter Property="IsConnected" Value="{Binding IsConnected}" />
                 <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
                 <Setter Property="BorderBrush" Value="DodgerBlue" />
                 <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Margin" Value="5,2" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type nodify:NodeInput}">
@@ -288,13 +290,13 @@
                 </Setter>
             </Style>
 
-
-            <!--  +++++++++++++++++++FlowNodeOutputStyle+++++++++++++++++++  -->
-            <Style x:Key="FlowNodeOutputStyle" TargetType="{x:Type nodify:NodeOutput}">
+            <!--  +++++++++++++++++++ValueNodeOutputStyle+++++++++++++++++++  -->
+            <Style x:Key="ValueNodeOutputStyle" TargetType="{x:Type nodify:NodeOutput}">
                 <Setter Property="IsConnected" Value="{Binding IsConnected}" />
                 <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
                 <Setter Property="BorderBrush" Value="Lime" />
                 <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Margin" Value="5,2" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type nodify:NodeOutput}">
@@ -312,7 +314,92 @@
 
                             </Grid>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="IsConnected" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
+
+            <!--  +++++++++++++++++++FlowNodeInputStyle+++++++++++++++++++  -->
+            <Style x:Key="FlowNodeInputStyle" TargetType="{x:Type nodify:NodeInput}">
+                <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                <Setter Property="BorderBrush" Value="DodgerBlue" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Margin" Value="5" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type nodify:NodeInput}">
+                            <Grid Background="{TemplateBinding Background}">
+                                <Border x:Name="Highlight" Visibility="Collapsed"
+                                        CornerRadius="3"
+                                        OpacityMask="{StaticResource FadeOpacityMask}"
+                                        Background="{TemplateBinding BorderBrush}" />
+
+                                <Control x:Name="PART_Connector" Margin="5"
+                                         VerticalAlignment="Center" Focusable="False"
+                                         Background="Transparent"
+                                         BorderBrush="{TemplateBinding BorderBrush}"
+                                         Template="{StaticResource EllipseConnectorTemplate}" />
+
+                            </Grid>
+                            <ControlTemplate.Triggers>
+
+                                <Trigger Property="IsConnected" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <Trigger Property="nodify:PendingConnection.IsOverElement" Value="True">
+                                    <Setter TargetName="Highlight" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  +++++++++++++++++++FlowNodeOutputStyle+++++++++++++++++++  -->
+            <Style x:Key="FlowNodeOutputStyle" TargetType="{x:Type nodify:NodeOutput}">
+                <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+                <Setter Property="Anchor" Value="{Binding Anchor, Mode=OneWayToSource}" />
+                <Setter Property="BorderBrush" Value="Lime" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Margin" Value="5" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type nodify:NodeOutput}">
+                            <Grid Background="{TemplateBinding Background}">
+                                <Border x:Name="Highlight" Visibility="Collapsed"
+                                        CornerRadius="3"
+                                        OpacityMask="{StaticResource FadeOpacityMask}"
+                                        Background="{TemplateBinding BorderBrush}" />
+
+                                <Control x:Name="PART_Connector" Margin="5"
+                                         VerticalAlignment="Center" Focusable="False"
+                                         Background="Transparent"
+                                         BorderBrush="{TemplateBinding BorderBrush}"
+                                         Template="{StaticResource EllipseConnectorTemplate}" />
+
+                            </Grid>
+                            <ControlTemplate.Triggers>
                                 <Trigger Property="IsConnected" Value="True">
                                     <Setter TargetName="PART_Connector" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
                                 </Trigger>
@@ -414,9 +501,24 @@
             </DataTemplate>
 
             <DataTemplate x:Key="CircuitConnectionTemplate" DataType="{x:Type vms:Connection}">
-                <nodify:CircuitConnection Stroke="{Binding Stroke}"
-                                          Source="{Binding Source.Anchor}"
-                                          Target="{Binding Target.Anchor}" />
+                <nodify:StepConnection x:Name="NodifyConnection"
+                                       Stroke="{Binding Stroke}"
+                                       DirectionalArrowsOffset="5" DirectionalArrowsCount="1"
+                                       IsAnimatingDirectionalArrows="True"
+                                       Source="{Binding Source.Anchor}"
+                                       Target="{Binding Target.Anchor}" />
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsFlowConnection}" Value="True">
+                        <Setter TargetName="NodifyConnection" Property="SourcePosition" Value="Bottom" />
+                        <Setter TargetName="NodifyConnection" Property="TargetPosition" Value="Top" />
+                        <!--<Setter TargetName="NodifyConnection" Property="Angle" Value="90" />-->
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsFlowConnection}" Value="False">
+                        <Setter TargetName="NodifyConnection" Property="SourcePosition" Value="Right" />
+                        <Setter TargetName="NodifyConnection" Property="TargetPosition" Value="Left" />
+                        <!--<Setter TargetName="NodifyConnection" Property="Angle" Value="0" />-->
+                    </DataTrigger>
+                </DataTemplate.Triggers>
             </DataTemplate>
 
             <DataTemplate x:Key="LineConnectionTemplate" DataType="{x:Type vms:Connection}">
@@ -432,7 +534,8 @@
                 <Setter Property="SelectedBorderThickness" Value="2" />
                 <Setter Property="IsSelected" Value="{Binding IsSelected}" />
                 <Setter Property="ActualSize" Value="{Binding Size, Mode=OneWayToSource}" />
-                <Setter Property="BorderBrush" Value="{StaticResource AnimatedBrush}" />
+                <Setter Property="Background" Value="{StaticResource MahApps.Brushes.ThemeBackground}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Orange900}" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsError}" Value="true">
                         <Setter Property="BorderBrush" Value="Red" />
@@ -674,7 +777,7 @@
                                          Connections="{Binding Connections}"
                                          DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
                                          DisplayConnectionsOnTop="True" Drop="OnDropNode"
-                                         GridCellSize="5"
+                                         GridCellSize="1"
                                          ItemContainerStyle="{StaticResource ItemContainerStyle}"
                                          ItemsSource="{Binding Children}"
                                          PendingConnection="{Binding PendingConnection}"
@@ -687,55 +790,47 @@
                         <nodify:NodifyEditor.Resources>
 
                             <!--  WorkRoot  -->
-                            <Style x:Key="WorkRootNodeStyle"
-                                   TargetType="{x:Type nodify:Node}"
-                                   BasedOn="{StaticResource NodifyNodeStyle}">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="{x:Type nodify:Node}">
-                                            <Border x:Name="PART_Border"
-                                                    Padding="{TemplateBinding Padding}"
-                                                    Background="{TemplateBinding Background}"
-                                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                                    CornerRadius="3">
-                                                <Grid>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition />
-                                                        <RowDefinition Height="auto" />
-                                                    </Grid.RowDefinitions>
 
-                                                    <!--  Header  -->
-                                                    <Border Background="{TemplateBinding HeaderBrush}">
-                                                        <ContentPresenter Margin="15,6" HorizontalAlignment="Center"
-                                                                          VerticalAlignment="Center" ContentSource="Header" />
-                                                    </Border>
-
-
-                                                    <!--  Output  -->
-                                                    <ItemsControl Grid.Row="1" Margin="3"
-                                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                  Focusable="False"
-                                                                  ItemsSource="{TemplateBinding Output}">
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate>
-                                                                <nodify:NodeOutput Style="{StaticResource FlowNodeOutputStyle}" />
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-
-                                                </Grid>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
 
                             <DataTemplate DataType="{x:Type vms:WorkRoot}">
                                 <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
                                              Output="{Binding FlowOutputs}"
-                                             Style="{StaticResource WorkRootNodeStyle}"
-                                             Header="{Binding WorkName}" />
+                                             Header="{Binding WorkName}">
+                                    <nodify:Node.Style>
+                                        <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                        <Border x:Name="PART_Border"
+                                                                Padding="{TemplateBinding Padding}"
+                                                                Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="3">
+                                                            <StackPanel>
+
+                                                                <!--  Header  -->
+                                                                <Border Background="{TemplateBinding HeaderBrush}">
+                                                                    <ContentPresenter Margin="15,6" HorizontalAlignment="Center"
+                                                                                      VerticalAlignment="Center" ContentSource="Header" />
+                                                                </Border>
+
+                                                                <ItemsControl ItemsSource="{TemplateBinding Output}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <nodify:NodeOutput Style="{StaticResource FlowNodeOutputStyle}" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </nodify:Node.Style>
+                                </nodify:Node>
                             </DataTemplate>
 
                             <!--  WorkDelay  -->
@@ -785,8 +880,8 @@
                                             </Style>
                                         </nodify:Node.Style>
                                     </nodify:Node>
-                                </StackPanel>
 
+                                </StackPanel>
                             </DataTemplate>
 
                             <!--  WorkCondition  -->
@@ -847,77 +942,155 @@
 
                             <!--  SingleAxisMotion  -->
                             <DataTemplate DataType="{x:Type vms:SingleAxisMotion}">
-                                <nodify:Node HeaderBrush="{Binding BorderBrush, Source={StaticResource AnimatedBorderPlaceholder}}"
-                                             Input="{Binding Inputs}"
-                                             Output="{Binding Outputs}"
-                                             Header="{Binding WorkName}">
-                                    <nodify:Node.Style>
-                                        <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="{x:Type nodify:Node}">
-                                                        <Border x:Name="PART_Border"
-                                                                Padding="{TemplateBinding Padding}"
-                                                                Background="{TemplateBinding Background}"
-                                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                                BorderThickness="{TemplateBinding BorderThickness}"
-                                                                CornerRadius="3">
-                                                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <nodify:Node Input="{Binding FlowInputs}">
+                                        <nodify:Node.Style>
+                                            <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                            <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate DataType="vms:FlowInput">
+                                                                        <nodify:NodeInput Style="{StaticResource FlowNodeInputStyle}" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </nodify:Node.Style>
+                                    </nodify:Node>
 
-                                                                <!--  Input  -->
-                                                                <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
-                                                                    <ItemsControl.ItemTemplate>
-                                                                        <DataTemplate DataType="ctrls:Connector">
-                                                                            <nodify:NodeInput Style="{StaticResource NodeInputStyle}" />
-                                                                        </DataTemplate>
-                                                                    </ItemsControl.ItemTemplate>
-                                                                </ItemsControl>
+                                    <Border Background="{StaticResource AnimatedBrush}">
+                                        <TextBlock Margin="20,10" HorizontalAlignment="Center"
+                                                   Text="{Binding WorkName}" />
+                                    </Border>
 
-                                                                <!--  Header  -->
-                                                                <Border Grid.Column="1" Background="{TemplateBinding HeaderBrush}">
-                                                                    <ContentPresenter Margin="15,10" HorizontalAlignment="Center"
-                                                                                      VerticalAlignment="Center" ContentSource="Header" />
-                                                                </Border>
+                                    <nodify:Node Output="{Binding FlowOutputs}">
+                                        <nodify:Node.Style>
+                                            <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                            <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Output}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate DataType="vms:FlowOutput">
+                                                                        <nodify:NodeOutput Style="{StaticResource FlowNodeOutputStyle}" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </nodify:Node.Style>
+                                    </nodify:Node>
 
-
-                                                                <!--  Output  -->
-                                                                <ItemsControl Grid.Column="2" Focusable="False"
-                                                                              ItemsSource="{TemplateBinding Output}">
-                                                                    <ItemsControl.ItemTemplate>
-                                                                        <DataTemplate>
-                                                                            <nodify:NodeOutput Style="{StaticResource NodeOutputStyle}" />
-                                                                        </DataTemplate>
-                                                                    </ItemsControl.ItemTemplate>
-                                                                </ItemsControl>
-
-                                                            </StackPanel>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </nodify:Node.Style>
-
-                                </nodify:Node>
+                                </StackPanel>
                             </DataTemplate>
 
                             <!--  WorkGroup  -->
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <nodify:Node Input="{Binding Inputs}"
-                                             Output="{Binding Outputs}"
-                                             ToolTip="双击编辑内部流程">
-                                    <nodify:Node.Header>
-                                        <Grid>
-                                            <TextBlock Padding="10,8" VerticalAlignment="Center"
+
+                                <StackPanel>
+                                    <nodify:Node Input="{Binding FlowInputs}">
+                                        <nodify:Node.Style>
+                                            <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                            <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate DataType="vms:FlowInput">
+                                                                        <nodify:NodeInput Style="{StaticResource FlowNodeInputStyle}" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </nodify:Node.Style>
+                                    </nodify:Node>
+
+                                    <StackPanel Orientation="Horizontal">
+
+                                        <nodify:Node Input="{Binding ValueInputs}">
+                                            <nodify:Node.Style>
+                                                <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                                <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate DataType="vms:FlowInput">
+                                                                            <nodify:NodeInput Style="{StaticResource ValueNodeInputStyle}" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </nodify:Node.Style>
+                                        </nodify:Node>
+
+                                        <Border CornerRadius="5" Background="{StaticResource Orange900}">
+                                            <TextBlock Margin="20,10" HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
                                                        Text="{Binding WorkName}" />
-                                        </Grid>
-                                    </nodify:Node.Header>
-                                    <nodify:Node.InputBindings>
-                                        <MouseBinding Gesture="LeftDoubleClick"
-                                                      Command="{Binding DataContext.OpenCalculatorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                      CommandParameter="{Binding InnerEngine}" />
-                                    </nodify:Node.InputBindings>
-                                </nodify:Node>
+                                            <Border.InputBindings>
+                                                <MouseBinding Gesture="LeftDoubleClick"
+                                                              Command="{Binding DataContext.OpenCalculatorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                              CommandParameter="{Binding InnerEngine}" />
+                                            </Border.InputBindings>
+                                        </Border>
+
+                                        <nodify:Node Output="{Binding ValueOutputs}">
+                                            <nodify:Node.Style>
+                                                <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                                <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Output}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate DataType="vms:FlowOutput">
+                                                                            <nodify:NodeOutput Style="{StaticResource ValueNodeOutputStyle}" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </nodify:Node.Style>
+                                        </nodify:Node>
+
+                                    </StackPanel>
+
+                                    <nodify:Node Output="{Binding FlowOutputs}">
+                                        <nodify:Node.Style>
+                                            <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="{x:Type nodify:Node}">
+                                                            <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Output}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate DataType="vms:FlowOutput">
+                                                                        <nodify:NodeOutput Style="{StaticResource FlowNodeOutputStyle}" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </nodify:Node.Style>
+                                    </nodify:Node>
+
+                                </StackPanel>
                             </DataTemplate>
 
                             <DataTemplate DataType="{x:Type vms:WorkGroupInput}">

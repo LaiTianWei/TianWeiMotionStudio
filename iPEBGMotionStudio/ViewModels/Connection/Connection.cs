@@ -14,6 +14,8 @@ public abstract class Connection
 
     public ConnectorViewModel Target { get; set; } = default!;
 
+    public bool IsFlowConnection => this is FlowTransition;
+
 
     /// <summary> Generate a random color for the connection stroke </summary>
     protected void GenerateStroke()

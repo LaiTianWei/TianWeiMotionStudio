@@ -1,11 +1,13 @@
 ﻿using iPEBGMotionStudio.Controls;
 using iPEBGMotionStudio.Services;
 using Nodify;
+using Nodify.Shared;
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Windows.Data;
 using System.Windows.Input;
 using TianWeiToolsPro.Service;
+using DelegateCommand = TianWeiToolsPro.Common.Commands.DelegateCommand;
 
 
 namespace iPEBGMotionStudio.Views;
@@ -58,7 +60,7 @@ public partial class WorkFlowEditView : UserControlBase
 
     public DelegateCommand ClearLogsCommand { get; private set; }
 
-    public DelegateCommand<WorkFlowEngine> OpenCalculatorCommand { get; private set; }
+    public TianWeiToolsPro.Common.Commands.DelegateCommand<WorkFlowEngine> OpenCalculatorCommand { get; private set; }
 
     public int LogSelectedIndex { get; set; }
 
@@ -105,7 +107,7 @@ public partial class WorkFlowEditView : UserControlBase
 
         ClearLogsCommand = new DelegateCommand(ClearLogs);
 
-        OpenCalculatorCommand = new DelegateCommand<WorkFlowEngine>(calculator => OnOpenInnerCalculator?.Invoke(this, calculator));
+        OpenCalculatorCommand = new TianWeiToolsPro.Common.Commands.DelegateCommand<WorkFlowEngine>(calculator => OnOpenInnerCalculator?.Invoke(this, calculator));
     }
 
     protected override void InitEvents()

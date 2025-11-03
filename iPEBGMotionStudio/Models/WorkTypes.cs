@@ -3,8 +3,9 @@
 public enum WorkTypes
 {
     WorkRoot,
-    WorkDelay,
+    WorkCycle,
     WorkCondition,
+    WorkDelay,
     WorkGroup,
     WorkEngine,
     WorkEngineInput,

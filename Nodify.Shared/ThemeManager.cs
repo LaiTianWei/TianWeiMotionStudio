@@ -8,22 +8,25 @@ namespace Nodify.Shared;
 
 public static class ThemeManager
 {
-    private static readonly string? assemblyName = Assembly.GetEntryAssembly()?.GetName().Name;
+    private static readonly string? _assemblyName = Assembly.GetEntryAssembly()?.GetName().Name;
 
-    private static readonly Dictionary<string, List<Uri>> themesUris = [];
-    private static readonly Dictionary<string, List<ResourceDictionary>> themesResources = [];
+    private static readonly Dictionary<string, List<Uri>> _themesUris = new Dictionary<string, List<Uri>>();
+    private static readonly Dictionary<string, List<ResourceDictionary>> _themesResources = new Dictionary<string, List<ResourceDictionary>>();
 
     public static string? ActiveTheme { get; private set; }
 
-    private static readonly List<string> availableThemes = [];
-    public static IReadOnlyCollection<string> AvailableThemes => availableThemes;
+    private static readonly List<string> _availableThemes = new List<string>();
+    public static IReadOnlyCollection<string> AvailableThemes => _availableThemes;
 
+    public static ICommand SetNextThemeCommand { get; }
 
     static ThemeManager()
     {
         PreloadTheme("Dark");
         PreloadTheme("Light");
         PreloadTheme("Nodify");
+
+        SetNextThemeCommand = new DelegateCommand(SetNextTheme);
     }
 
     private static List<ResourceDictionary> FindExistingResources(List<Uri> uris)
@@ -42,20 +45,20 @@ public static class ThemeManager
 
     private static void PreloadTheme(string themeName)
     {
-        if (!themesUris.TryGetValue(themeName, out var preload))
+        if (!_themesUris.TryGetValue(themeName, out var preload))
         {
             preload = new List<Uri>(3)
             {
-                new($"pack://application:,,,/Nodify;component/Themes/{themeName}.xaml"),
-                new($"pack://application:,,,/Nodify.Shared;component/Themes/{themeName}.xaml")
+                new Uri($"pack://application:,,,/Nodify;component/Themes/{themeName}.xaml"),
+                new Uri($"pack://application:,,,/Nodify.Shared;component/Themes/{themeName}.xaml")
             };
 
-            if (assemblyName != null)
+            if (_assemblyName != null)
             {
-                preload.Add(new Uri($"pack://application:,,,/{assemblyName};component/Themes/{themeName}.xaml"));
+                preload.Add(new Uri($"pack://application:,,,/{_assemblyName};component/Themes/{themeName}.xaml"));
             }
 
-            themesUris.Add(themeName, preload);
+            _themesUris.Add(themeName, preload);
         }
 
         var resources = FindExistingResources(preload);
@@ -76,36 +79,39 @@ public static class ThemeManager
                 }
             }
         }
-        else ActiveTheme ??= themeName;
+        else if (ActiveTheme == null)
+        {
+            ActiveTheme = themeName;
+        }
 
-        themesResources.Add(themeName, resources);
-        availableThemes.Add(themeName);
+        _themesResources.Add(themeName, resources);
+        _availableThemes.Add(themeName);
     }
 
     public static void SetNextTheme()
     {
         if (ActiveTheme != null)
         {
-            var i = availableThemes.IndexOf(ActiveTheme);
-            var next = i + 1 == availableThemes.Count ? 0 : i + 1;
+            var i = _availableThemes.IndexOf(ActiveTheme);
+            var next = i + 1 == _availableThemes.Count ? 0 : i + 1;
 
-            SetTheme(availableThemes[next]);
+            SetTheme(_availableThemes[next]);
         }
-        else if (availableThemes.Count > 0)
+        else if (_availableThemes.Count > 0)
         {
-            SetTheme(availableThemes[0]);
+            SetTheme(_availableThemes[0]);
         }
     }
 
     public static void SetTheme(string themeName)
     {
-        if (!themesResources.ContainsKey(themeName))
+        if (!_themesResources.ContainsKey(themeName))
         {
             PreloadTheme(themeName);
         }
 
         // Load new theme if it is valid
-        if (themesResources.TryGetValue(themeName, out var resources))
+        if (_themesResources.TryGetValue(themeName, out var resources))
         {
             foreach (var res in resources)
             {
@@ -115,7 +121,7 @@ public static class ThemeManager
             // Unload current theme
             if (ActiveTheme != null)
             {
-                foreach (var res in themesResources[ActiveTheme])
+                foreach (var res in _themesResources[ActiveTheme])
                 {
                     Application.Current.Resources.MergedDictionaries.Remove(res);
                 }

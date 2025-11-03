@@ -55,6 +55,13 @@ public abstract class WorkBase : BindableBase, IWork
 
     public List<WorkBase> NextWorks { get; } = [];
 
+    /// <summary>
+    /// 存储当前工作节点选择的流程输出端口索引。
+    /// 如果为 null，则表示没有指定特定输出，所有流程输出都有效。
+    /// 在每次运行开始时应重置。
+    /// </summary>
+    public int? SelectedFlowOutputIndex { get; protected set; }
+
     public bool IsNoInputOrOutput => !(ValueInputs.Any() && ValueOutputs.Any());
 
 
@@ -65,6 +72,7 @@ public abstract class WorkBase : BindableBase, IWork
     public DelegateCommand ShowSettingViewCommand { get; set; }
 
     public DelegateCommand DeleteFromParentCommand { get; set; }
+    public Size DesiredSize { get; set; }
 
     #endregion
 

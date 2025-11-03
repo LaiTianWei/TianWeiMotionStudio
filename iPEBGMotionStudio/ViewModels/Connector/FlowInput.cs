@@ -8,4 +8,10 @@ public class FlowInput : FlowInputOutput
     {
         ParentId = id;
     }
+
+    public FlowInput(string name,Guid id)
+    {
+        IoName=name;
+        ParentId = id;
+    }
 }

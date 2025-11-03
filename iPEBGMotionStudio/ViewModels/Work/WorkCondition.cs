@@ -23,6 +23,13 @@ public class WorkCondition : WorkBase
 
         // 输出：为真/为假（作为流转占位，类型用 object 以兼容性最大化）
         ValueOutputs.Add(new ValueOutput("结果", ParaTypes.Bool, Id));
+
+        // 流程输入
+        FlowInputs.Add(new FlowInput("执行", Id)); // 主执行入口
+
+        // 流程输出：为真/为假
+        FlowOutputs.Add(new FlowOutput("真", Id));
+        FlowOutputs.Add(new FlowOutput("假", Id));
     }
 
 
@@ -40,6 +47,9 @@ public class WorkCondition : WorkBase
             LogServices.LogNormal($"{WorkName}：条件结果 = {result}");
 
             ValueOutputs[0].ParaValue = result;
+
+            // 设置自身状态，以表明选择了哪个流程出口
+            SelectedFlowOutputIndex = result ? 0 : 1; // 0 for True, 1 for False
 
             WorkState = WorkStates.Completed;
             return OperateResult.Success($"{WorkName}已完成，条件结果={result}");

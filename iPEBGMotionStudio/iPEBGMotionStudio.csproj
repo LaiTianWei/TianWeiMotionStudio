@@ -44,6 +44,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Views\WorkCycleSettingsView.xaml.cs">
+	    <SubType>Code</SubType>
+	  </Compile>
 	  <Compile Update="Views\WorkConditionSettingsView.xaml.cs">
 	    <SubType>Code</SubType>
 	  </Compile>

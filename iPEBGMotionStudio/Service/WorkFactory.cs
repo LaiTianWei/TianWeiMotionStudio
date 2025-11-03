@@ -8,6 +8,16 @@ public static class WorkFactory
         //typeof(ImageScaleToolViewModel),
     ];
 
+    private static readonly Dictionary<WorkTypes, Type> workTypeMap = new()
+    {
+        { WorkTypes.WorkCycle, typeof(WorkCycle) },
+        { WorkTypes.WorkCondition, typeof(WorkCondition) },
+        { WorkTypes.WorkDelay, typeof(WorkDelay) },
+        { WorkTypes.SingleAxisMotion, typeof(SingleAxisMotion) },
+        { WorkTypes.MultiAxisMotion, typeof(MultiAxisMotion) },
+        { WorkTypes.WorkGroup, typeof(WorkGroup) }
+    };
+
 
     public static List<WorkInfos> GetToolInfos()
     {
@@ -23,32 +33,11 @@ public static class WorkFactory
 
     public static WorkBase CreateWork(WorkInfos info)
     {
-        WorkBase work = null;
-        switch (info.WorkType)
+        if (!workTypeMap.TryGetValue(info.WorkType, out Type workType))
         {
-            case WorkTypes.WorkCondition:
-                work = new WorkCondition();
-                break;
-
-            case WorkTypes.WorkDelay:
-                work = new WorkDelay();
-                break;
-
-            case WorkTypes.SingleAxisMotion:
-                work = new SingleAxisMotion();
-                break;
-            case WorkTypes.MultiAxisMotion:
-                work = new MultiAxisMotion();
-                break;
-
-            case WorkTypes.WorkGroup:
-                work = new WorkGroup();
-                break;
-
-            default:
-                break;
+            return null;
         }
-        return work;
+        return (WorkBase)Activator.CreateInstance(workType);
     }
 }
 

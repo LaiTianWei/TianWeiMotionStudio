@@ -13,11 +13,12 @@ public class ValueInput : ValueInputOutput
                 connector.ParaValue = ParaValue;
             }
         });
+        ConnectorPosition = Nodify.ConnectorPosition.Left;
     }
 
 
     /// <summary> 构造一个新的 ConnectorViewModel。 </summary>
-    public ValueInput(string name, ParaTypes paraType, Guid parent) : this()
+    public ValueInput(string name, ParaTypes paraType, string parent) : this()
     {
         ParaName = name;
         ParaType = paraType;

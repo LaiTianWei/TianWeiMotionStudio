@@ -1,5 +1,6 @@
 ﻿using iPEBGMotionStudio.Interfaces;
 using Microsoft.VisualStudio.Threading;
+using NanoidDotNet;
 using PropertyChanged;
 using System.Collections;
 using TianWeiToolsPro.Common.Models;
@@ -31,7 +32,7 @@ public abstract class WorkBase : BindableBase, IWork
 
     public IList Parent { get; set; }
 
-    public Guid Id { get; } = Guid.NewGuid();
+    public string Id { get; } = IdFactory.NewId();
 
     /// <summary>名称 </summary>
     public abstract string WorkName { get; set; }
@@ -64,6 +65,38 @@ public abstract class WorkBase : BindableBase, IWork
 
     public bool IsNoInputOrOutput => !(ValueInputs.Any() && ValueOutputs.Any());
 
+    private bool isIoVerticalFlip = false;
+    public bool IsIoVerticalFlip
+    {
+        get => isIoVerticalFlip;
+        set
+        {
+            isIoVerticalFlip = value;
+            if (isIoVerticalFlip)
+            {
+                foreach (var output in FlowOutputs)
+                {
+                    output.ConnectorPosition = Nodify.ConnectorPosition.Top;
+                }
+                foreach (var input in FlowInputs)
+                {
+                    input.ConnectorPosition = Nodify.ConnectorPosition.Bottom;
+                }
+            }
+            else
+            {
+                foreach (var output in FlowOutputs)
+                {
+                    output.ConnectorPosition = Nodify.ConnectorPosition.Bottom;
+                }
+                foreach (var input in FlowInputs)
+                {
+                    input.ConnectorPosition = Nodify.ConnectorPosition.Top;
+                }
+            }
+
+        }
+    }
 
     #endregion
 
@@ -83,7 +116,7 @@ public abstract class WorkBase : BindableBase, IWork
         Init();
     }
 
-    public WorkBase(Guid id)
+    public WorkBase(string id)
     {
         Id = id;
         Init();
@@ -97,8 +130,8 @@ public abstract class WorkBase : BindableBase, IWork
         InitEvents();
     }
 
-    protected virtual void InitFields() 
-    { 
+    protected virtual void InitFields()
+    {
 
     }
 

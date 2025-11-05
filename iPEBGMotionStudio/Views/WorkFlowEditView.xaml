@@ -687,19 +687,13 @@
             </DataTemplate>
 
             <DataTemplate x:Key="CircuitConnectionTemplate" DataType="{x:Type vms:Connection}">
-                <nodify:StepConnection x:Name="NodifyConnection"
-                                       Stroke="{Binding Stroke}"
-                                       Source="{Binding Source.Anchor}"
-                                       Target="{Binding Target.Anchor}" />
+                <ctrls:StepConnectionEx x:Name="NodifyConnection"
+                                        Stroke="{Binding Stroke}"
+                                        SourcePosition="{Binding Source.ConnectorPosition}"
+                                        TargetPosition="{Binding Target.ConnectorPosition}"
+                                        Source="{Binding Source.Anchor}"
+                                        Target="{Binding Target.Anchor}" />
                 <DataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding IsFlowConnection}" Value="True">
-                        <Setter TargetName="NodifyConnection" Property="SourcePosition" Value="Bottom" />
-                        <Setter TargetName="NodifyConnection" Property="TargetPosition" Value="Top" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding IsFlowConnection}" Value="False">
-                        <Setter TargetName="NodifyConnection" Property="SourcePosition" Value="Right" />
-                        <Setter TargetName="NodifyConnection" Property="TargetPosition" Value="Left" />
-                    </DataTrigger>
                     <DataTrigger Binding="{Binding IsActive}" Value="True">
                         <Setter TargetName="NodifyConnection" Property="IsAnimatingDirectionalArrows" Value="True" />
                         <Setter TargetName="NodifyConnection" Property="DirectionalArrowsCount" Value="1" />
@@ -1020,9 +1014,16 @@
                             </DataTemplate>
 
                             <!--  WorkDelay  -->
+                            <!--  WorkDelay  -->
                             <DataTemplate DataType="{x:Type vms:WorkDelay}">
-                                <StackPanel>
-                                    <nodify:Node Input="{Binding FlowInputs}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <nodify:Node x:Name="InputNode" Input="{Binding FlowInputs}">
                                         <nodify:Node.Style>
                                             <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
                                                 <Setter Property="Template">
@@ -1042,12 +1043,14 @@
                                         </nodify:Node.Style>
                                     </nodify:Node>
 
-                                    <Border Background="{StaticResource AnimatedBrush}">
+                                    <Border x:Name="ContentBorder" Grid.Row="1"
+                                            Background="{StaticResource AnimatedBrush}">
                                         <TextBlock Margin="20" HorizontalAlignment="Center"
                                                    Text="{Binding WorkName}" />
                                     </Border>
 
-                                    <nodify:Node Output="{Binding FlowOutputs}">
+                                    <nodify:Node x:Name="OutputNode" Grid.Row="2"
+                                                 Output="{Binding FlowOutputs}">
                                         <nodify:Node.Style>
                                             <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
                                                 <Setter Property="Template">
@@ -1066,8 +1069,13 @@
                                             </Style>
                                         </nodify:Node.Style>
                                     </nodify:Node>
-
-                                </StackPanel>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsIoVerticalFlip}" Value="True">
+                                        <Setter TargetName="InputNode" Property="Grid.Row" Value="2" />
+                                        <Setter TargetName="OutputNode" Property="Grid.Row" Value="0" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
 
                             <!--  WorkCondition  -->

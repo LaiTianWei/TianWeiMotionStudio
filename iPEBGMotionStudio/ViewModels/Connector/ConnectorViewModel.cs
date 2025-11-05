@@ -1,4 +1,5 @@
-﻿using PropertyChanged;
+﻿using Nodify;
+using PropertyChanged;
 
 namespace iPEBGMotionStudio.ViewModels;
 
@@ -7,12 +8,14 @@ namespace iPEBGMotionStudio.ViewModels;
 [AddINotifyPropertyChangedInterface]
 public abstract class ConnectorViewModel
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid ParentId { get; set; }
+    public string Id { get; set; } = IdFactory.NewId();
+    public string ParentId { get; set; }
 
     public abstract IoTypes IoType { get; }
     public bool IsConnected { get; set; }
     public Point Anchor { get; set; }
+
+    public ConnectorPosition ConnectorPosition { get; set; }
 
     public bool IsSameTypeWith(ConnectorViewModel other)
     {

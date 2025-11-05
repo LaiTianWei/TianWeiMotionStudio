@@ -57,7 +57,6 @@ public class WorkCycle : WorkBase
                 isResetTriggered = false; // 重置标志位
             }
 
-            cycleCount++;
             ValueOutputs[0].ParaValue = cycleCount;
 
             bool result = Evaluate(CycleSettings);
@@ -82,20 +81,49 @@ public class WorkCycle : WorkBase
         }
     }
 
-    public override Task<OperateResult> PauseRunAsync()
+    public override async Task<OperateResult> PauseRunAsync()
     {
-        return Task.FromResult(OperateResult.Success());
+        if (WorkState == WorkStates.Running)
+        {
+            pauseGate.Reset();
+            WorkState = WorkStates.Paused;
+        }
+
+        var operateResult = OperateResult.Success($"{WorkName}已暂停");
+        var result = await Task.FromResult(operateResult);
+        return result;
     }
 
-    public override Task<OperateResult> ResumeRunAsync()
+    public override async Task<OperateResult> ResumeRunAsync()
     {
-        return Task.FromResult(OperateResult.Success());
+        if (WorkState == WorkStates.Paused)
+        {
+            pauseGate.Set();
+            WorkState = WorkStates.Running;
+        }
+
+        var operateResult = OperateResult.Success($"{WorkName}已恢复");
+        var result = await Task.FromResult(operateResult);
+        return result;
     }
 
-    public override Task<OperateResult> StopRunAsync()
+
+    public override async Task<OperateResult> StopRunAsync()
     {
         cycleCount = 0;
-        return Task.FromResult(OperateResult.Success());
+        // 触发取消（幂等）
+        if (!cts.IsCancellationRequested)
+        {
+            await cts.CancelAsync();
+        }
+
+        // 若处于暂停，先唤醒以尽快响应取消
+        pauseGate.Set();
+        WorkState = WorkStates.Stopped;
+
+        var operateResult = OperateResult.Success($"{WorkName}已停止");
+        var result = await Task.FromResult(operateResult);
+        return result;
     }
 
 
@@ -104,10 +132,27 @@ public class WorkCycle : WorkBase
         // 模式1：按固定次数循环
         if (setting.IsUseMaxCycle)
         {
-            // 如果当前循环次数小于设定的最大次数，则条件为真，继续循环
-            return cycleCount <= setting.MaxCycleCount;
+            return EvaluateByCycleCount(setting);
         }
 
+        return EvaluateByCycleCondintions(setting);
+    }
+
+    private bool EvaluateByCycleCount(WorkCycleSettings setting)
+    {
+        // 如果当前循环次数小于设定的最大次数，则条件为真，继续循环
+        if (cycleCount < setting.MaxCycleCount)
+        {
+            cycleCount++;
+            return true;
+        }
+        cycleCount = 0;
+        return false;
+    }
+
+
+    private bool EvaluateByCycleCondintions(WorkCycleSettings setting)
+    {
         // 模式2：按条件判断循环
         switch (setting.Condition)
         {
@@ -165,7 +210,6 @@ public class WorkCycle : WorkBase
                 break;
         }
 
-
         var str1 = input1?.ParaValue?.ToString();
         var str2 = input2?.ParaValue?.ToString();
         // 退化为字符串比较（大小写敏感，按需要可调整）
@@ -178,6 +222,7 @@ public class WorkCycle : WorkBase
             _ => false
         };
     }
+
 
     private static bool BoolEvaluate(Conditions condition, object v1, object v2)
     {

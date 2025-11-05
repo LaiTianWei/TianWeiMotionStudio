@@ -4,14 +4,14 @@ public class FlowInput : FlowInputOutput
 {
     public override IoTypes IoType => IoTypes.Input;
 
-    public FlowInput(Guid id)
+    public FlowInput(string id)
     {
         ParentId = id;
+        ConnectorPosition = Nodify.ConnectorPosition.Top;
     }
 
-    public FlowInput(string name,Guid id)
+    public FlowInput(string name, string id) : this(id)
     {
-        IoName=name;
-        ParentId = id;
+        IoName = name;
     }
 }

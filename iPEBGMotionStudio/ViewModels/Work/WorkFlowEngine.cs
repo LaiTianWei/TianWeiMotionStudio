@@ -173,6 +173,8 @@ public partial class WorkFlowEngine
             OperateResult seqResult = new();
             foreach (var work in Children)
             {
+                // 检查引擎是否已被取消
+                cts.Token.ThrowIfCancellationRequested();
                 var tempResult = await work.StartRunAsync();
                 if (!tempResult.IsSuccess)
                 {
@@ -188,25 +190,290 @@ public partial class WorkFlowEngine
         }
 
         // 基于 FlowTransition 的并行拓扑调度（支持条件边）
-        var (adj, indeg, idToWork) = BuildFlowGraph();
-        // 暂时注释或移除环路检测，因为我们需要支持循环
-        // if (HasCycle(adj, indeg))
-        // {
-        //     IsWorkRunning = false;
-        //     WorkState = WorkStates.Error;
-        //     var fail = new OperateResult
-        //     {
-        //         IsSuccess = false,
-        //         Message = "检测到流程中存在环路，请检查 FlowTransition 连接。"
-        //     };
-        //     LogServices.LogError(fail.Message);
-        //     return fail;
-        // }
-
-        var runResult = await ExecuteFlowGraphAsync(adj, indeg, idToWork);
+        var (adj, indeg) = BuildFlowGraph();
+        var runResult = await ExecuteFlowGraphAsync(adj, indeg);
         IsWorkRunning = false;
         return runResult;
     }
+
+
+    // 基于 FlowTransition 构建图：邻接表、入度表
+    private (Dictionary<WorkBase, List<WorkBase>> adjacencyList, Dictionary<WorkBase, int> inDegreeMap) BuildFlowGraph()
+    {
+        // 先用当前 Connections 纠正一次 WorkNexts，确保一致性
+        RebuildWorkNextsFromConnections();
+
+        var flowConnections = Connections.OfType<FlowTransition>().ToList();
+        var hasFlow = flowConnections.Count > 0;
+
+        List<WorkBase> filteredChildren;
+        if (hasFlow)
+        {
+            var childrenById = Children.ToDictionary(c => c.Id);
+            var connectedWorks = new HashSet<WorkBase>();
+            foreach (var ft in flowConnections)
+            {
+                if (ft.Source != null && childrenById.TryGetValue(ft.Source.ParentId, out var sourceWork))
+                {
+                    connectedWorks.Add(sourceWork);
+                }
+                if (ft.Target != null && childrenById.TryGetValue(ft.Target.ParentId, out var targetWork))
+                {
+                    connectedWorks.Add(targetWork);
+                }
+            }
+            filteredChildren = connectedWorks.ToList();
+        }
+        else
+        {
+            filteredChildren = Children.ToList();
+        }
+
+        var adj = filteredChildren.ToDictionary(c => c, _ => new List<WorkBase>());
+        var indeg = filteredChildren.ToDictionary(c => c, _ => 0);
+        var filteredSet = new HashSet<WorkBase>(filteredChildren);
+
+        foreach (var work in filteredChildren)
+        {
+            foreach (var next in work.NextWorks)
+            {
+                if (next == null || work == next)
+                {
+                    continue;
+                }
+
+                // 仅在两端都在过滤后的集合内时建立边
+                if (!filteredSet.Contains(next))
+                {
+                    continue;
+                }
+
+                adj[work].Add(next);
+                indeg[next]++;
+            }
+        }
+
+        return (adj, indeg);
+    }
+
+
+    // 并行拓扑调度（带条件边）：前驱全部完成且至少有一条入边条件成立才启动后继
+    private async Task<OperateResult> ExecuteFlowGraphAsync(Dictionary<WorkBase, List<WorkBase>> adj,
+                                                            Dictionary<WorkBase, int> inDegreeMap)
+    {
+        var ready = new Queue<WorkBase>(inDegreeMap.Where(kv => kv.Value == 0).Select(kv => kv.Key));
+        var running = new Dictionary<WorkBase, Task<OperateResult>>();
+        var completed = new HashSet<WorkBase>();
+
+        // 保留初始入度，用于循环时的重置
+        var initialIndeg = inDegreeMap.ToDictionary(kv => kv.Key, kv => kv.Value);
+
+        // 记录每个节点收到的“有效令牌”（至少 1 表示存在通过的前驱边）
+        var trueTokens = new Dictionary<WorkBase, int>();
+
+        // 快速查找：由 (src, dst) 索引所有 FlowTransition
+        var flowByPair = Connections
+            .OfType<FlowTransition>()
+            .GroupBy(ft => (
+                src: Children.FirstOrDefault(c => c.Id == ft.Source?.ParentId),
+                dst: Children.FirstOrDefault(c => c.Id == ft.Target?.ParentId)
+            ))
+            .Where(g => g.Key.src != null && g.Key.dst != null)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        // 新增：记录每个节点的执行次数
+        var executionCounts = adj.Keys.ToDictionary(work => work, _ => 0);
+
+        // 新增：记录每个节点已完成的前驱节点
+        var completedPredecessors = adj.Keys.ToDictionary(work => work, _ => new HashSet<WorkBase>());
+
+
+        void TryStart(WorkBase work)
+        {
+            // 如果一个节点要再次启动，需要先将其从 completed 集合中移除
+            completed.Remove(work);
+
+            if (running.ContainsKey(work)) // 已经在运行，防止重入
+            {
+                return;
+            }
+
+            // 目标开始运行：激活所有入边 FlowTransition（视觉效果）
+            SetInboundTransitionsActive(work, true);
+
+            running[work] = work.StartRunAsync();
+            executionCounts[work]++; // 增加执行次数
+        }
+
+        try
+        {
+            // 主循环：在“还有任务在运行 或 还有就绪节点”时持续推进
+            while (running.Count > 0 || ready.Count > 0)
+            {
+                // 启动所有就绪节点；若暂停，则在此处阻塞调度
+                while (true)
+                {
+                    if (ready.Count == 0)
+                    {
+                        break;
+                    }
+                    await pauseGate.WaitAsync(cts.Token);
+                    var readyWork = ready.Dequeue();
+                    TryStart(readyWork);
+                }
+
+                // 没有运行中的任务且没有就绪节点，说明流程结束
+                if (running.Count == 0)
+                {
+                    break;
+                }
+
+                // **核心修改：改造等待逻辑**
+                // 创建一个在取消时会完成的任务
+                var cancellationTask = Task.Delay(Timeout.Infinite, cts.Token);
+                // 等待任何一个正在运行的任务完成，或者等待取消信号
+                var finishedTask = await Task.WhenAny([.. running.Values, cancellationTask]);
+
+                // 如果是取消任务完成了，说明收到了停止指令，立即抛出异常以中断流程
+                if (finishedTask == cancellationTask)
+                {
+                    cts.Token.ThrowIfCancellationRequested();
+                }
+
+                var done = running.First(kv => kv.Value == finishedTask);
+                var doneWork = done.Key;
+                running.Remove(doneWork);
+
+                var result = await (Task<OperateResult>)finishedTask;
+
+                // 目标运行完成：关闭所有入边 FlowTransition（视觉效果）
+                SetInboundTransitionsActive(doneWork, false);
+
+                if (!result.IsSuccess)
+                {
+                    WorkState = WorkStates.Error;
+                    // 出错时确保整体清理一次
+                    ClearAllTransitionsActive();
+                    return new OperateResult
+                    {
+                        IsSuccess = false,
+                        Message = result.Message
+                    };
+                }
+
+                completed.Add(doneWork);
+
+                // 释放后继（按条件边判定是否为目标记入“有效令牌”）
+                if (adj.TryGetValue(doneWork, out var nexts))
+                {
+                    foreach (var nextWork in nexts)
+                    {
+                        bool passAny = false;
+
+                        // 优先处理来自工作节点自身的分支指令
+                        if (doneWork.SelectedFlowOutputIndex.HasValue)
+                        {
+                            // 获取被选中的输出端口
+                            var chosenOutput = doneWork.FlowOutputs[doneWork.SelectedFlowOutputIndex.Value];
+                            // 检查 doneWork -> nextWork 之间的连接是否源自这个端口
+                            if (flowByPair.TryGetValue((doneWork, nextWork), out var transitions))
+                            {
+                                if (transitions.Any(t => t.Source == chosenOutput))
+                                {
+                                    passAny = true;
+                                }
+                            }
+                        }
+                        else // 如果没有分支指令，则默认所有出边都通过
+                        {
+                            passAny = true;
+                        }
+
+
+                        if (passAny)
+                        {
+                            if (trueTokens.TryGetValue(nextWork, out var t))
+                            {
+                                trueTokens[nextWork] = t + 1;
+                            }
+                            else
+                            {
+                                trueTokens[nextWork] = 1;
+                            }
+
+                            // 仅在条件通过时才扣减“待决入度”
+                            inDegreeMap[nextWork]--;
+                        }
+
+
+                        // 记录刚刚完成的前驱
+                        completedPredecessors[nextWork].Add(doneWork);
+
+                        // 核心修改：如果后继节点已经完成（意味着这是一个环），则重置其状态
+                        if (completed.Contains(nextWork))
+                        {
+                            inDegreeMap[nextWork] = initialIndeg[nextWork];
+                            completedPredecessors[nextWork].Clear(); // 重置已完成的前驱列表
+                            completedPredecessors[nextWork].Add(doneWork); // 将当前节点作为新一轮的第一个完成前驱
+                        }
+
+                        // 检查节点是否可以启动
+                        if (inDegreeMap[nextWork] == 0)
+                        {
+                            var hasToken = initialIndeg[nextWork] == 0 || (trueTokens.TryGetValue(nextWork, out var t2) && t2 > 0);
+                            if (hasToken)
+                            {
+                                // 如果要再次入队，需要清除旧的令牌记录，以便下次循环判断
+                                if (executionCounts[nextWork] > 0)
+                                {
+                                    trueTokens.Remove(nextWork);
+                                }
+                                ready.Enqueue(nextWork);
+                            }
+                        }
+                        else if (nextWork is WorkCycle)
+                        {
+                            // 对于 WorkCycle，只要有任意一个前驱完成且条件通过，就绪
+                            var hasToken = trueTokens.TryGetValue(nextWork, out var t2) && t2 > 0;
+                            if (hasToken)
+                            {
+                                if (executionCounts[nextWork] > 0)
+                                {
+                                    trueTokens.Remove(nextWork);
+                                }
+                                ready.Enqueue(nextWork);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            WorkState = WorkStates.Stopped;
+            // 停止/取消时统一清空激活态
+            ClearAllTransitionsActive();
+            return OperateResult.Success("流程已停止");
+        }
+
+        WorkState = WorkStates.Completed;
+        // 正常完成兜底清理
+        ClearAllTransitionsActive();
+        return OperateResult.Success();
+    }
+
+
+    // 将“以该工作为目标”的所有 FlowTransition 的 IsActive 设置为指定状态（仅用于 UI 高亮）
+    private void SetInboundTransitionsActive(WorkBase work, bool isActive)
+    {
+        var flowTransitions = Connections.OfType<FlowTransition>().Where(x => x.Target?.ParentId == work.Id);
+        foreach (var ft in flowTransitions)
+        {
+            ft.IsActive = isActive;
+        }
+    }
+
+
 
     public async Task<OperateResult> ParallelStartAsync()
     {
@@ -216,14 +483,15 @@ public partial class WorkFlowEngine
         return result;
     }
 
+
     public override async Task<OperateResult> PauseRunAsync()
     {
         // 先冻结调度器，避免在暂停瞬间继续启动新节点
         pauseGate.Reset();
-
         var tasks = Children.Select(x => x.PauseRunAsync());
         var result = await ProcessTasksAsync(tasks, WorkStates.Paused);
         IsWorkPaused = true;
+        WorkState = WorkStates.Paused; // 更新引擎自身状态
         return result;
     }
 
@@ -250,13 +518,29 @@ public partial class WorkFlowEngine
 
     public override async Task<OperateResult> StopRunAsync()
     {
+        // 1. 核心改动：首先取消引擎自身的 CancellationTokenSource
+        // 这将中断 ExecuteFlowGraphAsync 中的主循环
+        if (!cts.IsCancellationRequested)
+        {
+            await cts.CancelAsync();
+        }
+
+        // 2. 唤醒可能处于暂停状态的调度器，使其能响应取消操作
+        pauseGate.Set();
+
+        // 3. 向所有子节点传播停止指令
         var tasks = Children.Select(x => x.StopRunAsync());
         var result = await ProcessTasksAsync(tasks, WorkStates.Stopped);
+
+        // 4. 更新引擎状态
         IsWorkRunning = false;
         if (IsWorkPaused)
         {
             IsWorkPaused = false;
         }
+        WorkState = WorkStates.Stopped; // 确保引擎状态为Stopped
+
+        // 返回聚合结果，如果所有子项都成功停止，则返回成功
         return result;
     }
 
@@ -273,302 +557,15 @@ public partial class WorkFlowEngine
                 Message = string.Join(Environment.NewLine, failures)
             };
         }
-
-        WorkState = successState;
         return new OperateResult { IsSuccess = true };
     }
 
-    // 基于 FlowTransition 构建图：邻接表、入度表、Id->WorkBase
-    private (Dictionary<Guid, List<Guid>> adjacencyList, Dictionary<Guid, int> inDegreeMap, Dictionary<Guid, WorkBase> idToWork) BuildFlowGraph()
-    {
-        // 先用当前 Connections 纠正一次 WorkNexts，确保一致性
-        RebuildWorkNextsFromConnections();
 
-        // 若存在 FlowTransition，则仅纳入出现在这些连接两端的工作点（排除孤立点）
-        var flowConnections = Connections.OfType<FlowTransition>().ToList();
-        var hasFlow = flowConnections.Count > 0;
-
-        HashSet<Guid> connectedWorkIds = null;
-        if (hasFlow)
-        {
-            connectedWorkIds = [.. flowConnections
-                    .SelectMany(ft => new[] { ft.Source?.ParentId ?? Guid.Empty, ft.Target?.ParentId ?? Guid.Empty })
-                    .Where(id => id != Guid.Empty)];
-        }
-
-        var filteredChildren = hasFlow
-            ? Children.Where(c => connectedWorkIds.Contains(c.Id)).ToList()
-            : Children.ToList();
-
-        var idToWork = filteredChildren.ToDictionary(c => c.Id, c => c);
-        var adj = filteredChildren.ToDictionary(c => c.Id, _ => new List<Guid>());
-        var indeg = filteredChildren.ToDictionary(c => c.Id, _ => 0);
-
-        foreach (var work in filteredChildren)
-        {
-            foreach (var next in work.NextWorks)
-            {
-                if (next == null || work == next)
-                {
-                    continue;
-                }
-
-                // 仅在两端都在过滤后的集合内时建立边
-                if (!idToWork.ContainsKey(next.Id))
-                {
-                    continue;
-                }
-
-                adj[work.Id].Add(next.Id);
-                indeg[next.Id]++;
-            }
-        }
-
-        return (adj, indeg, idToWork);
-    }
-
-    // Kahn 算法快速环检测
-    private bool HasCycle(Dictionary<Guid, List<Guid>> adj, Dictionary<Guid, int> indeg)
-    {
-        var indegCopy = indeg.ToDictionary(kv => kv.Key, kv => kv.Value);
-        var q = new Queue<Guid>(indegCopy.Where(kv => kv.Value == 0).Select(kv => kv.Key));
-        int popped = 0;
-
-        while (q.Count > 0)
-        {
-            var u = q.Dequeue();
-            popped++;
-            if (adj.TryGetValue(u, out var nexts))
-            {
-                foreach (var v in nexts)
-                {
-                    indegCopy[v]--;
-                    if (indegCopy[v] == 0)
-                    {
-                        q.Enqueue(v);
-                    }
-                }
-            }
-        }
-
-        return popped != indegCopy.Count;
-    }
-
-    // 并行拓扑调度（带条件边）：前驱全部完成且至少有一条入边条件成立才启动后继
-    private async Task<OperateResult> ExecuteFlowGraphAsync(Dictionary<Guid, List<Guid>> adj,
-                                                            Dictionary<Guid, int> inDegreeMap,
-                                                            Dictionary<Guid, WorkBase> idToWork)
-    {
-        var ready = new Queue<Guid>(inDegreeMap.Where(kv => kv.Value == 0).Select(kv => kv.Key));
-        var running = new Dictionary<Guid, Task<OperateResult>>();
-        var completed = new HashSet<Guid>();
-
-        // 保留初始入度，用于循环时的重置
-        var initialIndeg = inDegreeMap.ToDictionary(kv => kv.Key, kv => kv.Value);
-
-        // 记录每个节点收到的“有效令牌”（至少 1 表示存在通过的前驱边）
-        var trueTokens = new Dictionary<Guid, int>();
-
-        // 快速查找：由 (srcId, dstId) 索引所有 FlowTransition
-        var flowByPair = Connections
-            .OfType<FlowTransition>()
-            .GroupBy(ft => (src: ft.Source?.ParentId ?? Guid.Empty, dst: ft.Target?.ParentId ?? Guid.Empty))
-            .ToDictionary(g => g.Key, g => g.ToList());
-
-        // 新增：记录每个节点的执行次数
-        var executionCounts = idToWork.ToDictionary(kv => kv.Key, _ => 0);
-
-        // 新增：记录每个节点已完成的前驱节点ID
-        var completedPredecessors = idToWork.Keys.ToDictionary(id => id, id => new HashSet<Guid>());
-
-
-        void TryStart(Guid id)
-        {
-            // 如果一个节点要再次启动，需要先将其从 completed 集合中移除
-            completed.Remove(id);
-
-            if (running.ContainsKey(id)) // 已经在运行，防止重入
-            {
-                return;
-            }
-
-            // 目标开始运行：激活所有入边 FlowTransition（视觉效果）
-            SetInboundTransitionsActive(id, true);
-
-            var work = idToWork[id];
-            running[id] = work.StartRunAsync();
-            executionCounts[id]++; // 增加执行次数
-        }
-
-        try
-        {
-            // 主循环：在“还有任务在运行 或 还有就绪节点”时持续推进
-            while (running.Count > 0 || ready.Count > 0)
-            {
-                // 启动所有就绪节点；若暂停，则在此处阻塞调度
-                while (ready.Count > 0)
-                {
-                    await pauseGate.WaitAsync(cts.Token);
-                    TryStart(ready.Dequeue());
-                }
-
-                // 没有运行中的任务且没有就绪节点，说明流程结束
-                if (running.Count == 0)
-                {
-                    break;
-                }
-
-                var finishedTask = await Task.WhenAny(running.Values);
-                var done = running.First(kv => kv.Value == finishedTask);
-                var doneId = done.Key;
-                var doneWork = idToWork[doneId];
-                running.Remove(doneId);
-
-                var result = await finishedTask;
-
-                // 目标运行完成：关闭所有入边 FlowTransition（视觉效果）
-                SetInboundTransitionsActive(doneId, false);
-
-                if (!result.IsSuccess)
-                {
-                    WorkState = WorkStates.Error;
-                    // 出错时确保整体清理一次
-                    ClearAllTransitionsActive();
-                    return new OperateResult
-                    {
-                        IsSuccess = false,
-                        Message = result.Message
-                    };
-                }
-
-                completed.Add(doneId);
-
-                // 释放后继（按条件边判定是否为目标记入“有效令牌”）
-                if (adj.TryGetValue(doneId, out var nexts))
-                {
-                    foreach (var nid in nexts)
-                    {
-                        bool passAny = false;
-
-                        // 优先处理来自工作节点自身的分支指令
-                        if (doneWork.SelectedFlowOutputIndex.HasValue)
-                        {
-                            // 获取被选中的输出端口
-                            var chosenOutput = doneWork.FlowOutputs[doneWork.SelectedFlowOutputIndex.Value];
-                            // 检查 doneId -> nid 之间的连接是否源自这个端口
-                            if (flowByPair.TryGetValue((doneId, nid), out var transitions))
-                            {
-                                if (transitions.Any(t => t.Source == chosenOutput))
-                                {
-                                    passAny = true;
-                                }
-                            }
-                        }
-                        else // 如果没有分支指令，则默认所有出边都通过
-                        {
-                            passAny = true;
-                        }
-
-
-                        if (passAny)
-                        {
-                            if (trueTokens.TryGetValue(nid, out var t))
-                            {
-                                trueTokens[nid] = t + 1;
-                            }
-                            else
-                            {
-                                trueTokens[nid] = 1;
-                            }
-                        }
-
-                        // 记录刚刚完成的前驱
-                        completedPredecessors[nid].Add(doneId);
-
-                        // 核心修改：如果后继节点已经完成（意味着这是一个环），则重置其状态
-                        if (completed.Contains(nid))
-                        {
-                            inDegreeMap[nid] = initialIndeg[nid];
-                            completedPredecessors[nid].Clear(); // 重置已完成的前驱列表
-                            completedPredecessors[nid].Add(doneId); // 将当前节点作为新一轮的第一个完成前驱
-                        }
-
-                        // 不论条件真假，前驱完成后都要扣减“待决入度”
-                        inDegreeMap[nid]--;
-
-                        // 检查节点是否可以启动
-                        if (inDegreeMap[nid] == 0)
-                        {
-                            var hasToken = initialIndeg[nid] == 0 || (trueTokens.TryGetValue(nid, out var t2) && t2 > 0);
-                            if (hasToken)
-                            {
-                                // 如果要再次入队，需要清除旧的令牌记录，以便下次循环判断
-                                if (executionCounts[nid] > 0)
-                                {
-                                    trueTokens.Remove(nid);
-                                }
-                                ready.Enqueue(nid);
-                            }
-                        }
-                        else if (idToWork[nid] is WorkCycle)
-                        {
-                            // 对于 WorkCycle，只要有任意一个前驱完成且条件通过，就绪
-                            var hasToken = trueTokens.TryGetValue(nid, out var t2) && t2 > 0;
-                            if (hasToken)
-                            {
-                                if (executionCounts[nid] > 0)
-                                {
-                                    trueTokens.Remove(nid);
-                                }
-                                ready.Enqueue(nid);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            WorkState = WorkStates.Stopped;
-            // 停止/取消时统一清空激活态
-            ClearAllTransitionsActive();
-            return OperateResult.Success("流程已停止");
-        }
-
-        // 对于有环图，这个判断不再准确，因为不是所有节点都必须“最终完成”
-        // if (completed.Count != idToWork.Count)
-        // {
-        //     WorkState = WorkStates.Error;
-        //     // 异常兜底清理
-        //     ClearAllTransitionsActive();
-        //     return new OperateResult
-        //     {
-        //         IsSuccess = false,
-        //         Message = "流程执行未覆盖全部节点，可能存在无效或条件不满足的连接。"
-        //     };
-        // }
-
-        WorkState = WorkStates.Completed;
-        // 正常完成兜底清理
-        ClearAllTransitionsActive();
-        return OperateResult.Success();
-    }
-
-
-    // 将“以该工作为目标”的所有 FlowTransition 的 IsActive 设置为指定状态（仅用于 UI 高亮）
-    private void SetInboundTransitionsActive(Guid workId, bool isActive)
-    {
-        var flowTransitions = Connections.OfType<FlowTransition>().Where(x => x.Target?.ParentId == workId);
-        foreach (var ft in flowTransitions)
-        {
-            ft.IsActive = isActive;
-        }
-    }
 
     // 清空所有 FlowTransition 的激活状态
     private void ClearAllTransitionsActive()
     {
-        var flowTransitions = Connections.OfType<FlowTransition>();     
+        var flowTransitions = Connections.OfType<FlowTransition>();
         foreach (var ft in flowTransitions)
         {
             ft.IsActive = false;
@@ -730,9 +727,9 @@ public partial class WorkFlowEngine
 
     private void SyncWorkNextsOnConnectionAdded(FlowTransition ft)
     {
-        var srcId = ft.Source?.ParentId ?? Guid.Empty;
-        var dstId = ft.Target?.ParentId ?? Guid.Empty;
-        if (srcId == Guid.Empty || dstId == Guid.Empty || srcId == dstId)
+        var srcId = ft.Source?.ParentId ?? string.Empty;
+        var dstId = ft.Target?.ParentId ?? string.Empty;
+        if (srcId == string.Empty || dstId == string.Empty || srcId == dstId)
         {
             return;
         }
@@ -752,9 +749,9 @@ public partial class WorkFlowEngine
 
     private void SyncWorkNextsOnConnectionRemoved(FlowTransition ft)
     {
-        var srcId = ft.Source?.ParentId ?? Guid.Empty;
-        var dstId = ft.Target?.ParentId ?? Guid.Empty;
-        if (srcId == Guid.Empty || dstId == Guid.Empty)
+        var srcId = ft.Source?.ParentId ?? string.Empty;
+        var dstId = ft.Target?.ParentId ?? string.Empty;
+        if (srcId == string.Empty || dstId == string.Empty)
         {
             return;
         }

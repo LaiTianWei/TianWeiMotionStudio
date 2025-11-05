@@ -27,30 +27,7 @@
             <TextBox Margin="5,0" Text="{Binding ViewModel.DelaySettings.DelayMilliseconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </DockPanel>
 
-        <TreeView Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <TreeView.Resources>
-                <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                    <Setter Property="Margin" Value="1" />
-                    <Setter Property="Padding" Value="6" />
-                    <Setter Property="ItemsPanel">
-                        <Setter.Value>
-                            <ItemsPanelTemplate>
-                                <StackPanel />
-                            </ItemsPanelTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </TreeView.Resources>
-
-            <TreeViewItem Header="输入" IsExpanded="True"
-                          ItemTemplate="{DynamicResource InputConnectorDataTemplate}"
-                          ItemsSource="{Binding ViewModel.Inputs}" />
-
-            <TreeViewItem Header="输出" IsExpanded="True"
-                          ItemTemplate="{DynamicResource OutputConnectorDataTemplate}"
-                          ItemsSource="{Binding ViewModel.Outputs}" />
-
-        </TreeView>
+        <CheckBox Content="输入输出垂直翻转" IsChecked="{Binding ViewModel.IsIoVerticalFlip, Mode=TwoWay}" />
 
     </StackPanel>
 

@@ -711,12 +711,12 @@
                    BasedOn="{StaticResource {x:Type nodify:ItemContainer}}"
                    TargetType="{x:Type nodify:ItemContainer}">
                 <Setter Property="Location" Value="{Binding Location}" />
-                <Setter Property="SelectedBorderThickness" Value="1" />
+                <Setter Property="BorderThickness" Value="3" />
                 <Setter Property="SelectedBrush" Value="Yellow" />
                 <Setter Property="IsSelected" Value="{Binding IsSelected}" />
                 <Setter Property="ActualSize" Value="{Binding Size, Mode=OneWayToSource}" />
                 <Setter Property="Background" Value="{StaticResource MahApps.Brushes.ThemeBackground}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Orange900}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Orange800}" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsError}" Value="true">
                         <Setter Property="BorderBrush" Value="Red" />

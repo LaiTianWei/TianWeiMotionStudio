@@ -4,9 +4,10 @@ using ProtoBuf;
 namespace iPEBGMotionStudio.ViewModels;
 
 [ProtoContract]
-[ProtoInclude(1, typeof(WorkDelaySettings))]
-[ProtoInclude(2, typeof(SingleAxisMotionSettings))]
-//[ProtoInclude(3, typeof(FindCircleToolSetting))]
+[ProtoInclude(1, typeof(WorkConditionSettings))]
+[ProtoInclude(2, typeof(WorkCycleSettings))]
+[ProtoInclude(3, typeof(WorkDelaySettings))]
+[ProtoInclude(4, typeof(SingleAxisMotionSettings))]
 [AddINotifyPropertyChangedInterface]
 public abstract class WorkSettingsBase
 {

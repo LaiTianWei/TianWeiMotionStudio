@@ -18,18 +18,29 @@
         <DockPanel Margin="5">
             <TextBlock Margin="5" VerticalAlignment="Center"
                        Text="名称" />
-            <TextBox Margin="5,0" Text="{Binding ViewModel.WorkName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox Margin="5,0" Text="{Binding ViewModel.WorkName, Mode=TwoWay}" />
         </DockPanel>
 
+        <WrapPanel Margin="5" Orientation="Horizontal">
+
+            <CheckBox Margin="5,0" Content="打印日志"
+                      IsChecked="{Binding ViewModel.IsPrintLog}" />
+
+            <CheckBox Margin="5,0" HorizontalAlignment="Center"
+                      Content="输入输出翻转"
+                      IsChecked="{Binding ViewModel.IsIoFlip}" />
+
+        </WrapPanel>
+
         <DockPanel Margin="5">
-            <CheckBox Margin="5" VerticalAlignment="Center"
+            <CheckBox Margin="5,0" VerticalAlignment="Center"
                       IsChecked="{Binding ViewModel.CycleSettings.IsUseMaxCycle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                       Content="循环执行" />
             <TextBlock Margin="5" VerticalAlignment="Center"
                        Text="循环次数" />
-            <TextBox Margin="5,0"
+            <TextBox Margin="5,0" VerticalContentAlignment="Center"
                      IsEnabled="{Binding ViewModel.CycleSettings.IsUseMaxCycle, Mode=OneWay}"
-                     Text="{Binding ViewModel.CycleSettings.MaxCycleCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                     Text="{Binding ViewModel.CycleSettings.MaxCycleCount, Mode=TwoWay}" />
         </DockPanel>
 
         <DockPanel Margin="5">
@@ -37,7 +48,7 @@
                        Text="条件类型" />
             <ComboBox Margin="5,0" VerticalContentAlignment="Center"
                       ItemsSource="{Binding ConditionsArray}"
-                      SelectedItem="{Binding ViewModel.ConditionSettings.Condition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                      SelectedItem="{Binding ViewModel.CycleSettings.Condition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </DockPanel>
 
         <TreeView Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

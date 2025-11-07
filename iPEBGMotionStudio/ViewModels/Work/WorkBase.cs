@@ -1,6 +1,5 @@
 ﻿using iPEBGMotionStudio.Interfaces;
 using Microsoft.VisualStudio.Threading;
-using NanoidDotNet;
 using PropertyChanged;
 using System.Collections;
 using TianWeiToolsPro.Common.Models;
@@ -22,6 +21,9 @@ public abstract class WorkBase : BindableBase, IWork
 
     #region 属性
 
+    public bool IsPrintLog { get; set; } = true;
+
+
     public abstract WorkSettingsBase Settings { get; set; }
 
     public int IndexInParent { get; set; }
@@ -40,7 +42,7 @@ public abstract class WorkBase : BindableBase, IWork
     /// <summary>描述 </summary>
     public string Description { get; set; }
 
-    public abstract WorkTypes ToolType { get; }
+    public abstract WorkTypes WorkType { get; }
 
     public Point Location { get; set; }
 
@@ -61,40 +63,36 @@ public abstract class WorkBase : BindableBase, IWork
     /// 如果为 null，则表示没有指定特定输出，所有流程输出都有效。
     /// 在每次运行开始时应重置。
     /// </summary>
-    public int? SelectedFlowOutputIndex { get; protected set; }
+    public int? OutputIndex { get; protected set; }
 
     public bool IsNoInputOrOutput => !(ValueInputs.Any() && ValueOutputs.Any());
 
-    private bool isIoVerticalFlip = false;
-    public bool IsIoVerticalFlip
+    private bool isIoFlip = false;
+    public bool IsIoFlip
     {
-        get => isIoVerticalFlip;
+        get => isIoFlip;
         set
         {
-            isIoVerticalFlip = value;
-            if (isIoVerticalFlip)
+            if (isIoFlip == value)
             {
-                foreach (var output in FlowOutputs)
-                {
-                    output.ConnectorPosition = Nodify.ConnectorPosition.Top;
-                }
-                foreach (var input in FlowInputs)
-                {
-                    input.ConnectorPosition = Nodify.ConnectorPosition.Bottom;
-                }
+                return;
             }
-            else
+            isIoFlip = value;
+
+            // 根据翻转状态确定输入和输出的位置和锚点
+            var inputPosition = isIoFlip ? Nodify.ConnectorPosition.Right : Nodify.ConnectorPosition.Left;
+            var outputPosition = isIoFlip ? Nodify.ConnectorPosition.Left : Nodify.ConnectorPosition.Right;
+
+            // 更新所有流程输入/输出
+            foreach (var input in FlowInputs)
             {
-                foreach (var output in FlowOutputs)
-                {
-                    output.ConnectorPosition = Nodify.ConnectorPosition.Bottom;
-                }
-                foreach (var input in FlowInputs)
-                {
-                    input.ConnectorPosition = Nodify.ConnectorPosition.Top;
-                }
+                input.IoPosition = inputPosition;
             }
 
+            foreach (var output in FlowOutputs)
+            {
+                output.IoPosition = outputPosition;
+            }
         }
     }
 
@@ -152,13 +150,32 @@ public abstract class WorkBase : BindableBase, IWork
 
     #region 方法
 
+    public void ResetValueIO()
+    {
+        foreach (var input in ValueInputs)
+        {
+            input.SetDefaultValue();
+        }
+
+        foreach (var output in ValueOutputs)
+        {
+            output.SetDefaultValue();
+        }
+    }
+
+
     // 1. 将公共方法变为非抽象，并包含通用逻辑
     public Task<OperateResult> StartRunAsync()
     {
+        ResetForNextRun();
+        return DoStartRunAsync();
+    }
+
+    protected virtual void ResetForNextRun()
+    {
+        OutputIndex = null;
         cts?.Dispose();
         cts = new CancellationTokenSource();
-        // 2. 调用新的抽象方法，让子类提供具体实现
-        return DoStartRunAsync();
     }
 
     // 3. 子类必须实现这个方法
@@ -182,7 +199,7 @@ public abstract class WorkBase : BindableBase, IWork
         var toolInfo = new WorkInfos()
         {
             Title = WorkName,
-            WorkType = ToolType,
+            WorkType = WorkType,
         };
 
         foreach (ValueInputOutput input in ValueInputs)

@@ -27,7 +27,14 @@
             <TextBox Margin="5,0" Text="{Binding ViewModel.DelaySettings.DelayMilliseconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </DockPanel>
 
-        <CheckBox Content="输入输出垂直翻转" IsChecked="{Binding ViewModel.IsIoVerticalFlip, Mode=TwoWay}" />
+        <WrapPanel Margin="5" Orientation="Horizontal">
+
+            <CheckBox Content="打印日志" IsChecked="{Binding ViewModel.IsPrintLog}" />
+
+            <CheckBox HorizontalAlignment="Center" Content="输入输出翻转"
+                      IsChecked="{Binding ViewModel.IsIoFlip}" />
+
+        </WrapPanel>
 
     </StackPanel>
 

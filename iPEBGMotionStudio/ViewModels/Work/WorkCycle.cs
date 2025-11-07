@@ -6,17 +6,16 @@ namespace iPEBGMotionStudio.ViewModels;
 /// <summary> 条件判断工作：根据 Settings 的比较运算计算布尔结果。 </summary>
 public class WorkCycle : WorkBase
 {
-    public override string WorkName { get; set; } = "条件判断";
+    public override string WorkName { get; set; } = "循环";
 
     // 注意：为避免修改外部枚举，这里使用已有的枚举项
-    public override WorkTypes ToolType => WorkTypes.WorkCondition;
+    public override WorkTypes WorkType => WorkTypes.WorkCycle;
 
     public override WorkSettingsBase Settings { get; set; } = new WorkCycleSettings();
 
     public WorkCycleSettings CycleSettings => (WorkCycleSettings)Settings;
 
     private int cycleCount = 0;
-    private bool isResetTriggered = false;
 
     public WorkCycle()
     {
@@ -25,7 +24,7 @@ public class WorkCycle : WorkBase
         ValueInputs.Add(new ValueInput("右值", ParaTypes.Double, Id));
 
         // 值输出
-        ValueOutputs.Add(new ValueOutput("循环次数", ParaTypes.Int, Id));
+        ValueOutputs.Add(new ValueOutput("判断结果", ParaTypes.Bool, Id));
 
         // 流程输入
         FlowInputs.Add(new FlowInput("执行", Id)); // 主执行入口
@@ -41,30 +40,24 @@ public class WorkCycle : WorkBase
     {
         WorkState = WorkStates.Running;
         // 每次运行时先重置选择，避免上一次运行的状态污染
-        SelectedFlowOutputIndex = null;
+        OutputIndex = null;
 
         try
         {
             // 若被暂停，则等待恢复或取消
             await pauseGate.WaitAsync(cts.Token);
 
-            // 如果是由“重置”端口触发的，则重置计数器
-            if (isResetTriggered)
-            {
-                cycleCount = 0;
-                ValueOutputs[0].ParaValue = cycleCount;
-                LogServices.LogNormal($"{WorkName}：循环计数已重置");
-                isResetTriggered = false; // 重置标志位
-            }
-
-            ValueOutputs[0].ParaValue = cycleCount;
-
             bool result = Evaluate(CycleSettings);
 
-            LogServices.LogNormal($"{WorkName}：第 {cycleCount} 次执行，条件结果 = {result}");
+            ValueOutputs[0].ParaValue = result;
+
+            if (IsPrintLog)
+            {
+                LogServices.LogNormal($"{WorkName}：第 {cycleCount} 次执行，条件结果 = {result}");
+            }
 
             // 设置自身状态，以表明选择了哪个流程出口
-            SelectedFlowOutputIndex = result ? 0 : 1; // 0 for True, 1 for False
+            OutputIndex = result ? 0 : 1; // 0 for True, 1 for False
 
             WorkState = WorkStates.Completed;
             return OperateResult.Success($"{WorkName}已完成，条件结果={result}");

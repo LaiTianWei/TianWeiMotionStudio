@@ -13,7 +13,7 @@ public class WorkDelay : WorkBase
     public WorkDelaySettings DelaySettings => Settings as WorkDelaySettings;
 
 
-    public override WorkTypes ToolType => WorkTypes.WorkDelay;
+    public override WorkTypes WorkType => WorkTypes.WorkDelay;
 
 
 

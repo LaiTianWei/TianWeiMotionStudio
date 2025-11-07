@@ -9,7 +9,7 @@ public class WorkCondition : WorkBase
     public override string WorkName { get; set; } = "条件判断";
 
     // 注意：为避免修改外部枚举，这里使用已有的枚举项
-    public override WorkTypes ToolType => WorkTypes.WorkCondition;
+    public override WorkTypes WorkType => WorkTypes.WorkCondition;
 
     public override WorkSettingsBase Settings { get; set; } = new WorkConditionSettings();
 
@@ -44,12 +44,15 @@ public class WorkCondition : WorkBase
 
             bool result = Evaluate(ConditionSettings);
 
-            LogServices.LogNormal($"{WorkName}：条件结果 = {result}");
+            if (IsPrintLog)
+            {
+                LogServices.LogNormal($"{WorkName}：条件结果 = {result}");
+            }
 
             ValueOutputs[0].ParaValue = result;
 
             // 设置自身状态，以表明选择了哪个流程出口
-            SelectedFlowOutputIndex = result ? 0 : 1; // 0 for True, 1 for False
+            OutputIndex = result ? 0 : 1; // 0 for True, 1 for False
 
             WorkState = WorkStates.Completed;
             return OperateResult.Success($"{WorkName}已完成，条件结果={result}");

@@ -13,7 +13,7 @@ public class ValueOutput : ValueInputOutput
                 connector.ParaValue = ParaValue;
             }
         });
-        ConnectorPosition = Nodify.ConnectorPosition.Right;
+        IoPosition = Nodify.ConnectorPosition.Bottom;
     }
 
     /// <summary> 构造一个新的 ConnectorViewModel。 </summary>

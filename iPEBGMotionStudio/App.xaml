@@ -191,7 +191,7 @@
                                 Duration="0:0:2" />
             </Storyboard>
 
-            <DataTemplate x:Key="InputConnectorDataTemplate" DataType="vms:ConnectorViewModel">
+            <DataTemplate x:Key="InputConnectorDataTemplate" DataType="vms:ValueInput">
                 <Grid>
                     <Grid.Resources>
 
@@ -242,7 +242,7 @@
                 </DataTemplate.Triggers>
             </DataTemplate>
 
-            <DataTemplate x:Key="OutputConnectorDataTemplate" DataType="vms:ConnectorViewModel">
+            <DataTemplate x:Key="OutputConnectorDataTemplate" DataType="vms:ValueOutput">
                 <Grid>
                     <Grid.Resources>
 

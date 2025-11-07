@@ -1,13 +1,34 @@
-﻿using TianWeiToolsPro.Common.Models;
+﻿using System.Security.Cryptography;
+using TianWeiToolsPro.Common.Models;
 
 namespace iPEBGMotionStudio.ViewModels;
 
 // 工作运行控制相关
 public partial class WorkFlowEngine
 {
+    /// <summary> 封装流程图执行过程中的所有状态</summary>
+    private class FlowExecutionState(Dictionary<WorkBase, List<WorkBase>> adj, Dictionary<WorkBase, int> inDegreeMap,
+                                     IEnumerable<WorkBase> allWorks, List<FlowTransition> flowTransitions)
+    {
+        public Dictionary<WorkBase, List<WorkBase>> Adj { get; } = adj;
+        public Dictionary<WorkBase, int> InDegreeMap { get; } = inDegreeMap;
+        public Queue<WorkBase> Ready { get; } = new(inDegreeMap.Where(kv => kv.Value == 0).Select(kv => kv.Key));
+        public Dictionary<WorkBase, Task<OperateResult>> Running { get; } = [];
+        public Dictionary<WorkBase, int> InitialInDegree { get; } = inDegreeMap.ToDictionary(kv => kv.Key, kv => kv.Value);
+        public Dictionary<WorkBase, int> TrueTokens { get; } = [];
+        public Dictionary<WorkBase, int> ExecutionCounts { get; } = allWorks.ToDictionary(work => work, _ => 0);
+        public List<FlowTransition> FlowTransitions { get; } = flowTransitions;
+    }
+
 
     protected override async Task<OperateResult> DoStartRunAsync()
     {
+        // 在每次启动时重置所有子项的状态
+        foreach (var work in Children)
+        {
+            work.ResetValueIO();
+        }
+
         IsWorkRunning = true;
 
         // 若没有任何流程连线，沿用原串行执行（Children 顺序）
@@ -33,15 +54,15 @@ public partial class WorkFlowEngine
         }
 
         // 基于 FlowTransition 的并行拓扑调度（支持条件边）
-        var (adj, indeg) = BuildFlowGraph();
-        var runResult = await ExecuteFlowGraphAsync(adj, indeg);
+        var state = BuildFlowGraph();
+        var runResult = await ExecuteFlowGraphAsync(state);
         IsWorkRunning = false;
         return runResult;
     }
 
 
     // 基于 FlowTransition 构建图：邻接表、入度表
-    private (Dictionary<WorkBase, List<WorkBase>> adjacencyList, Dictionary<WorkBase, int> inDegreeMap) BuildFlowGraph()
+    private FlowExecutionState BuildFlowGraph()
     {
         // 先用当前 Connections 纠正一次 WorkNexts，确保一致性
         RebuildWorkNextsFromConnections();
@@ -90,23 +111,20 @@ public partial class WorkFlowEngine
             }
         }
 
-        // 2. 根据您的简化方案：对 WorkCycle 类型的节点，入度减 1
-        foreach (var work in filteredChildren)
+        //2. 识别 WorkCycle 类型的节点，调整其入度
+        var cycleWorks = filteredChildren.Where(work => work is WorkCycle);
+        foreach (var work in cycleWorks)
         {
-            if (work.ToolType == WorkTypes.WorkCycle)
+            // 确保入度不会成为负数
+            if (indeg[work] > 0)
             {
-                // 确保入度不会成为负数
-                if (indeg[work] > 0)
-                {
-                    indeg[work]--;
-                }
+                indeg[work]--;
             }
         }
 
-        return (adj, indeg);
+        return new FlowExecutionState(adj, indeg, adj.Keys, flowConnections);
     }
 
-    #region WorkNexts 同步（由 FlowTransition 维护）
 
     private void SyncWorkNextsOnConnectionAdded(FlowTransition ft)
     {
@@ -162,40 +180,16 @@ public partial class WorkFlowEngine
         }
     }
 
-    #endregion
-
-
-    /// <summary>
-    /// 封装流程图执行过程中的所有状态
-    /// </summary>
-    private class FlowExecutionState(
-        Dictionary<WorkBase, List<WorkBase>> adj,
-        Dictionary<WorkBase, int> inDegreeMap,
-        IEnumerable<WorkBase> allWorks,
-        Func<WorkBase, WorkBase, List<FlowTransition>> getTransitions)
-    {
-        public Dictionary<WorkBase, List<WorkBase>> Adj { get; } = adj;
-        public Dictionary<WorkBase, int> InDegreeMap { get; } = inDegreeMap;
-        public Queue<WorkBase> Ready { get; } = new(inDegreeMap.Where(kv => kv.Value == 0).Select(kv => kv.Key));
-        public Dictionary<WorkBase, Task<OperateResult>> Running { get; } = [];
-        public HashSet<WorkBase> Completed { get; } = [];
-        public Dictionary<WorkBase, int> InitialInDegree { get; } = inDegreeMap.ToDictionary(kv => kv.Key, kv => kv.Value);
-        public Dictionary<WorkBase, int> TrueTokens { get; } = [];
-        public Dictionary<WorkBase, int> ExecutionCounts { get; } = allWorks.ToDictionary(work => work, _ => 0);
-        public Dictionary<WorkBase, HashSet<WorkBase>> CompletedPredecessors { get; } = allWorks.ToDictionary(work => work, _ => new HashSet<WorkBase>());
-        public Func<WorkBase, WorkBase, List<FlowTransition>> GetTransitions { get; } = getTransitions;
-    }
 
     // 并行拓扑调度（带条件边）：前驱全部完成且至少有一条入边条件成立才启动后继
-    private async Task<OperateResult> ExecuteFlowGraphAsync(Dictionary<WorkBase, List<WorkBase>> adj,
-                                                            Dictionary<WorkBase, int> inDegreeMap)
+    private async Task<OperateResult> ExecuteFlowGraphAsync(FlowExecutionState state)
     {
-        var state = new FlowExecutionState(adj, inDegreeMap, adj.Keys, (src, dst) =>
+        // 检查是否存在可启动的节点，防止因图结构问题（如纯循环）导致流程无法开始
+        if (state.Ready.Count == 0 && state.Adj.Count != 0)
         {
-            return Connections.OfType<FlowTransition>()
-                .Where(ft => ft.Source?.ParentId == src.Id && ft.Target?.ParentId == dst.Id)
-                .ToList();
-        });
+            WorkState = WorkStates.Error;
+            return OperateResult.Failure("流程图没有有效的起始节点，无法启动。");
+        }
 
         try
         {
@@ -227,7 +221,7 @@ public partial class WorkFlowEngine
                 if (!processResult.IsSuccess)
                 {
                     WorkState = WorkStates.Error;
-                    ClearAllTransitionsActive();
+                    ClearAllTransitionsActive(state);
                     return processResult;
                 }
             }
@@ -235,12 +229,12 @@ public partial class WorkFlowEngine
         catch (OperationCanceledException)
         {
             WorkState = WorkStates.Stopped;
-            ClearAllTransitionsActive();
+            ClearAllTransitionsActive(state);
             return OperateResult.Success("流程已停止");
         }
 
         WorkState = WorkStates.Completed;
-        ClearAllTransitionsActive();
+        ClearAllTransitionsActive(state);
         return OperateResult.Success();
     }
 
@@ -250,21 +244,20 @@ public partial class WorkFlowEngine
         if (state.ExecutionCounts[work] > 0)
         {
             state.TrueTokens.Remove(work);
-            state.CompletedPredecessors[work].Clear();
             // 将入度重置为初始值，准备下一次的非循环触发
             state.InDegreeMap[work] = state.InitialInDegree[work];
         }
 
-        state.Completed.Remove(work);
         if (state.Running.ContainsKey(work))
         {
             return;
         }
 
-        SetInboundTransitionsActive(work, true);
+        SetTransitionsActive(work, true, state);
         state.Running[work] = work.StartRunAsync();
         state.ExecutionCounts[work]++;
     }
+
 
     private async Task<OperateResult> ProcessCompletedWorkAsync(Task finishedTask, FlowExecutionState state)
     {
@@ -272,14 +265,18 @@ public partial class WorkFlowEngine
         state.Running.Remove(doneWork);
 
         var result = await task;
-        SetInboundTransitionsActive(doneWork, false);
+        SetTransitionsActive(doneWork, false, state);
 
         if (!result.IsSuccess)
         {
+            // 当任何一个工作节点失败时，立即请求取消整个工作流
+            if (!cts.IsCancellationRequested)
+            {
+                await cts.CancelAsync();
+            }
             return result;
         }
 
-        state.Completed.Add(doneWork);
         if (!state.Adj.TryGetValue(doneWork, out var successors))
         {
             return result;
@@ -296,7 +293,6 @@ public partial class WorkFlowEngine
 
             // 只有在路径实际激活时，才减少后继节点的入度
             state.InDegreeMap[nextWork]--;
-            state.CompletedPredecessors[nextWork].Add(doneWork);
 
             // 检查后继节点是否就绪
             if (IsWorkReady(nextWork, state))
@@ -310,14 +306,15 @@ public partial class WorkFlowEngine
 
     private bool IsPathEnabled(WorkBase source, WorkBase target, FlowExecutionState state)
     {
-        if (source.SelectedFlowOutputIndex.HasValue)
+        if (source.OutputIndex.HasValue)
         {
-            var chosenOutput = source.FlowOutputs[source.SelectedFlowOutputIndex.Value];
-            var transitions = state.GetTransitions(source, target);
+            var chosenOutput = source.FlowOutputs[source.OutputIndex.Value];
+            var transitions = state.FlowTransitions.Where(ft => ft.Source?.ParentId == source.Id && ft.Target?.ParentId == target.Id);
             return transitions.Any(t => t.Source == chosenOutput);
         }
         return true; // 没有指定分支，默认所有出边都通过
     }
+
 
     private bool IsWorkReady(WorkBase nextWork, FlowExecutionState state)
     {
@@ -344,9 +341,9 @@ public partial class WorkFlowEngine
 
 
     // 将“以该工作为目标”的所有 FlowTransition 的 IsActive 设置为指定状态（仅用于 UI 高亮）
-    private void SetInboundTransitionsActive(WorkBase work, bool isActive)
+    private void SetTransitionsActive(WorkBase work, bool isActive, FlowExecutionState state)
     {
-        var flowTransitions = Connections.OfType<FlowTransition>().Where(x => x.Target?.ParentId == work.Id);
+        var flowTransitions = state.FlowTransitions.Where(x => x.Target?.ParentId == work.Id);
         foreach (var ft in flowTransitions)
         {
             ft.IsActive = isActive;
@@ -440,12 +437,10 @@ public partial class WorkFlowEngine
     }
 
 
-
     // 清空所有 FlowTransition 的激活状态
-    private void ClearAllTransitionsActive()
+    private void ClearAllTransitionsActive(FlowExecutionState state)
     {
-        var flowTransitions = Connections.OfType<FlowTransition>();
-        foreach (var ft in flowTransitions)
+        foreach (var ft in state.FlowTransitions)
         {
             ft.IsActive = false;
         }

@@ -7,7 +7,7 @@ public class WorkGroupOutput : WorkBase
 {
     public override string WorkName { get; set; }
 
-    public override WorkTypes ToolType => WorkTypes.WorkEngineOutput;
+    public override WorkTypes WorkType => WorkTypes.WorkEngineOutput;
 
     public override WorkSettingsBase Settings { get; set; }
 

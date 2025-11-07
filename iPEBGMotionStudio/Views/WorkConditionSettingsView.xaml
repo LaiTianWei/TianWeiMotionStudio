@@ -21,6 +21,17 @@
             <TextBox Margin="5,0" Text="{Binding ViewModel.WorkName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </DockPanel>
 
+        <WrapPanel Margin="5" Orientation="Horizontal">
+
+            <CheckBox Margin="5,0" Content="打印日志"
+                      IsChecked="{Binding ViewModel.IsPrintLog}" />
+
+            <CheckBox Margin="5,0" HorizontalAlignment="Center"
+                      Content="输入输出翻转"
+                      IsChecked="{Binding ViewModel.IsIoFlip}" />
+
+        </WrapPanel>
+
         <DockPanel Margin="5">
             <TextBlock Margin="5" VerticalAlignment="Center"
                        Text="条件类型" />

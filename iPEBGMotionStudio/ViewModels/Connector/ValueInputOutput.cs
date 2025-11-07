@@ -90,7 +90,7 @@ public abstract class ValueInputOutput : ConnectorViewModel
 
 
     /// <summary> 将值重置为其类型的默认值（由 dataTypeMap 驱动）。 </summary>
-    protected void SetDefaultValue()
+    public void SetDefaultValue()
     {
         ParaValue = CreateDefaultFor(paraType, 3);
     }

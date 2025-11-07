@@ -13,7 +13,7 @@ public partial class WorkFlowEngine : WorkBase
 
     public override string WorkName { get; set; } = "工作流引擎";
 
-    public override WorkTypes ToolType => WorkTypes.WorkEngine;
+    public override WorkTypes WorkType => WorkTypes.WorkEngine;
 
     public NodifyObservableCollection<WorkBase> SelectedTools { get; set; } = [];
 

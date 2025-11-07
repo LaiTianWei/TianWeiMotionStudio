@@ -8,13 +8,13 @@ public class WorkRoot : WorkBase
     public override string WorkName { get; set; } = "程序入口";
 
 
-    public override WorkTypes ToolType => WorkTypes.WorkRoot;
+    public override WorkTypes WorkType => WorkTypes.WorkRoot;
 
     public override WorkSettingsBase Settings { get; set; }
 
     public WorkRoot()
     {
-        FlowOutputs.Add(new FlowOutput(Id));
+        FlowOutputs.Add(new FlowOutput(Id,Nodify.ConnectorPosition.Right));
     }
 
     protected override async Task<OperateResult> DoStartRunAsync()

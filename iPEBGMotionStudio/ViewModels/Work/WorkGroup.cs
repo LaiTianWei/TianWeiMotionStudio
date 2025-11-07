@@ -32,7 +32,7 @@ public class WorkGroup : WorkBase
 
     public Size DesiredSize { get; set; }
 
-    public override WorkTypes ToolType => WorkTypes.WorkGroup;
+    public override WorkTypes WorkType => WorkTypes.WorkGroup;
 
     public WorkFlowEngine InnerEngine { get; set; } = new WorkFlowEngine();
 

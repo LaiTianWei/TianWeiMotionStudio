@@ -1,16 +1,18 @@
-﻿namespace iPEBGMotionStudio.ViewModels;
+﻿using Nodify;
+
+namespace iPEBGMotionStudio.ViewModels;
 
 public class FlowInput : FlowInputOutput
 {
     public override IoTypes IoType => IoTypes.Input;
 
-    public FlowInput(string id)
+    public FlowInput(string id, ConnectorPosition position = ConnectorPosition.Left)
     {
         ParentId = id;
-        ConnectorPosition = Nodify.ConnectorPosition.Top;
+        IoPosition = position;
     }
 
-    public FlowInput(string name, string id) : this(id)
+    public FlowInput(string name, string id, ConnectorPosition position = ConnectorPosition.Left) : this(id, position)
     {
         IoName = name;
     }

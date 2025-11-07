@@ -10,33 +10,24 @@
              d:DataContext="{d:DesignInstance Type=local:WorkGroupSettingView}"
              d:DesignWidth="300"
              mc:Ignorable="d">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto" />
-            <RowDefinition Height="auto" />
-            <RowDefinition />
-        </Grid.RowDefinitions>
+    <StackPanel>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="auto" />
-                <ColumnDefinition />
-            </Grid.ColumnDefinitions>
+        <DockPanel Margin="5">
             <TextBlock Margin="5" VerticalAlignment="Center"
                        Text="名称" />
-            <TextBox Grid.Column="1" Margin="5"
-                     VerticalContentAlignment="Center"
-                     Text="{Binding ViewModel.WorkName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox Margin="5,0" Text="{Binding ViewModel.WorkName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
 
-        </Grid>
+        <WrapPanel Margin="5" Orientation="Horizontal">
 
-        <UniformGrid Grid.Row="1" Columns="2">
+            <CheckBox Margin="5,0" Content="打印日志"
+                      IsChecked="{Binding ViewModel.IsPrintLog}" />
 
-            <CheckBox Margin="5" HorizontalAlignment="Center"
-                      Content="子工作并行"
-                      IsChecked="{Binding ViewModel.IsParallel}" />
+            <CheckBox Margin="5,0" HorizontalAlignment="Center"
+                      Content="输入输出翻转"
+                      IsChecked="{Binding ViewModel.IsIoFlip}" />
 
-        </UniformGrid>
+        </WrapPanel>
 
         <TreeView Grid.Row="2">
             <TreeView.Resources>
@@ -137,5 +128,5 @@
 
         </TreeView>
 
-    </Grid>
+    </StackPanel>
 </UserControl>

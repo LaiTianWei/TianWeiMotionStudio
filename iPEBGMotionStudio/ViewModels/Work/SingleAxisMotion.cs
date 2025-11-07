@@ -1,5 +1,4 @@
 ﻿using iPEBGMotionStudio.Services;
-using Microsoft.VisualStudio.Threading;
 using System.Diagnostics;
 using TianWeiToolsPro.Common.Models;
 
@@ -12,7 +11,7 @@ public class SingleAxisMotion : WorkBase
     public override WorkSettingsBase Settings { get; set; } = new SingleAxisMotionSettings();
     public SingleAxisMotionSettings AxisSetting => Settings as SingleAxisMotionSettings;
 
-    public override WorkTypes ToolType => WorkTypes.SingleAxisMotion;
+    public override WorkTypes WorkType => WorkTypes.SingleAxisMotion;
 
     private readonly static Random random = new();
 
@@ -95,7 +94,10 @@ public class SingleAxisMotion : WorkBase
                 if (logSw.Elapsed >= TimeSpan.FromSeconds(1))
                 {
                     logSw.Restart();
-                    LogServices.LogNormal($"{WorkName}进行中, 速度={speed:f2}，目标位置={targetPosition:f2}, 当前位置：{currentPosition:f2}");
+                    if (IsPrintLog)
+                    {
+                        LogServices.LogNormal($"{WorkName}进行中, 速度={speed:f2}，目标位置={targetPosition:f2}, 当前位置：{currentPosition:f2}");
+                    }
                 }
 
                 // 分片延时，支持取消
@@ -105,7 +107,10 @@ public class SingleAxisMotion : WorkBase
             // 结束：对齐到目标位置并记录
             currentPosition = targetPosition;
             string msg = $"{WorkName}运动完成! 目标位置={targetPosition:f2}, 当前位置：{currentPosition:f2}";
-            LogServices.LogNormal(msg);
+            if (IsPrintLog)
+            {
+                LogServices.LogNormal(msg);
+            }
             WorkState = WorkStates.Completed;
             return OperateResult.Success(msg);
         }

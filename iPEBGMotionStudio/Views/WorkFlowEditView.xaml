@@ -794,6 +794,7 @@
                                           Target="{Binding Target, Mode=OneWayToSource}"
                                           TargetAnchor="{Binding TargetLocation, Mode=OneWayToSource}" />
             </DataTemplate>
+            <sys:Double x:Key="WorkHeaderMinWidth">100</sys:Double>
 
 
 
@@ -1033,10 +1034,10 @@
                                                                 BorderBrush="{TemplateBinding BorderBrush}"
                                                                 BorderThickness="{TemplateBinding BorderThickness}"
                                                                 CornerRadius="3">
-                                                            <StackPanel Orientation="Horizontal">
+                                                            <StackPanel>
 
                                                                 <!--  Header  -->
-                                                                <Border Background="{DynamicResource Orange900}">
+                                                                <Border MinWidth="{DynamicResource WorkHeaderMinWidth}" Background="{DynamicResource Orange900}">
                                                                     <ContentPresenter Margin="15" HorizontalAlignment="Center"
                                                                                       VerticalAlignment="Center" ContentSource="Header" />
                                                                 </Border>
@@ -1063,11 +1064,11 @@
                             <!--  WorkDelay  -->
                             <DataTemplate DataType="{x:Type vms:WorkDelay}">
                                 <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
 
                                     <nodify:Node x:Name="InputNode" Input="{Binding FlowInputs}">
                                         <nodify:Node.Style>
@@ -1089,13 +1090,14 @@
                                         </nodify:Node.Style>
                                     </nodify:Node>
 
-                                    <Border x:Name="ContentBorder" Grid.Column="1"
-                                            Background="{StaticResource AnimatedBrush}">
+                                    <Border x:Name="ContentBorder" Grid.Row="1"
+                                            MinWidth="{DynamicResource WorkHeaderMinWidth}"
+                                            Background="{StaticResource Orange900}">
                                         <TextBlock Margin="20" HorizontalAlignment="Center"
                                                    Text="{Binding WorkName}" />
                                     </Border>
 
-                                    <nodify:Node x:Name="OutputNode" Grid.Column="2"
+                                    <nodify:Node x:Name="OutputNode" Grid.Row="2"
                                                  Output="{Binding FlowOutputs}">
                                         <nodify:Node.Style>
                                             <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
@@ -1118,8 +1120,8 @@
                                 </Grid>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding IsIoFlip}" Value="True">
-                                        <Setter TargetName="InputNode" Property="Grid.Column" Value="2" />
-                                        <Setter TargetName="OutputNode" Property="Grid.Column" Value="0" />
+                                        <Setter TargetName="InputNode" Property="Grid.Row" Value="2" />
+                                        <Setter TargetName="OutputNode" Property="Grid.Row" Value="0" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -1127,11 +1129,11 @@
                             <!--  WorkCondition  -->
                             <DataTemplate DataType="{x:Type vms:WorkCondition}">
                                 <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
 
                                     <nodify:Node x:Name="FlowInputs" Input="{Binding FlowInputs}">
                                         <nodify:Node.Style>
@@ -1142,7 +1144,7 @@
                                                             <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
                                                                 <ItemsControl.ItemsPanel>
                                                                     <ItemsPanelTemplate>
-                                                                        <StackPanel />
+                                                                        <StackPanel Orientation="Horizontal" />
                                                                     </ItemsPanelTemplate>
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
@@ -1158,7 +1160,7 @@
                                         </nodify:Node.Style>
                                     </nodify:Node>
 
-                                    <StackPanel Grid.Column="1" Orientation="Vertical">
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal">
 
                                         <nodify:Node Input="{Binding ValueInputs}">
                                             <nodify:Node.Style>
@@ -1169,7 +1171,7 @@
                                                                 <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
                                                                     <ItemsControl.ItemsPanel>
                                                                         <ItemsPanelTemplate>
-                                                                            <StackPanel Orientation="Horizontal" />
+                                                                            <StackPanel Orientation="Vertical" />
                                                                         </ItemsPanelTemplate>
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
@@ -1185,7 +1187,9 @@
                                             </nodify:Node.Style>
                                         </nodify:Node>
 
-                                        <Border CornerRadius="5" Background="{StaticResource Orange900}">
+                                        <Border MinWidth="{DynamicResource WorkHeaderMinWidth}"
+                                                CornerRadius="5"
+                                                Background="{StaticResource Orange900}">
                                             <TextBlock Margin="20,10" HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"
                                                        Text="{Binding WorkName}" />
@@ -1200,7 +1204,7 @@
                                                                 <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Output}">
                                                                     <ItemsControl.ItemsPanel>
                                                                         <ItemsPanelTemplate>
-                                                                            <StackPanel Orientation="Horizontal" />
+                                                                            <StackPanel Orientation="Vertical" />
                                                                         </ItemsPanelTemplate>
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
@@ -1218,7 +1222,7 @@
 
                                     </StackPanel>
 
-                                    <nodify:Node x:Name="FlowOutputs" Grid.Column="2"
+                                    <nodify:Node x:Name="FlowOutputs" Grid.Row="2"
                                                  Output="{Binding FlowOutputs}">
                                         <nodify:Node.Style>
                                             <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
@@ -1228,7 +1232,7 @@
                                                             <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Output}">
                                                                 <ItemsControl.ItemsPanel>
                                                                     <ItemsPanelTemplate>
-                                                                        <StackPanel />
+                                                                        <StackPanel Orientation="Horizontal" />
                                                                     </ItemsPanelTemplate>
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
@@ -1247,8 +1251,8 @@
                                 </Grid>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding IsIoFlip}" Value="True">
-                                        <Setter TargetName="FlowInputs" Property="Grid.Column" Value="2" />
-                                        <Setter TargetName="FlowOutputs" Property="Grid.Column" Value="0" />
+                                        <Setter TargetName="FlowInputs" Property="Grid.Row" Value="2" />
+                                        <Setter TargetName="FlowOutputs" Property="Grid.Row" Value="0" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -1256,11 +1260,11 @@
                             <!--  WorkCycle  -->
                             <DataTemplate DataType="{x:Type vms:WorkCycle}">
                                 <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
 
                                     <nodify:Node x:Name="FlowInputs" Input="{Binding FlowInputs}">
                                         <nodify:Node.Style>
@@ -1271,7 +1275,7 @@
                                                             <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
                                                                 <ItemsControl.ItemsPanel>
                                                                     <ItemsPanelTemplate>
-                                                                        <StackPanel />
+                                                                        <StackPanel Orientation="Horizontal" />
                                                                     </ItemsPanelTemplate>
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
@@ -1287,7 +1291,7 @@
                                         </nodify:Node.Style>
                                     </nodify:Node>
 
-                                    <StackPanel Grid.Column="1" Orientation="Vertical">
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal">
 
                                         <nodify:Node Input="{Binding ValueInputs}">
                                             <nodify:Node.Style>
@@ -1298,7 +1302,7 @@
                                                                 <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Input}">
                                                                     <ItemsControl.ItemsPanel>
                                                                         <ItemsPanelTemplate>
-                                                                            <StackPanel Orientation="Horizontal" />
+                                                                            <StackPanel Orientation="Vertical" />
                                                                         </ItemsPanelTemplate>
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
@@ -1314,7 +1318,9 @@
                                             </nodify:Node.Style>
                                         </nodify:Node>
 
-                                        <Border CornerRadius="5" Background="{StaticResource Orange900}">
+                                        <Border MinWidth="{DynamicResource WorkHeaderMinWidth}"
+                                                CornerRadius="5"
+                                                Background="{StaticResource Orange900}">
                                             <TextBlock Margin="20,10" HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"
                                                        Text="{Binding WorkName}" />
@@ -1329,7 +1335,7 @@
                                                                 <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Output}">
                                                                     <ItemsControl.ItemsPanel>
                                                                         <ItemsPanelTemplate>
-                                                                            <StackPanel Orientation="Horizontal" />
+                                                                            <StackPanel Orientation="Vertical" />
                                                                         </ItemsPanelTemplate>
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
@@ -1347,7 +1353,7 @@
 
                                     </StackPanel>
 
-                                    <nodify:Node x:Name="FlowOutputs" Grid.Column="2"
+                                    <nodify:Node x:Name="FlowOutputs" Grid.Row="2"
                                                  Output="{Binding FlowOutputs}">
                                         <nodify:Node.Style>
                                             <Style TargetType="{x:Type nodify:Node}" BasedOn="{StaticResource NodifyNodeStyle}">
@@ -1357,7 +1363,7 @@
                                                             <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Output}">
                                                                 <ItemsControl.ItemsPanel>
                                                                     <ItemsPanelTemplate>
-                                                                        <StackPanel />
+                                                                        <StackPanel Orientation="Horizontal" />
                                                                     </ItemsPanelTemplate>
                                                                 </ItemsControl.ItemsPanel>
                                                                 <ItemsControl.ItemTemplate>
@@ -1376,8 +1382,8 @@
                                 </Grid>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding IsIoFlip}" Value="True">
-                                        <Setter TargetName="FlowInputs" Property="Grid.Column" Value="2" />
-                                        <Setter TargetName="FlowOutputs" Property="Grid.Column" Value="0" />
+                                        <Setter TargetName="FlowInputs" Property="Grid.Row" Value="2" />
+                                        <Setter TargetName="FlowOutputs" Property="Grid.Row" Value="0" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -1435,7 +1441,7 @@
 
                             <!--  WorkGroup  -->
                             <DataTemplate DataType="{x:Type vms:WorkGroup}">
-                                <StackPanel Orientation="Horizontal">
+                                <StackPanel>
 
                                     <nodify:Node Input="{Binding FlowInputs}">
                                         <nodify:Node.Style>
@@ -1479,7 +1485,9 @@
                                             </nodify:Node.Style>
                                         </nodify:Node>
 
-                                        <Border CornerRadius="5" Background="{StaticResource Orange900}">
+                                        <Border MinWidth="{DynamicResource WorkHeaderMinWidth}"
+                                                CornerRadius="5"
+                                                Background="{StaticResource Orange900}">
                                             <TextBlock Margin="20,10" HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"
                                                        Text="{Binding WorkName}" />

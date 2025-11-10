@@ -159,10 +159,15 @@ public class WorkCondition : WorkBase
 
     private static bool BoolEvaluate(Conditions condition, object v1, object v2)
     {
-        return condition switch
+        // 使用元组和模式匹配来同时检查类型和值
+        return (condition, v1, v2) switch
         {
-            Conditions.Equal => v1 == v2,
-            Conditions.NotEqual => v1 != v2,
+            // 仅当 v1 和 v2 都是布尔值时才进行比较
+            (Conditions.Equal, bool b1, bool b2) => b1 == b2,
+            (Conditions.NotEqual, bool b1, bool b2) => b1 != b2,
+
+            // 对于任何其他情况（如类型不匹配、null 值或不支持的 condition），
+            // 结果都为 false。
             _ => false
         };
     }

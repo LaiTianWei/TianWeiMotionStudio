@@ -14,7 +14,7 @@ public class WorkRoot : WorkBase
 
     public WorkRoot()
     {
-        FlowOutputs.Add(new FlowOutput(Id,Nodify.ConnectorPosition.Right));
+        FlowOutputs.Add(new FlowOutput(Id));
     }
 
     protected override async Task<OperateResult> DoStartRunAsync()

@@ -13,7 +13,7 @@ public class ValueInput : ValueInputOutput
                 connector.ParaValue = ParaValue;
             }
         });
-        IoPosition = Nodify.ConnectorPosition.Top;
+        IoPosition = Nodify.ConnectorPosition.Left;
     }
 
 

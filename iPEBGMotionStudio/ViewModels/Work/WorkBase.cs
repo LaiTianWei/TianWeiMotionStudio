@@ -80,8 +80,8 @@ public abstract class WorkBase : BindableBase, IWork
             isIoFlip = value;
 
             // 根据翻转状态确定输入和输出的位置和锚点
-            var inputPosition = isIoFlip ? Nodify.ConnectorPosition.Right : Nodify.ConnectorPosition.Left;
-            var outputPosition = isIoFlip ? Nodify.ConnectorPosition.Left : Nodify.ConnectorPosition.Right;
+            var inputPosition = isIoFlip ? Nodify.ConnectorPosition.Bottom : Nodify.ConnectorPosition.Top;
+            var outputPosition = isIoFlip ? Nodify.ConnectorPosition.Top : Nodify.ConnectorPosition.Bottom;
 
             // 更新所有流程输入/输出
             foreach (var input in FlowInputs)

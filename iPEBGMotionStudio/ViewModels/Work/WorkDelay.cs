@@ -21,6 +21,7 @@ public class WorkDelay : WorkBase
     {
         FlowInputs.Add(new FlowInput(Id));
         FlowOutputs.Add(new FlowOutput(Id));
+        IsPrintLog = false;
     }
 
     protected override async Task<OperateResult> DoStartRunAsync()
@@ -71,9 +72,12 @@ public class WorkDelay : WorkBase
                     break;
                 }
 
-                // 定期日志
-                LogServices.LogNormal($"{WorkName}进行中，目标延时={totalMs}ms, 剩余延时：{remaining.TotalMilliseconds:f2}ms");
+                if (IsPrintLog)
+                {
+                    // 定期日志
+                    LogServices.LogNormal($"{WorkName}进行中，目标延时={totalMs}ms, 剩余延时：{remaining.TotalMilliseconds:f2}ms");
 
+                }
 
                 // 分片延时，支持取消
                 await Task.Delay(next, cts.Token);

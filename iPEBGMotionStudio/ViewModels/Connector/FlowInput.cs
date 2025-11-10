@@ -6,13 +6,13 @@ public class FlowInput : FlowInputOutput
 {
     public override IoTypes IoType => IoTypes.Input;
 
-    public FlowInput(string id, ConnectorPosition position = ConnectorPosition.Left)
+    public FlowInput(string id, ConnectorPosition position = ConnectorPosition.Top)
     {
         ParentId = id;
         IoPosition = position;
     }
 
-    public FlowInput(string name, string id, ConnectorPosition position = ConnectorPosition.Left) : this(id, position)
+    public FlowInput(string name, string id, ConnectorPosition position = ConnectorPosition.Top) : this(id, position)
     {
         IoName = name;
     }
